@@ -60,23 +60,38 @@
             pointer-events: none;
         }
 
-        .clay-card {
-            background: linear-gradient(145deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%);
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(255,255,255,0.08);
+        .metal-card {
+            background: linear-gradient(145deg, rgba(40,45,60,0.7) 0%, rgba(25,28,40,0.85) 100%);
+            backdrop-filter: blur(24px);
+            border: 1px solid rgba(180,180,200,0.12);
             border-radius: 24px;
             box-shadow:
-                12px 12px 24px rgba(0,0,0,0.4),
-                -4px -4px 12px rgba(255,255,255,0.05),
-                inset 2px 2px 4px rgba(255,255,255,0.08),
-                inset -2px -2px 4px rgba(0,0,0,0.2);
+                0 8px 40px rgba(0,0,0,0.5),
+                inset 0 1px 0 rgba(220,220,240,0.06),
+                inset 0 -1px 0 rgba(0,0,0,0.3);
             width: 100%;
             max-width: 440px;
+            position: relative;
+            overflow: hidden;
+        }
+        .metal-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 24px;
+            background: linear-gradient(
+                180deg,
+                rgba(255,255,255,0.03) 0%,
+                transparent 40%,
+                transparent 60%,
+                rgba(0,0,0,0.1) 100%
+            );
+            pointer-events: none;
         }
 
-        .clay-input {
-            background: rgba(255,255,255,0.05);
-            border: 1px solid rgba(255,255,255,0.1);
+        .metal-input {
+            background: rgba(20,23,35,0.6);
+            border: 1px solid rgba(180,180,200,0.1);
             border-radius: 14px;
             padding: 14px 16px;
             padding-left: 44px;
@@ -85,46 +100,52 @@
             width: 100%;
             outline: none;
             transition: all 0.3s ease;
-            box-shadow:
-                inset 2px 2px 6px rgba(0,0,0,0.3),
-                inset -1px -1px 3px rgba(255,255,255,0.03);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.4);
         }
-        .clay-input:focus {
-            border-color: rgba(59,130,246,0.4);
-            background: rgba(255,255,255,0.07);
+        .metal-input:focus {
+            border-color: rgba(200,170,110,0.4);
+            background: rgba(25,28,42,0.7);
             box-shadow:
-                inset 2px 2px 6px rgba(0,0,0,0.3),
-                inset -1px -1px 3px rgba(255,255,255,0.05),
-                0 0 20px rgba(59,130,246,0.08);
+                inset 0 2px 4px rgba(0,0,0,0.4),
+                0 0 24px rgba(200,170,110,0.06);
         }
-        .clay-input::placeholder { color: rgba(148,163,184,0.5); }
+        .metal-input::placeholder { color: rgba(148,163,184,0.4); }
 
-        .clay-submit {
-            background: linear-gradient(145deg, rgba(59,130,246,0.3) 0%, rgba(59,130,246,0.12) 100%);
-            border: 1px solid rgba(59,130,246,0.25);
+        .metal-submit {
+            background: linear-gradient(
+                180deg,
+                rgba(200,175,110,0.25) 0%,
+                rgba(160,130,70,0.15) 50%,
+                rgba(120,95,50,0.2) 100%
+            );
+            border: 1px solid rgba(200,175,110,0.2);
             border-radius: 14px;
             padding: 14px;
-            color: #fff;
+            color: #e8d5a0;
             font-weight: 600;
             font-size: 0.95rem;
             cursor: pointer;
             width: 100%;
             transition: all 0.3s ease;
             box-shadow:
-                6px 6px 12px rgba(0,0,0,0.3),
-                -3px -3px 8px rgba(255,255,255,0.04),
-                inset 1px 1px 3px rgba(255,255,255,0.1);
+                0 4px 16px rgba(0,0,0,0.3),
+                inset 0 1px 0 rgba(230,210,160,0.1);
         }
-        .clay-submit:hover {
+        .metal-submit:hover {
+            background: linear-gradient(
+                180deg,
+                rgba(200,175,110,0.3) 0%,
+                rgba(160,130,70,0.2) 50%,
+                rgba(120,95,50,0.25) 100%
+            );
             transform: translateY(-2px);
             box-shadow:
-                10px 10px 20px rgba(0,0,0,0.4),
-                -4px -4px 10px rgba(255,255,255,0.05),
-                inset 1px 1px 3px rgba(255,255,255,0.12);
-            border-color: rgba(59,130,246,0.5);
+                0 8px 24px rgba(0,0,0,0.4),
+                inset 0 1px 0 rgba(230,210,160,0.15);
+            border-color: rgba(200,175,110,0.35);
         }
-        .clay-submit:active { transform: translateY(0px); }
-        .clay-submit:disabled {
+        .metal-submit:active { transform: translateY(0px); }
+        .metal-submit:disabled {
             opacity: 0.5;
             cursor: not-allowed;
             transform: none;
@@ -172,7 +193,7 @@
         .error-toast.visible { display: block; }
 
         @media (max-width: 480px) {
-            .clay-card { border-radius: 20px; }
+            .metal-card { border-radius: 20px; }
         }
     </style>
 </head>
@@ -185,7 +206,7 @@
 <div class="grid-overlay"></div>
 
 <div class="relative z-10 w-full flex items-center justify-center px-4">
-    <div class="clay-card p-8 md:p-10">
+    <div class="metal-card p-8 md:p-10">
 
         <!-- Logo area -->
         <div class="flex items-center gap-3 mb-8">
@@ -214,13 +235,13 @@
         <form id="loginForm" class="space-y-5" autocomplete="off">
             <div class="relative">
                 <div class="input-icon"><div class="icon-mail"></div></div>
-                <input type="text" id="username" class="clay-input" placeholder="Email address" autocomplete="username" />
+                <input type="text" id="username" class="metal-input" placeholder="Email address" autocomplete="username" />
             </div>
             <div class="relative">
                 <div class="input-icon"><div class="icon-lock"></div></div>
-                <input type="password" id="password" class="clay-input" placeholder="Password" autocomplete="current-password" />
+                <input type="password" id="password" class="metal-input" placeholder="Password" autocomplete="current-password" />
             </div>
-            <button type="submit" id="loginBtn" class="clay-submit">
+            <button type="submit" id="loginBtn" class="metal-submit">
                 <span id="btnText">Sign In</span>
                 <span id="btnSpinner" class="hidden"><div class="icon-loader inline-block animate-spin text-lg"></div> Signing in...</span>
             </button>

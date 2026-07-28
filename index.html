@@ -168,6 +168,59 @@
             border-color: rgba(16,185,129,0.5);
         }
 
+        /* ===== Glassmorphism ===== */
+        .glass-card {
+            background: rgba(255,255,255,0.04);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 24px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 24px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.06) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        .glass-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 48px rgba(0,0,0,0.35);
+            border-color: rgba(255,255,255,0.15);
+        }
+        .glass-card:active {
+            transform: translateY(-2px) scale(0.98);
+        }
+        .glass-button {
+            background: rgba(255,255,255,0.06);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            padding: 16px 28px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #fff;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .glass-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+            border-color: rgba(255,255,255,0.2);
+        }
+        .glass-button:active {
+            transform: translateY(0px);
+        }
+
         /* ===== Typography ===== */
         .heading-serif {
             font-family: 'Playfair Display', Georgia, serif;
@@ -316,7 +369,7 @@
             </p>
 
             <!-- Stats Strip -->
-            <div class="clay-card inline-flex items-center gap-0 px-2 py-1 mb-12 flex-wrap justify-center">
+            <div class="glass-card inline-flex items-center gap-0 px-2 py-1 mb-12 flex-wrap justify-center">
                 <div class="stat-item">
                     <div class="stat-value">28</div>
                     <div class="stat-label">Schools</div>
@@ -348,7 +401,7 @@
 
                 <!-- Management Dashboard -->
                 <a href="/login.html?role=management" class="login-card-glow block">
-                    <div class="clay-card p-8 md:p-10 text-left cursor-pointer">
+                    <div class="glass-card p-8 md:p-10 text-left cursor-pointer">
                         <div class="flex flex-col items-center text-center">
                             <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500/20 to-blue-600/10 border border-blue-400/15 flex items-center justify-center mb-5" style="box-shadow: 4px 4px 12px rgba(0,0,0,0.3), inset 1px 1px 4px rgba(255,255,255,0.08);">
                                 <div class="icon-monitor text-2xl text-blue-400"></div>
@@ -357,7 +410,7 @@
                             <p class="text-sm text-gray-400 leading-relaxed mb-6">
                                 GIS-powered school data, real-time analytics, performance tracking, and constituency management.
                             </p>
-                            <div class="clay-button w-full">
+                            <div class="glass-button w-full">
                                 <div class="flex items-center justify-center gap-2">
                                     <div class="icon-log-in text-base"></div>
                                     Login to Management Dashboard
@@ -372,7 +425,7 @@
 
                 <!-- Field Agent -->
                 <a href="/login.html?role=field-agent" class="login-card-glow block">
-                    <div class="clay-card p-8 md:p-10 text-left cursor-pointer">
+                    <div class="glass-card p-8 md:p-10 text-left cursor-pointer">
                         <div class="flex flex-col items-center text-center">
                             <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-emerald-600/10 border border-emerald-400/15 flex items-center justify-center mb-5" style="box-shadow: 4px 4px 12px rgba(0,0,0,0.3), inset 1px 1px 4px rgba(255,255,255,0.08);">
                                 <div class="icon-clipboard-check text-2xl text-emerald-400"></div>
@@ -381,7 +434,7 @@
                             <p class="text-sm text-gray-400 leading-relaxed mb-6">
                                 Submit school assessments, update facility conditions, upload photos, and report infrastructure status.
                             </p>
-                            <div class="clay-button clay-button-green w-full">
+                            <div class="glass-button w-full">
                                 <div class="flex items-center justify-center gap-2">
                                     <div class="icon-user-check text-base"></div>
                                     Login as a Field Agent
