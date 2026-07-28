@@ -12,8 +12,8 @@ function Sidebar({ active, onNav }) {
     <aside className="w-64 h-screen bg-[#0F172A]/90 backdrop-blur-md border-r border-gray-800/50 flex flex-col shrink-0">
       <div className="p-5 border-b border-gray-800/50">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-blue-500/20 to-blue-600/10 border border-blue-400/15 flex items-center justify-center text-blue-400">
-            <div className="icon-layers text-lg"></div>
+          <div className="w-9 h-9 rounded-lg overflow-hidden flex items-center justify-center shrink-0 bg-gradient-to-br from-blue-500/20 to-blue-600/10 border border-blue-400/15">
+            <img src="/assets/192.png" alt="KEDIS" className="w-full h-full object-contain" />
           </div>
           <div>
             <div className="text-sm font-bold text-white tracking-wide">KEDIS</div>

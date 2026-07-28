@@ -7,7 +7,7 @@ function SchoolTopbar({ schoolName, schoolId }) {
         </a>
         <div className="w-px h-6 bg-gray-700"></div>
         <span className="font-bold text-white tracking-wider flex items-center">
-          <div className="icon-layers text-blue-500 mr-2"></div> KEDIS
+          <img src="/assets/192.png" alt="KEDIS" className="w-5 h-5 object-contain mr-2" /> KEDIS
         </span>
         <div className="w-px h-6 bg-gray-700"></div>
         <span className="text-sm text-gray-300 truncate max-w-[200px]">{schoolName || 'School Twin'}</span>
