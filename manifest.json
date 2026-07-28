@@ -1,6 +1,6 @@
 {
-  "name": "GOD's Eye — Kericho County Education Management",
-  "short_name": "God's Eye",
+  "name": "KEDIS — Kericho Education Data & Information System",
+  "short_name": "KEDIS",
   "description": "Kericho County Education sector data, school performance tracking, and field reporting system.",
   "start_url": "/",
   "display": "standalone",

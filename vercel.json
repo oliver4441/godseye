@@ -9,6 +9,7 @@
     { "src": "/favicon\\.ico", "dest": "/favicon.ico" },
     { "src": "/manifest\\.json", "dest": "/manifest.json" },
     { "src": "/sw\\.js", "dest": "/sw.js" },
+    { "src": "/(privacy|terms)\\.html", "dest": "/$1.html" },
     { "src": "/(.*\\.html)", "dest": "/$1" },
     { "src": "/(.*)", "dest": "/index.html" }
   ],

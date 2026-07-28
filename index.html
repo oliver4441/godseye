@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GOD's Eye — Kericho County Education Management System</title>
-    <meta name="description" content="Kericho County Government — Education sector data, school performance tracking, and field reporting system.">
+    <title>KEDIS — Kericho Education Data & Information System</title>
+    <meta name="description" content="Kericho County Government — Education sector data, school performance tracking, field reporting, and infrastructure monitoring system.">
     <meta name="theme-color" content="#0a0f1a">
     <link rel="manifest" href="/manifest.json">
-    <link rel="icon" href="/favicon.ico" type="image/png">
+    <link rel="icon" href="/favicon.ico" type="image/x-icon">
     <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
     <link href="/dist/style.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@600;700;800;900&display=swap" rel="stylesheet">
@@ -33,391 +33,410 @@
             height: 100%;
             object-fit: cover;
             pointer-events: none;
+            opacity: 0.25;
         }
         .video-overlay {
             position: fixed;
             inset: 0;
             z-index: 1;
-            background: linear-gradient(135deg, rgba(10,15,26,0.65) 0%, rgba(10,15,26,0.4) 50%, rgba(10,15,26,0.7) 100%);
+            background: linear-gradient(180deg, #0a0f1a 0%, rgba(10,15,26,0.6) 40%, rgba(10,15,26,0.5) 60%, #0a0f1a 100%);
             pointer-events: none;
-        }
-        .aurora-container {
-            position: fixed;
-            inset: 0;
-            z-index: 0;
-            overflow: hidden;
-            background: linear-gradient(135deg, #0a0f1a 0%, #0d1525 30%, #0f1a2a 60%, #0a0f1a 100%);
-        }
-        .aurora-band {
-            position: absolute;
-            border-radius: 50%;
-            filter: blur(120px);
-            opacity: 0.3;
-            animation: auroraFloat 18s ease-in-out infinite alternate;
-        }
-        .aurora-band:nth-child(1) {
-            width: 800px; height: 800px;
-            background: radial-gradient(circle, rgba(59,130,246,0.25) 0%, transparent 70%);
-            top: -15%; left: -10%;
-            animation-duration: 22s;
-            animation-delay: 0s;
-        }
-        .aurora-band:nth-child(2) {
-            width: 700px; height: 700px;
-            background: radial-gradient(circle, rgba(139,92,246,0.2) 0%, transparent 70%);
-            top: 40%; right: -10%;
-            animation-duration: 18s;
-            animation-delay: -4s;
-        }
-        .aurora-band:nth-child(3) {
-            width: 600px; height: 600px;
-            background: radial-gradient(circle, rgba(16,185,129,0.15) 0%, transparent 70%);
-            bottom: -10%; left: 30%;
-            animation-duration: 25s;
-            animation-delay: -8s;
-        }
-        .aurora-band:nth-child(4) {
-            width: 500px; height: 500px;
-            background: radial-gradient(circle, rgba(212,168,83,0.1) 0%, transparent 70%);
-            top: 10%; right: 20%;
-            animation-duration: 20s;
-            animation-delay: -12s;
-        }
-        @keyframes auroraFloat {
-            0% { transform: translate(0, 0) scale(1) rotate(0deg); }
-            25% { transform: translate(60px, -40px) scale(1.1) rotate(3deg); }
-            50% { transform: translate(-30px, 50px) scale(0.95) rotate(-2deg); }
-            75% { transform: translate(40px, 30px) scale(1.05) rotate(4deg); }
-            100% { transform: translate(-50px, -20px) scale(1) rotate(-3deg); }
         }
 
-        /* ===== Grid overlay ===== */
-        .hero-bg {
-            position: fixed;
-            inset: 0;
-            z-index: 1;
-            background: url(assets/hero-bg.jpg) center/cover no-repeat;
-            opacity: 0.12;
-            pointer-events: none;
-        }
+        /* ===== Grid overlay (subtle) ===== */
         .grid-overlay {
             position: fixed;
             inset: 0;
-            z-index: 2;
+            z-index: 1;
             background-image:
-                linear-gradient(rgba(59,130,246,0.03) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(59,130,246,0.03) 1px, transparent 1px);
-            background-size: 60px 60px;
+                linear-gradient(rgba(59,130,246,0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(59,130,246,0.025) 1px, transparent 1px);
+            background-size: 80px 80px;
             pointer-events: none;
         }
 
-        /* ===== Claymorphism Cards ===== */
-        .clay-card {
-            background: linear-gradient(145deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%);
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(255,255,255,0.08);
-            border-radius: 24px;
-            box-shadow:
-                12px 12px 24px rgba(0,0,0,0.4),
-                -4px -4px 12px rgba(255,255,255,0.05),
-                inset 2px 2px 4px rgba(255,255,255,0.08),
-                inset -2px -2px 4px rgba(0,0,0,0.2);
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        /* ===== Navigation ===== */
+        .nav-link {
+            color: #94a3b8;
+            font-size: 0.85rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: color 0.2s ease;
             position: relative;
-            overflow: hidden;
+            padding: 4px 0;
         }
-        .clay-card::before {
+        .nav-link::after {
             content: '';
             position: absolute;
-            inset: 0;
-            border-radius: 24px;
-            background: linear-gradient(145deg, rgba(255,255,255,0.1) 0%, transparent 50%);
-            pointer-events: none;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 1.5px;
+            background: #60a5fa;
+            transition: width 0.25s ease;
+            border-radius: 1px;
         }
-        .clay-card:hover {
-            transform: translateY(-6px) scale(1.02);
-            box-shadow:
-                20px 20px 40px rgba(0,0,0,0.5),
-                -6px -6px 16px rgba(255,255,255,0.06),
-                inset 2px 2px 4px rgba(255,255,255,0.1),
-                inset -2px -2px 4px rgba(0,0,0,0.25);
-            border-color: rgba(255,255,255,0.15);
+        .nav-link:hover { color: #e2e8f0; }
+        .nav-link:hover::after { width: 100%; }
+        .nav-link:focus-visible {
+            outline: 2px solid #60a5fa;
+            outline-offset: 4px;
+            border-radius: 2px;
         }
-        .clay-card:active {
-            transform: translateY(-2px) scale(0.98);
-        }
-
-        .clay-button {
-            background: linear-gradient(145deg, rgba(59,130,246,0.25) 0%, rgba(59,130,246,0.1) 100%);
-            backdrop-filter: blur(10px);
+        .nav-signin {
+            padding: 8px 20px;
+            border-radius: 10px;
+            background: rgba(59,130,246,0.1);
             border: 1px solid rgba(59,130,246,0.2);
-            border-radius: 16px;
-            box-shadow:
-                6px 6px 12px rgba(0,0,0,0.3),
-                -3px -3px 8px rgba(255,255,255,0.04),
-                inset 1px 1px 3px rgba(255,255,255,0.1),
-                inset -1px -1px 3px rgba(0,0,0,0.15);
-            transition: all 0.3s ease;
-            cursor: pointer;
-            padding: 16px 28px;
+            color: #93c5fd;
+            font-size: 0.85rem;
             font-weight: 600;
-            font-size: 0.95rem;
-            color: #fff;
-            text-align: center;
-            position: relative;
-            overflow: hidden;
+            text-decoration: none;
+            transition: all 0.25s ease;
         }
-        .clay-button:hover {
-            transform: translateY(-3px);
-            box-shadow:
-                10px 10px 20px rgba(0,0,0,0.4),
-                -4px -4px 10px rgba(255,255,255,0.05),
-                inset 1px 1px 3px rgba(255,255,255,0.12),
-                inset -1px -1px 3px rgba(0,0,0,0.2);
+        .nav-signin:hover {
+            background: rgba(59,130,246,0.2);
             border-color: rgba(59,130,246,0.4);
+            color: #fff;
+            transform: translateY(-1px);
         }
-        .clay-button:active {
-            transform: translateY(0px);
-        }
-
-        .clay-button-gold {
-            background: linear-gradient(145deg, rgba(212,168,83,0.3) 0%, rgba(212,168,83,0.12) 100%);
-            border-color: rgba(212,168,83,0.25);
-        }
-        .clay-button-gold:hover {
-            border-color: rgba(212,168,83,0.5);
+        .nav-signin:focus-visible {
+            outline: 2px solid #60a5fa;
+            outline-offset: 2px;
         }
 
-        .clay-button-green {
-            background: linear-gradient(145deg, rgba(16,185,129,0.3) 0%, rgba(16,185,129,0.12) 100%);
-            border-color: rgba(16,185,129,0.25);
-        }
-        .clay-button-green:hover {
-            border-color: rgba(16,185,129,0.5);
-        }
-
-        /* ===== Glassmorphism ===== */
+        /* ===== Glass Cards (restrained) ===== */
         .glass-card {
-            background: rgba(255,255,255,0.04);
-            backdrop-filter: blur(30px);
-            -webkit-backdrop-filter: blur(30px);
-            border: 1px solid rgba(255,255,255,0.08);
-            border-radius: 24px;
-            box-shadow: 0 8px 32px rgba(0,0,0,0.25);
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            position: relative;
-            overflow: hidden;
-        }
-        .glass-card::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            border-radius: 24px;
-            background: linear-gradient(180deg, rgba(255,255,255,0.06) 0%, transparent 50%);
-            pointer-events: none;
+            background: rgba(255,255,255,0.03);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 16px;
+            transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
         .glass-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 16px 48px rgba(0,0,0,0.35);
-            border-color: rgba(255,255,255,0.15);
-        }
-        .glass-card:active {
-            transform: translateY(-2px) scale(0.98);
-        }
-        /* ===== Typography ===== */
-        .heading-serif {
-            font-family: 'Playfair Display', Georgia, serif;
+            border-color: rgba(255,255,255,0.12);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.3);
         }
 
-        /* ===== Stats Bar ===== */
+        /* ===== Capability Cards ===== */
+        .cap-card {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 16px;
+            padding: 28px 24px;
+            transition: all 0.35s ease;
+            cursor: default;
+        }
+        .cap-card:hover {
+            border-color: rgba(59,130,246,0.2);
+            background: rgba(59,130,246,0.03);
+            transform: translateY(-4px);
+            box-shadow: 0 16px 48px rgba(0,0,0,0.25);
+        }
+        .cap-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            margin-bottom: 16px;
+        }
+
+        /* ===== Stats ===== */
         .stat-item {
             text-align: center;
-            padding: 12px 20px;
+            padding: 12px 24px;
         }
         .stat-value {
-            font-size: 1.75rem;
+            font-size: 1.6rem;
             font-weight: 800;
-            background: linear-gradient(135deg, #fff 0%, #94a3b8 100%);
+            background: linear-gradient(135deg, #f8fafc 0%, #94a3b8 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             line-height: 1.2;
         }
         .stat-label {
-            font-size: 0.7rem;
+            font-size: 0.68rem;
             text-transform: uppercase;
             letter-spacing: 0.12em;
-            color: rgba(148,163,184,0.7);
+            color: rgba(148,163,184,0.6);
             margin-top: 2px;
         }
         .stat-divider {
             width: 1px;
-            height: 40px;
-            background: linear-gradient(to bottom, transparent, rgba(148,163,184,0.2), transparent);
+            height: 36px;
+            background: linear-gradient(to bottom, transparent, rgba(148,163,184,0.15), transparent);
         }
 
-        /* ===== Hamburger Menu ===== */
-        .menu-btn {
-            width: 40px; height: 40px;
-            border-radius: 12px;
-            background: rgba(255,255,255,0.04);
-            border: 1px solid rgba(255,255,255,0.08);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #94a3b8;
-            cursor: pointer;
-            transition: all 0.3s ease;
+        /* ===== How It Works ===== */
+        .how-step {
+            text-align: center;
             position: relative;
         }
-        .menu-btn:hover {
-            background: rgba(255,255,255,0.08);
-            border-color: rgba(255,255,255,0.15);
-            color: #fff;
-        }
-        .menu-btn.active {
-            background: rgba(59,130,246,0.15);
-            border-color: rgba(59,130,246,0.3);
-            color: #60a5fa;
-        }
-        .menu-dropdown {
-            position: absolute;
-            top: calc(100% + 8px);
-            right: 0;
-            min-width: 220px;
-            background: rgba(15,20,30,0.95);
-            backdrop-filter: blur(24px);
-            -webkit-backdrop-filter: blur(24px);
-            border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 16px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.6);
-            padding: 6px;
-            opacity: 0;
-            visibility: hidden;
-            transform: translateY(-8px) scale(0.95);
-            transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            transform-origin: top right;
-            z-index: 100;
-        }
-        .menu-dropdown.open {
-            opacity: 1;
-            visibility: visible;
-            transform: translateY(0) scale(1);
-        }
-        .menu-dropdown a {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 12px 14px;
-            border-radius: 10px;
-            color: #cbd5e1;
-            text-decoration: none;
-            font-size: 0.85rem;
-            font-weight: 500;
-            transition: all 0.2s ease;
-        }
-        .menu-dropdown a:hover {
-            background: rgba(255,255,255,0.06);
-            color: #fff;
-        }
-        .menu-dropdown .menu-icon {
-            width: 32px; height: 32px;
-            border-radius: 8px;
+        .how-circle {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1rem;
+            font-size: 1.3rem;
+            margin: 0 auto 12px;
+            border: 1.5px solid rgba(59,130,246,0.2);
+            background: rgba(59,130,246,0.06);
+            transition: all 0.3s ease;
+        }
+        .how-step:hover .how-circle {
+            border-color: rgba(59,130,246,0.4);
+            background: rgba(59,130,246,0.12);
+            transform: scale(1.05);
+        }
+        .how-arrow {
+            display: flex;
+            align-items: center;
+            color: rgba(148,163,184,0.3);
+            font-size: 1.5rem;
+        }
+
+        /* ===== Role Entry Cards ===== */
+        .role-card {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 20px;
+            padding: 36px 32px;
+            transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-decoration: none;
+            color: inherit;
+            display: block;
+            position: relative;
+            overflow: hidden;
+        }
+        .role-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 20px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.04) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        .role-card:hover {
+            border-color: rgba(255,255,255,0.15);
+            transform: translateY(-5px);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .role-card:focus-visible {
+            outline: 2px solid #60a5fa;
+            outline-offset: 3px;
+        }
+        .role-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+        }
+
+        /* ===== Dashboard Preview ===== */
+        .dash-preview {
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.06);
+            background: rgba(10,15,26,0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            overflow: hidden;
+            box-shadow: 0 24px 80px rgba(0,0,0,0.4);
+        }
+        .dash-preview-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+        }
+        .dash-dot { width: 8px; height: 8px; border-radius: 50%; }
+        .dash-preview-body {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+        }
+        .dash-left {
+            padding: 24px;
+            border-right: 1px solid rgba(255,255,255,0.04);
+        }
+        .dash-right {
+            padding: 24px;
+        }
+        .dash-widget {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.04);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+        .dash-widget-title {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: rgba(148,163,184,0.5);
+            margin-bottom: 8px;
+        }
+        .dash-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+        }
+        .dash-row:last-child { border-bottom: none; }
+        .dash-label { font-size: 0.75rem; color: rgba(148,163,184,0.7); }
+        .dash-value { font-size: 0.8rem; font-weight: 600; color: #e2e8f0; }
+        .dash-bar {
+            height: 4px;
+            border-radius: 2px;
+            background: rgba(255,255,255,0.04);
+            margin-top: 6px;
+            overflow: hidden;
+        }
+        .dash-bar-fill {
+            height: 100%;
+            border-radius: 2px;
+            transition: width 1s ease;
+        }
+        .preview-map-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .preview-marker {
+            width: 100%;
+            height: 48px;
+            border-radius: 8px;
+            background: rgba(59,130,246,0.06);
+            border: 1px solid rgba(59,130,246,0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            font-size: 0.65rem;
+            color: rgba(148,163,184,0.6);
+        }
+        .preview-marker.active { border-color: rgba(16,185,129,0.2); background: rgba(16,185,129,0.05); color: rgba(16,185,129,0.7); }
+        .preview-marker.warning { border-color: rgba(245,158,11,0.2); background: rgba(245,158,11,0.05); color: rgba(245,158,11,0.7); }
+
+        /* ===== Security / Trust ===== */
+        .trust-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 16px 20px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.01);
+            border: 1px solid rgba(255,255,255,0.04);
+        }
+        .trust-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
             flex-shrink: 0;
         }
-        .menu-dropdown .menu-label {
-            display: flex;
-            flex-direction: column;
+
+        /* ===== Section Reveal ===== */
+        .section-fade {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
         }
-        .menu-dropdown .menu-label small {
-            font-size: 0.65rem;
-            color: #64748b;
-            font-weight: 400;
-            margin-top: 1px;
+        .section-fade.visible {
+            opacity: 1;
+            transform: translateY(0);
         }
-        .menu-dropdown-divider {
-            height: 1px;
-            background: linear-gradient(to right, transparent, rgba(255,255,255,0.08), transparent);
-            margin: 4px 10px;
+
+        /* ===== Accessibility: Focus & Reduced Motion ===== */
+        .skip-link {
+            position: absolute;
+            top: -100%;
+            left: 16px;
+            padding: 8px 16px;
+            background: #60a5fa;
+            color: #fff;
+            border-radius: 0 0 8px 8px;
+            z-index: 1000;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: top 0.2s;
+        }
+        .skip-link:focus { top: 0; }
+        a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
+            outline: 2px solid #60a5fa;
+            outline-offset: 2px;
+            border-radius: 4px;
+        }
+        button::-moz-focus-inner { border: 0; }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+            .section-fade { opacity: 1; transform: none; }
+            #heroHeading { animation: none; }
         }
 
         /* ===== Scrollbar ===== */
-        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar { width: 5px; }
         ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
-        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.15); }
 
-        /* ===== Shimmer ===== */
-        @keyframes shimmer {
-            0% { background-position: -200% center; }
-            100% { background-position: 200% center; }
-        }
-        .shimmer-line {
-            background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.03) 50%, transparent 100%);
-            background-size: 200% 100%;
-            animation: shimmer 3s ease-in-out infinite;
+        /* ===== Hero heading gradient ===== */
+        .hero-gradient {
+            background: linear-gradient(135deg, #f8fafc 0%, #93c5fd 40%, #818cf8 70%, #d4a853 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
         }
 
-        /* ===== Typewriter Cursor ===== */
-        .type-cursor::after {
-            content: '|';
-            margin-left: 2px;
-            animation: cursorBlink 0.8s step-end infinite;
-            color: #60a5fa;
-        }
-        @keyframes cursorBlink {
-            50% { opacity: 0; }
-        }
-
-        /* ===== Hero 3D Scene ===== */
-        main {
-            overflow: hidden;
-            animation: heroSway 14s ease-in-out infinite alternate;
-        }
-        main::before {
-            content: '';
-            position: absolute;
-            inset: -30%;
-            z-index: 0;
-            background:
-                radial-gradient(ellipse 200px 140px at 22% 38%, rgba(56,189,248,0.1) 0%, transparent 60%),
-                radial-gradient(ellipse 200px 140px at 58% 35%, rgba(139,92,246,0.07) 0%, transparent 60%),
-                radial-gradient(ellipse 180px 110px at 40% 56%, rgba(56,189,248,0.06) 0%, transparent 60%),
-                radial-gradient(ellipse 160px 100px at 72% 52%, rgba(251,191,36,0.05) 0%, transparent 60%),
-                radial-gradient(3px 3px at 22% 38%, rgba(56,189,248,0.8) 0%, transparent 100%),
-                radial-gradient(3px 3px at 58% 35%, rgba(139,92,246,0.7) 0%, transparent 100%),
-                radial-gradient(3px 3px at 40% 56%, rgba(56,189,248,0.8) 0%, transparent 100%),
-                radial-gradient(3px 3px at 72% 52%, rgba(251,191,36,0.7) 0%, transparent 100%),
-                radial-gradient(3px 3px at 48% 28%, rgba(56,189,248,0.6) 0%, transparent 100%),
-                radial-gradient(3px 3px at 30% 52%, rgba(56,189,248,0.6) 0%, transparent 100%),
-                radial-gradient(3px 3px at 65% 40%, rgba(139,92,246,0.5) 0%, transparent 100%);
-            pointer-events: none;
-        }
-        @keyframes heroSway {
-            0% { transform: perspective(1200px) rotateX(0.8deg) rotateY(-2deg); }
-            100% { transform: perspective(1200px) rotateX(-0.8deg) rotateY(2deg); }
-        }
-
-        /* ===== Mobile ===== */
+        /* ===== Mobile adjustments ===== */
         @media (max-width: 640px) {
-            .heading-serif { font-size: 2.6rem; }
-            .stat-value { font-size: 1.3rem; }
+            .stat-value { font-size: 1.2rem; }
             .stat-item { padding: 8px 12px; }
-            .clay-button { padding: 14px 20px; font-size: 0.85rem; }
+            .dash-preview-body { grid-template-columns: 1fr; }
+            .dash-left { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.04); }
+            .nav-links { display: none; }
+            .nav-mobile-visible { display: flex !important; }
+        }
+        @media (max-width: 768px) {
+            .how-flow { flex-direction: column; align-items: center; gap: 12px; }
+            .how-arrow { transform: rotate(90deg); }
+            .preview-map-grid { grid-template-columns: 1fr; }
         }
         @media (max-width: 380px) {
-            .heading-serif { font-size: 2.2rem; }
-            .stat-item { padding: 6px 8px; }
-            .stat-label { font-size: 0.6rem; }
+            .stat-value { font-size: 1rem; }
+            .stat-label { font-size: 0.55rem; }
+            .hero-gradient { font-size: 2rem !important; }
         }
+
+        /* ===== Mobile nav toggle ===== */
+        .mobile-nav-open { display: flex !important; flex-direction: column; position: absolute; top: 100%; left: 0; right: 0; background: rgba(10,15,26,0.98); border-bottom: 1px solid rgba(255,255,255,0.06); padding: 16px 24px; gap: 12px; z-index: 50; }
     </style>
 </head>
 <body>
 
-<!-- Video Background (muted) -->
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<!-- Video Background (muted, subtle) -->
 <video class="video-bg" autoplay muted loop playsinline poster="assets/hero-bg.jpg">
     <source src="assets/hero-bg.mp4" type="video/mp4">
 </video>
@@ -427,62 +446,79 @@
 <!-- Main Content -->
 <div class="relative z-10 min-h-screen flex flex-col">
 
-    <!-- Top Bar -->
-    <header class="flex items-center justify-between px-6 md:px-12 py-5">
-        <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500/30 to-blue-600/10 border border-blue-400/20 flex items-center justify-center text-blue-400" style="box-shadow: 3px 3px 8px rgba(0,0,0,0.3), inset 1px 1px 3px rgba(255,255,255,0.08);">
-                <div class="icon-eye text-xl"></div>
+    <!-- ===== HEADER ===== -->
+    <header class="flex items-center justify-between px-6 md:px-12 py-4" role="banner">
+        <a href="/" class="flex items-center gap-3 text-decoration-none" aria-label="KEDIS home">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500/25 to-blue-600/10 border border-blue-400/15 flex items-center justify-center text-blue-400">
+                <div class="icon-compass text-lg"></div>
             </div>
             <div>
-                <span class="text-sm font-bold text-white tracking-wide">GOD'S EYE</span>
-                <span class="text-[10px] text-gray-500 block leading-tight">Education Management</span>
+                <span class="text-sm font-bold text-white tracking-wide">KEDIS</span>
+                <span class="text-[10px] text-gray-500 block leading-tight">Kericho Education Data & Information System</span>
             </div>
-        </div>
-        <div class="relative">
-            <button id="menuBtn" class="menu-btn" onclick="toggleMenu()" aria-label="Open menu">
-                <div class="icon-grid text-lg"></div>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden md:flex items-center gap-8" aria-label="Main navigation">
+            <a href="#capabilities" class="nav-link">System Capabilities</a>
+            <a href="#how-it-works" class="nav-link">How It Works</a>
+            <a href="#roles" class="nav-link">Portals</a>
+            <a href="#security" class="nav-link">Security</a>
+            <a href="mailto:support@kericho.go.ke" class="nav-link">Contact</a>
+            <a href="/login.html?role=management" class="nav-signin" aria-label="Sign in to KEDIS">Sign In</a>
+        </nav>
+
+        <!-- Mobile nav toggle -->
+        <div class="md:hidden flex items-center gap-2">
+            <a href="/login.html?role=management" class="nav-signin text-xs px-3 py-2">Sign In</a>
+            <button id="mobileNavBtn" class="w-9 h-9 flex items-center justify-center rounded-lg bg-white/5 border border-white/10 text-gray-400 hover:text-white hover:bg-white/10 transition-all" aria-label="Toggle navigation menu" aria-expanded="false">
+                <div class="icon-menu text-lg"></div>
             </button>
-            <div id="menuDropdown" class="menu-dropdown">
-                <a href="/login.html?role=management">
-                    <div class="menu-icon bg-blue-500/15 text-blue-400"><div class="icon-monitor text-sm"></div></div>
-                    <div class="menu-label">
-                        Management Dashboard
-                        <small>System Administrators &bull; Education Officers</small>
-                    </div>
-                </a>
-                <div class="menu-dropdown-divider"></div>
-                <a href="/login.html?role=field-agent">
-                    <div class="menu-icon bg-emerald-500/15 text-emerald-400"><div class="icon-clipboard-check text-sm"></div></div>
-                    <div class="menu-label">
-                        Field Agent Portal
-                        <small>Field Officers &bull; School Inspectors</small>
-                    </div>
-                </a>
-            </div>
+        </div>
+        <div id="mobileNav" class="hidden md:hidden" role="navigation" aria-label="Mobile navigation">
+            <a href="#capabilities" class="nav-link block py-2">System Capabilities</a>
+            <a href="#how-it-works" class="nav-link block py-2">How It Works</a>
+            <a href="#roles" class="nav-link block py-2">Portals</a>
+            <a href="#security" class="nav-link block py-2">Security</a>
+            <a href="mailto:support@kericho.go.ke" class="nav-link block py-2">Contact</a>
         </div>
     </header>
 
-    <!-- Hero Section -->
-    <main class="flex-1 flex flex-col items-center justify-center px-6 py-12">
+    <!-- ===== HERO ===== -->
+    <section id="main-content" class="flex-1 flex flex-col items-center justify-center px-6 pt-16 pb-8 md:py-24">
         <div class="max-w-5xl w-full mx-auto text-center">
 
             <!-- Gov Badge -->
             <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-xs text-gray-400 mb-8">
-                <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
-                Kericho County Government &mdash; Ministry of Education
+                <div class="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true"></div>
+                Kericho County Government — Ministry of Education
             </div>
 
-            <!-- Heading -->
-            <h1 id="typing-heading" class="heading-serif text-5xl md:text-7xl lg:text-8xl font-black text-white leading-[1.1] mb-6 type-cursor min-h-[1.2em]"></h1>
+            <!-- Heading (static, powerful) -->
+            <h1 id="heroHeading" class="heading-serif text-4xl md:text-6xl lg:text-7xl font-black leading-[1.1] mb-6">
+                <span class="hero-gradient">See Every School.<br>Understand Every Need.</span>
+            </h1>
 
-            <p class="text-base md:text-lg text-gray-400 max-w-2xl mx-auto mb-10 leading-relaxed">
-                Live school data, field reports, and performance tracking for 
-                <span class="text-white font-medium">28 schools</span> across 
-                <span class="text-white font-medium">4 constituencies</span> in Kericho County.
+            <p class="text-sm md:text-lg text-gray-400 max-w-2xl mx-auto mb-10 leading-relaxed">
+                KEDIS centralizes school performance, field intelligence, infrastructure data, 
+                inspections, and education analytics — giving Kericho County Government a single, 
+                authoritative view of every school in the county.
             </p>
 
-            <!-- Stats Strip -->
-            <div class="glass-card inline-flex items-center gap-0 px-2 py-1 mb-12 flex-wrap justify-center">
+            <!-- CTA Buttons -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-14">
+                <a href="/login.html?role=management" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm transition-all shadow-lg shadow-blue-600/20 hover:shadow-blue-500/30">
+                    Management Dashboard
+                    <div class="icon-arrow-right text-sm" aria-hidden="true"></div>
+                </a>
+                <a href="/login.html?role=field-agent" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/20 hover:border-emerald-500/30 text-emerald-300 font-semibold text-sm transition-all">
+                    <div class="icon-clipboard-check text-sm" aria-hidden="true"></div>
+                    Field Agent Portal
+                </a>
+            </div>
+
+            <!-- Stats Strip (relabeled) -->
+            <div class="glass-card inline-flex items-center gap-0 px-2 py-1 flex-wrap justify-center" aria-label="Current System Snapshot">
                 <div class="stat-item">
                     <div class="stat-value">28</div>
                     <div class="stat-label">Schools</div>
@@ -504,26 +540,400 @@
                 </div>
                 <div class="stat-divider"></div>
                 <div class="stat-item">
-                    <div class="stat-value">27</div>
-                    <div class="stat-label">Avg Ratio</div>
+                    <div class="stat-value">1:27</div>
+                    <div class="stat-label">Student–Teacher Ratio</div>
                 </div>
+            </div>
+            <div class="text-center mt-3">
+                <span class="text-[10px] text-gray-600 uppercase tracking-widest font-medium">Current System Snapshot</span>
             </div>
 
         </div>
-    </main>
+    </section>
 
-    <!-- Footer -->
-    <footer class="px-6 md:px-12 py-6 border-t border-white/5">
-        <div class="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-gray-600">
-            <div class="flex items-center gap-3">
-                <span>&copy; 2026 Kericho County Government. All rights reserved.</span>
-                <span class="hidden sm:inline">&bull;</span>
-                <span class="hidden sm:inline">Ministry of Education, Kericho County</span>
+    <!-- ===== DASHBOARD PREVIEW ===== -->
+    <section id="dashboard-preview" class="px-6 md:px-12 pb-20 section-fade" aria-label="Dashboard preview">
+        <div class="max-w-5xl mx-auto">
+            <div class="dash-preview">
+                <div class="dash-preview-header">
+                    <div class="dash-dot" style="background:#ef4444;" aria-hidden="true"></div>
+                    <div class="dash-dot" style="background:#f59e0b;" aria-hidden="true"></div>
+                    <div class="dash-dot" style="background:#22c55e;" aria-hidden="true"></div>
+                    <span class="text-[10px] text-gray-600 ml-2 font-medium">KEDIS — Education Intelligence Platform</span>
+                </div>
+                <div class="dash-preview-body">
+                    <!-- Left: Map + Schools -->
+                    <div class="dash-left">
+                        <div class="dash-widget-title mb-3">GIS School Map — Kericho County</div>
+                        <div class="preview-map-grid mb-4">
+                            <div class="preview-marker active"><div class="icon-map-pin text-[10px]"></div> Kapsuser</div>
+                            <div class="preview-marker"><div class="icon-map-pin text-[10px]"></div> Cheptenye</div>
+                            <div class="preview-marker warning"><div class="icon-alert-triangle text-[10px]"></div> Kabianga</div>
+                            <div class="preview-marker"><div class="icon-map-pin text-[10px]"></div> Singorwet</div>
+                            <div class="preview-marker"><div class="icon-map-pin text-[10px]"></div> Kipkelion</div>
+                            <div class="preview-marker active"><div class="icon-map-pin text-[10px]"></div> Londiani</div>
+                        </div>
+                        <div class="dash-widget">
+                            <div class="dash-widget-title">Infrastructure Alerts</div>
+                            <div class="dash-row">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-1.5 h-1.5 rounded-full bg-amber-500" aria-hidden="true"></div>
+                                    <span class="dash-label">Water supply</span>
+                                </div>
+                                <span class="dash-value text-amber-400">3 schools</span>
+                            </div>
+                            <div class="dash-row">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-1.5 h-1.5 rounded-full bg-red-500" aria-hidden="true"></div>
+                                    <span class="dash-label">Classroom deficit</span>
+                                </div>
+                                <span class="dash-value text-red-400">2 schools</span>
+                            </div>
+                            <div class="dash-row">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-1.5 h-1.5 rounded-full bg-emerald-500" aria-hidden="true"></div>
+                                    <span class="dash-label">Fully compliant</span>
+                                </div>
+                                <span class="dash-value text-emerald-400">23 schools</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Right: Performance + Analytics -->
+                    <div class="dash-right">
+                        <div class="dash-widget">
+                            <div class="dash-widget-title">Performance Overview</div>
+                            <div class="dash-row">
+                                <span class="dash-label">Mean Score (KCPE)</span>
+                                <span class="dash-value">287.4</span>
+                            </div>
+                            <div class="dash-row">
+                                <span class="dash-label">Pass Rate</span>
+                                <span class="dash-value text-emerald-400">82.3%</span>
+                            </div>
+                            <div class="dash-row">
+                                <span class="dash-label">Top Performer</span>
+                                <span class="dash-value">Kapsuser Primary</span>
+                            </div>
+                            <div class="dash-row">
+                                <span class="dash-label">Needs Improvement</span>
+                                <span class="dash-value text-amber-400">Kabianga</span>
+                            </div>
+                        </div>
+                        <div class="dash-widget">
+                            <div class="dash-widget-title">Student & Teacher Statistics</div>
+                            <div class="dash-row">
+                                <span class="dash-label">Enrollment</span>
+                                <span class="dash-value">6,130</span>
+                            </div>
+                            <div class="dash-row">
+                                <span class="dash-label">Teachers</span>
+                                <span class="dash-value">230</span>
+                            </div>
+                            <div class="dash-row">
+                                <span class="dash-label">Govt. Teachers</span>
+                                <span class="dash-value">186</span>
+                            </div>
+                            <div class="dash-row">
+                                <span class="dash-label">Board Teachers</span>
+                                <span class="dash-value">44</span>
+                            </div>
+                            <div class="dash-bar">
+                                <div class="dash-bar-fill" style="width:78%; background: linear-gradient(90deg, #3b82f6, #60a5fa);" role="progressbar" aria-valuenow="78" aria-valuemin="0" aria-valuemax="100" aria-label="Teacher deployment 78%"></div>
+                            </div>
+                            <div class="text-[10px] text-gray-600 mt-1">Teacher deployment: 78%</div>
+                        </div>
+                        <div class="dash-widget">
+                            <div class="dash-widget-title">Recent Inspections</div>
+                            <div class="dash-row">
+                                <span class="dash-label">This month</span>
+                                <span class="dash-value">12</span>
+                            </div>
+                            <div class="dash-row">
+                                <span class="dash-label">Pending reviews</span>
+                                <span class="dash-value text-amber-400">4</span>
+                            </div>
+                            <div class="dash-row">
+                                <span class="dash-label">Overdue</span>
+                                <span class="dash-value text-red-400">2</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div class="flex items-center gap-4">
-                <a href="#" class="hover:text-gray-400 transition-colors">Privacy Policy</a>
-                <a href="#" class="hover:text-gray-400 transition-colors">Terms of Service</a>
-                <a href="#" class="hover:text-gray-400 transition-colors">Contact</a>
+        </div>
+    </section>
+
+    <!-- ===== CORE CAPABILITIES ===== -->
+    <section id="capabilities" class="px-6 md:px-12 py-16 md:py-20 section-fade" aria-label="Core capabilities">
+        <div class="max-w-5xl mx-auto">
+            <h2 class="text-2xl md:text-3xl font-bold text-center mb-3">Core Capabilities</h2>
+            <p class="text-sm text-gray-500 text-center max-w-xl mx-auto mb-12">Everything Kericho County needs to manage, monitor, and improve its education system.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div class="cap-card">
+                    <div class="cap-icon bg-blue-500/10 text-blue-400">
+                        <div class="icon-building-2 text-lg" aria-hidden="true"></div>
+                    </div>
+                    <h3 class="text-sm font-semibold text-white mb-2">School Management</h3>
+                    <p class="text-xs text-gray-500 leading-relaxed">Complete school profiles, contact details, enrollment data, and administrative records for all 28 schools.</p>
+                </div>
+                <div class="cap-card">
+                    <div class="cap-icon bg-indigo-500/10 text-indigo-400">
+                        <div class="icon-map text-lg" aria-hidden="true"></div>
+                    </div>
+                    <h3 class="text-sm font-semibold text-white mb-2">GIS & Mapping</h3>
+                    <p class="text-xs text-gray-500 leading-relaxed">Interactive spatial view of all schools across Kericho's four constituencies with location intelligence.</p>
+                </div>
+                <div class="cap-card">
+                    <div class="cap-icon bg-emerald-500/10 text-emerald-400">
+                        <div class="icon-bar-chart-3 text-lg" aria-hidden="true"></div>
+                    </div>
+                    <h3 class="text-sm font-semibold text-white mb-2">Performance Analytics</h3>
+                    <p class="text-xs text-gray-500 leading-relaxed">Track academic performance trends, generate reports, and identify schools needing intervention.</p>
+                </div>
+                <div class="cap-card">
+                    <div class="cap-icon bg-amber-500/10 text-amber-400">
+                        <div class="icon-clipboard-check text-lg" aria-hidden="true"></div>
+                    </div>
+                    <h3 class="text-sm font-semibold text-white mb-2">Field Inspections</h3>
+                    <p class="text-xs text-gray-500 leading-relaxed">Mobile-ready inspection checklists for field officers to assess school conditions in real time.</p>
+                </div>
+                <div class="cap-card">
+                    <div class="cap-icon bg-rose-500/10 text-rose-400">
+                        <div class="icon-hard-drive text-lg" aria-hidden="true"></div>
+                    </div>
+                    <h3 class="text-sm font-semibold text-white mb-2">Infrastructure Monitoring</h3>
+                    <p class="text-xs text-gray-500 leading-relaxed">Track water, sanitation, classroom capacity, and facility conditions with alert-driven dashboards.</p>
+                </div>
+                <div class="cap-card">
+                    <div class="cap-icon bg-purple-500/10 text-purple-400">
+                        <div class="icon-file-text text-lg" aria-hidden="true"></div>
+                    </div>
+                    <h3 class="text-sm font-semibold text-white mb-2">Reports & Data</h3>
+                    <p class="text-xs text-gray-500 leading-relaxed">Centralized data repository with exportable reports, school profiles, and historical analytics.</p>
+                </div>
+                <div class="cap-card">
+                    <div class="cap-icon bg-cyan-500/10 text-cyan-400">
+                        <div class="icon-bell text-lg" aria-hidden="true"></div>
+                    </div>
+                    <h3 class="text-sm font-semibold text-white mb-2">Alerts & Notifications</h3>
+                    <p class="text-xs text-gray-500 leading-relaxed">Automated alerts for infrastructure issues, performance drops, and overdue inspections.</p>
+                </div>
+                <div class="cap-card">
+                    <div class="cap-icon bg-orange-500/10 text-orange-400">
+                        <div class="icon-layers text-lg" aria-hidden="true"></div>
+                    </div>
+                    <h3 class="text-sm font-semibold text-white mb-2">Constituency Management</h3>
+                    <p class="text-xs text-gray-500 leading-relaxed">Filter and compare data across constituencies — Ainamoi, Belgut, Kipkelion, and Sigowet-Soin.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== HOW IT WORKS ===== -->
+    <section id="how-it-works" class="px-6 md:px-12 py-16 md:py-20 section-fade" aria-label="How the platform works">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-2xl md:text-3xl font-bold text-center mb-3">How the Platform Works</h2>
+            <p class="text-sm text-gray-500 text-center max-w-xl mx-auto mb-14">From field data to county-level decisions — the complete intelligence pipeline.</p>
+            <div class="flex items-start justify-center gap-2 md:gap-4 how-flow">
+                <div class="how-step">
+                    <div class="how-circle"><div class="icon-user-check text-lg" aria-hidden="true"></div></div>
+                    <h3 class="text-xs font-semibold text-white mb-1">Field Agent</h3>
+                    <p class="text-[10px] text-gray-500 max-w-[100px] mx-auto">On-site school assessment</p>
+                </div>
+                <div class="how-arrow" aria-hidden="true"><div class="icon-chevron-right"></div></div>
+                <div class="how-step">
+                    <div class="how-circle"><div class="icon-clipboard-list text-lg" aria-hidden="true"></div></div>
+                    <h3 class="text-xs font-semibold text-white mb-1">Assessment</h3>
+                    <p class="text-[10px] text-gray-500 max-w-[100px] mx-auto">Facility & performance evaluation</p>
+                </div>
+                <div class="how-arrow" aria-hidden="true"><div class="icon-chevron-right"></div></div>
+                <div class="how-step">
+                    <div class="how-circle"><div class="icon-database text-lg" aria-hidden="true"></div></div>
+                    <h3 class="text-xs font-semibold text-white mb-1">Central Data</h3>
+                    <p class="text-[10px] text-gray-500 max-w-[100px] mx-auto">Secure cloud repository</p>
+                </div>
+                <div class="how-arrow" aria-hidden="true"><div class="icon-chevron-right"></div></div>
+                <div class="how-step">
+                    <div class="how-circle"><div class="icon-monitor text-lg" aria-hidden="true"></div></div>
+                    <h3 class="text-xs font-semibold text-white mb-1">Platform</h3>
+                    <p class="text-[10px] text-gray-500 max-w-[100px] mx-auto">Real-time intelligence dashboard</p>
+                </div>
+                <div class="how-arrow" aria-hidden="true"><div class="icon-chevron-right"></div></div>
+                <div class="how-step">
+                    <div class="how-circle"><div class="icon-bar-chart-3 text-lg" aria-hidden="true"></div></div>
+                    <h3 class="text-xs font-semibold text-white mb-1">Analytics</h3>
+                    <p class="text-[10px] text-gray-500 max-w-[100px] mx-auto">Trends, reports & insights</p>
+                </div>
+                <div class="how-arrow" aria-hidden="true"><div class="icon-chevron-right"></div></div>
+                <div class="how-step">
+                    <div class="how-circle"><div class="icon-landmark text-lg" aria-hidden="true"></div></div>
+                    <h3 class="text-xs font-semibold text-white mb-1">County Decision</h3>
+                    <p class="text-[10px] text-gray-500 max-w-[100px] mx-auto">Evidence-based policy & action</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== USER ROLES ===== -->
+    <section id="roles" class="px-6 md:px-12 py-16 md:py-20 section-fade" aria-label="User portals">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-2xl md:text-3xl font-bold text-center mb-3">Two Portals, One Platform</h2>
+            <p class="text-sm text-gray-500 text-center max-w-xl mx-auto mb-12">Role-specific access for education administrators and field operatives.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Management Dashboard -->
+                <a href="/login.html?role=management" class="role-card" aria-label="Access Management Dashboard">
+                    <div class="role-icon bg-blue-500/10 text-blue-400" aria-hidden="true">
+                        <div class="icon-monitor text-xl"></div>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">Management Dashboard</h3>
+                    <p class="text-xs text-gray-500 leading-relaxed mb-4">
+                        The Education Command Center. Administrators and education officers monitor 
+                        school performance, infrastructure status, field reports, analytics, and 
+                        constituency data — all from a single, unified interface.
+                    </p>
+                    <div class="inline-flex items-center gap-1.5 text-xs text-blue-400 font-medium">
+                        Access Dashboard <div class="icon-arrow-right text-[10px]" aria-hidden="true"></div>
+                    </div>
+                </a>
+
+                <!-- Field Agent Portal -->
+                <a href="/login.html?role=field-agent" class="role-card" aria-label="Access Field Agent Portal">
+                    <div class="role-icon bg-emerald-500/10 text-emerald-400" aria-hidden="true">
+                        <div class="icon-clipboard-check text-xl"></div>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">Field Agent Portal</h3>
+                    <p class="text-xs text-gray-500 leading-relaxed mb-4">
+                        Field Operations. Field officers can submit school assessments, update facility 
+                        conditions, upload photographs, report infrastructure issues, and track 
+                        their inspection history across assigned schools.
+                    </p>
+                    <div class="inline-flex items-center gap-1.5 text-xs text-emerald-400 font-medium">
+                        Open Portal <div class="icon-arrow-right text-[10px]" aria-hidden="true"></div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== SECURITY / TRUST ===== -->
+    <section id="security" class="px-6 md:px-12 py-16 md:py-20 section-fade" aria-label="Security and trust">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-2xl md:text-3xl font-bold text-center mb-3">Enterprise Security</h2>
+            <p class="text-sm text-gray-500 text-center max-w-xl mx-auto mb-12">Built for government-grade data protection and accountability.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div class="trust-item">
+                    <div class="trust-icon bg-blue-500/8 text-blue-400"><div class="icon-shield text-base" aria-hidden="true"></div></div>
+                    <div>
+                        <h3 class="text-xs font-semibold text-white mb-1">Role-Based Access</h3>
+                        <p class="text-[11px] text-gray-500 leading-relaxed">Distinct Management and Field Agent roles with separate permissions and views.</p>
+                    </div>
+                </div>
+                <div class="trust-item">
+                    <div class="trust-icon bg-emerald-500/8 text-emerald-400"><div class="icon-lock text-base" aria-hidden="true"></div></div>
+                    <div>
+                        <h3 class="text-xs font-semibold text-white mb-1">Secure Authentication</h3>
+                        <p class="text-[11px] text-gray-500 leading-relaxed">Session-based authentication with automatic expiry. All access is logged and auditable.</p>
+                    </div>
+                </div>
+                <div class="trust-item">
+                    <div class="trust-icon bg-indigo-500/8 text-indigo-400"><div class="icon-database text-base" aria-hidden="true"></div></div>
+                    <div>
+                        <h3 class="text-xs font-semibold text-white mb-1">Data Protection</h3>
+                        <p class="text-[11px] text-gray-500 leading-relaxed">All data transmitted over encrypted connections. Stored in secure, access-controlled databases.</p>
+                    </div>
+                </div>
+                <div class="trust-item">
+                    <div class="trust-icon bg-amber-500/8 text-amber-400"><div class="icon-file-search text-base" aria-hidden="true"></div></div>
+                    <div>
+                        <h3 class="text-xs font-semibold text-white mb-1">Full Audit Trail</h3>
+                        <p class="text-[11px] text-gray-500 leading-relaxed">Every submission, login, and data change is timestamped and attributed to the user.</p>
+                    </div>
+                </div>
+                <div class="trust-item">
+                    <div class="trust-icon bg-rose-500/8 text-rose-400"><div class="icon-users text-base" aria-hidden="true"></div></div>
+                    <div>
+                        <h3 class="text-xs font-semibold text-white mb-1">Controlled Access</h3>
+                        <p class="text-[11px] text-gray-500 leading-relaxed">Access restricted to authorized education officials and registered field officers only.</p>
+                    </div>
+                </div>
+                <div class="trust-item">
+                    <div class="trust-icon bg-blue-500/8 text-blue-400"><div class="icon-building text-base" aria-hidden="true"></div></div>
+                    <div>
+                        <h3 class="text-xs font-semibold text-white mb-1">Government Owned</h3>
+                        <p class="text-[11px] text-gray-500 leading-relaxed">Operated by and for Kericho County Government. Data sovereignty and institutional control.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== FINAL CTA ===== -->
+    <section class="px-6 md:px-12 py-16 md:py-20 text-center section-fade" aria-label="Get started">
+        <div class="max-w-2xl mx-auto">
+            <h2 class="text-2xl md:text-3xl font-bold mb-4">Ready to See Every School?</h2>
+            <p class="text-sm text-gray-500 mb-10 leading-relaxed">
+                Kericho County's education intelligence platform is live. Access your dashboard or begin your field assessment.
+            </p>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <a href="/login.html?role=management" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm transition-all shadow-lg shadow-blue-600/25 hover:shadow-blue-500/35">
+                    Management Dashboard
+                    <div class="icon-arrow-right text-sm" aria-hidden="true"></div>
+                </a>
+                <a href="/login.html?role=field-agent" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl border border-gray-700 hover:border-gray-500 text-gray-300 hover:text-white font-medium text-sm transition-all">
+                    <div class="icon-clipboard-check text-sm" aria-hidden="true"></div>
+                    Field Agent Portal
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== INSTITUTIONAL FOOTER ===== -->
+    <footer class="border-t border-white/5 mt-auto" role="contentinfo">
+        <div class="max-w-5xl mx-auto px-6 md:px-12 py-10">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mb-8">
+                <!-- Brand -->
+                <div class="col-span-2 md:col-span-1">
+                    <div class="flex items-center gap-2.5 mb-3">
+                        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500/25 to-blue-600/10 border border-blue-400/15 flex items-center justify-center text-blue-400">
+                            <div class="icon-compass text-sm"></div>
+                        </div>
+                        <span class="text-sm font-bold text-white">KEDIS</span>
+                    </div>
+                    <p class="text-[11px] text-gray-600 leading-relaxed max-w-[180px]">
+                        Kericho Education Data & Information System — an intelligence platform for the Ministry of Education.
+                    </p>
+                </div>
+                <!-- Platform -->
+                <div>
+                    <h4 class="text-[10px] font-semibold text-gray-400 uppercase tracking-widest mb-3">Platform</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#capabilities" class="text-xs text-gray-500 hover:text-gray-300 transition-colors">System Capabilities</a></li>
+                        <li><a href="#how-it-works" class="text-xs text-gray-500 hover:text-gray-300 transition-colors">How It Works</a></li>
+                        <li><a href="#roles" class="text-xs text-gray-500 hover:text-gray-300 transition-colors">User Portals</a></li>
+                        <li><a href="/dashboard.html" class="text-xs text-gray-500 hover:text-gray-300 transition-colors">Management Dashboard</a></li>
+                    </ul>
+                </div>
+                <!-- Legal -->
+                <div>
+                    <h4 class="text-[10px] font-semibold text-gray-400 uppercase tracking-widest mb-3">Legal</h4>
+                    <ul class="space-y-2">
+                        <li><a href="/privacy.html" class="text-xs text-gray-500 hover:text-gray-300 transition-colors">Privacy & Data Protection</a></li>
+                        <li><a href="/terms.html" class="text-xs text-gray-500 hover:text-gray-300 transition-colors">Terms of Use</a></li>
+                        <li><a href="#security" class="text-xs text-gray-500 hover:text-gray-300 transition-colors">Security Overview</a></li>
+                    </ul>
+                </div>
+                <!-- Contact -->
+                <div>
+                    <h4 class="text-[10px] font-semibold text-gray-400 uppercase tracking-widest mb-3">Contact</h4>
+                    <ul class="space-y-2">
+                        <li><a href="mailto:support@kericho.go.ke" class="text-xs text-gray-500 hover:text-gray-300 transition-colors">Support</a></li>
+                        <li><a href="mailto:education@kericho.go.ke" class="text-xs text-gray-500 hover:text-gray-300 transition-colors">Education Dept.</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-white/5 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[10px] text-gray-600">
+                <span>&copy; 2026 Kericho County Government. All rights reserved.</span>
+                <span>Ministry of Education, Kericho County — <a href="https://kericho.go.ke" class="hover:text-gray-400 transition-colors" target="_blank" rel="noopener noreferrer">kericho.go.ke</a></span>
             </div>
         </div>
     </footer>
@@ -531,79 +941,56 @@
 </div>
 
 <script>
-// Typewriter animation for the heading
-(function(){
-    const h1 = document.getElementById('typing-heading');
-    if (!h1) return;
-    const lines = [
-        { text: 'School', tag: null },
-        { text: 'Performance', tag: 'span' },
-        { text: 'System', tag: null }
-    ];
-    let lineIdx = 0, charIdx = 0;
-    let cursor = true;
-    function type() {
-        if (lineIdx >= lines.length) {
-            h1.classList.remove('type-cursor');
-            setTimeout(function() {
-                h1.innerHTML = '';
-                h1.classList.add('type-cursor');
-                lineIdx = 0; charIdx = 0;
-                type();
-            }, 4000);
-            return;
-        }
-        const line = lines[lineIdx];
-        if (charIdx === 0 && lineIdx > 0) h1.innerHTML += '<br/>';
-        if (charIdx === 0 && line.tag) h1.innerHTML += '<span class="bg-gradient-to-r from-blue-400 via-indigo-300 to-purple-400 bg-clip-text text-transparent">';
-        if (charIdx < line.text.length) {
-            h1.innerHTML += line.text[charIdx++];
-            setTimeout(type, 80 + Math.random() * 50);
-        } else {
-            if (line.tag) h1.innerHTML += '</span>';
-            charIdx = 0;
-            lineIdx++;
-            setTimeout(type, 600);
-        }
+// ── Mobile Nav Toggle ──────────────────────────────────
+(function() {
+    const btn = document.getElementById('mobileNavBtn');
+    const nav = document.getElementById('mobileNav');
+    if (btn && nav) {
+        btn.addEventListener('click', function() {
+            const expanded = nav.classList.toggle('mobile-nav-open');
+            btn.setAttribute('aria-expanded', expanded);
+        });
+        // Close on outside click
+        document.addEventListener('click', function(e) {
+            if (!btn.contains(e.target) && !nav.contains(e.target)) {
+                nav.classList.remove('mobile-nav-open');
+                btn.setAttribute('aria-expanded', 'false');
+            }
+        });
     }
-    type();
 })();
 
-// If already logged in, redirect to appropriate dashboard
-    if (isAuthenticated()) {
-        const role = getUserRole();
-        if (role === 'management') window.location.href = '/dashboard.html';
-        else if (role === 'field-agent') window.location.href = '/field-dashboard.html';
-    }
-    // Check for error param
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('error') === 'unauthorized' || params.get('error') === 'session-expired') {
-        const errMsg = params.get('error') === 'unauthorized' 
-            ? 'You do not have permission to access that page.'
-            : 'Your session has expired. Please log in again.';
-        // Show error toast if needed
-        console.log(errMsg);
-    }
+// ── Intersection Observer for Section Reveal ───────────
+(function() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.section-fade').forEach(el => observer.observe(el));
+})();
 
-// ── Hamburger Menu Toggle ──────────────────────────────────
-function toggleMenu() {
-    const dropdown = document.getElementById('menuDropdown');
-    const btn = document.getElementById('menuBtn');
-    const isOpen = dropdown.classList.contains('open');
-    dropdown.classList.toggle('open');
-    btn.classList.toggle('active');
+// ── Auth redirect if already logged in ─────────────────
+if (isAuthenticated()) {
+    const role = getUserRole();
+    if (role === 'management') window.location.href = '/dashboard.html';
+    else if (role === 'field-agent') window.location.href = '/field-dashboard.html';
 }
 
-// Close dropdown on outside click
-document.addEventListener('click', function(e) {
-    const container = document.querySelector('.relative');
-    if (container && !container.contains(e.target)) {
-        document.getElementById('menuDropdown')?.classList.remove('open');
-        document.getElementById('menuBtn')?.classList.remove('active');
-    }
-});
+// ── Error param handling ──────────────────────────────
+const params = new URLSearchParams(window.location.search);
+if (params.get('error') === 'unauthorized' || params.get('error') === 'session-expired') {
+    const errMsg = params.get('error') === 'unauthorized'
+        ? 'You do not have permission to access that page.'
+        : 'Your session has expired. Please log in again.';
+    console.log(errMsg);
+}
 
-// ── Service Worker Registration ────────────────────────────
+// ── Service Worker Registration ───────────────────────
 if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js').then(reg => {
         console.log('[PWA] SW registered:', reg.scope);

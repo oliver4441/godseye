@@ -1,4 +1,4 @@
-// God's Eye — One-time DB seeder for Neon.
+// KEDIS — One-time DB seeder for Neon.
 // Hit GET /api/seed once after deploy to populate the database.
 import { neon } from '@neondatabase/serverless';
 

@@ -24,7 +24,7 @@ function App() {
     return (
       <div className="h-screen flex flex-col items-center justify-center bg-[#0B1220] text-white">
         <div className="w-10 h-10 border-2 border-blue-500 border-t-transparent rounded-full animate-spin mb-4"></div>
-        <div className="text-sm text-gray-400">Loading God's Eye dashboard...</div>
+        <div className="text-sm text-gray-400">Loading KEDIS dashboard...</div>
       </div>
     );
   }

@@ -1,4 +1,4 @@
-// God's Eye — File upload to Pinata IPFS
+// KEDIS — File upload to Pinata IPFS
 // POST /api/upload with JSON body: { file: "data:image/jpeg;base64,...", filename: "photo.jpg" }
 // Returns { url: "https://gateway.pinata.cloud/ipfs/<hash>" }
 

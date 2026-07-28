@@ -1,10 +1,10 @@
 /**
- * GOD's Eye - Authentication Module
+ * KEDIS - Authentication Module
  * sessionStorage-based auth for government enterprise dashboard.
  * In production, replace hardcoded credentials with Supabase Auth.
  */
 
-const GODSEYE_AUTH_KEY = 'godseye_auth';
+const KEDIS_AUTH_KEY = 'kedis_auth';
 
 // DEV CREDENTIALS — replace with proper auth provider in production
 const DEV_CREDENTIALS = {
@@ -24,7 +24,7 @@ const DEV_CREDENTIALS = {
 
 function getAuth() {
   try {
-    const raw = sessionStorage.getItem(GODSEYE_AUTH_KEY);
+    const raw = sessionStorage.getItem(KEDIS_AUTH_KEY);
     return raw ? JSON.parse(raw) : null;
   } catch {
     return null;
@@ -32,11 +32,11 @@ function getAuth() {
 }
 
 function setAuth(data) {
-  sessionStorage.setItem(GODSEYE_AUTH_KEY, JSON.stringify(data));
+  sessionStorage.setItem(KEDIS_AUTH_KEY, JSON.stringify(data));
 }
 
 function clearAuth() {
-  sessionStorage.removeItem(GODSEYE_AUTH_KEY);
+  sessionStorage.removeItem(KEDIS_AUTH_KEY);
 }
 
 /** Check if the user is authenticated */

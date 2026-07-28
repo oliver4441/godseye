@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy & Data Protection — KEDIS</title>
+    <meta name="description" content="Kericho County Government — KEDIS Privacy Policy">
+    <meta name="theme-color" content="#0a0f1a">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" href="/favicon.ico" type="image/x-icon">
+    <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+    <link href="/dist/style.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/lucide-static@0.516.0/font/lucide.css" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #0a0f1a; color: #fff; min-height: 100vh; }
+        .content-section { max-width: 720px; margin: 0 auto; }
+        .content-section h2 { font-size: 1.2rem; font-weight: 700; color: #e2e8f0; margin-top: 32px; margin-bottom: 12px; }
+        .content-section h3 { font-size: 0.95rem; font-weight: 600; color: #cbd5e1; margin-top: 24px; margin-bottom: 8px; }
+        .content-section p { font-size: 0.85rem; color: #94a3b8; line-height: 1.7; margin-bottom: 12px; }
+        .content-section ul { list-style: none; padding: 0; }
+        .content-section ul li { font-size: 0.85rem; color: #94a3b8; padding: 4px 0 4px 20px; position: relative; }
+        .content-section ul li::before { content: '•'; position: absolute; left: 4px; color: #60a5fa; }
+    </style>
+</head>
+<body>
+<div class="flex flex-col min-h-screen">
+    <header class="flex items-center justify-between px-6 md:px-12 py-4 border-b border-white/5">
+        <a href="/" class="flex items-center gap-2.5 text-decoration-none">
+            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500/25 to-blue-600/10 border border-blue-400/15 flex items-center justify-center text-blue-400">
+                <div class="icon-compass text-sm"></div>
+            </div>
+            <span class="text-sm font-bold text-white">KEDIS</span>
+        </a>
+        <a href="/" class="text-xs text-gray-500 hover:text-gray-300 transition-colors flex items-center gap-1.5">
+            <div class="icon-arrow-left text-[10px]"></div>
+            Back to Home
+        </a>
+    </header>
+    <main class="flex-1 px-6 md:px-12 py-12">
+        <div class="content-section">
+            <h1 class="text-2xl font-bold mb-2">Privacy & Data Protection</h1>
+            <p class="text-sm text-gray-500 mb-8">Kericho County Government — KEDIS Platform. Last updated: July 2026.</p>
+
+            <h2>1. Introduction</h2>
+            <p>Kericho County Government ("we", "us", "our") operates the Kericho Education Data & Information System (KEDIS) as an internal tool for education sector monitoring, management, and reporting. This policy outlines how we handle information within the platform.</p>
+
+            <h2>2. Data We Collect</h2>
+            <p>KEDIS collects and processes:</p>
+            <ul>
+                <li><strong>School Data:</strong> Enrollment numbers, staff records, academic performance, infrastructure assessments, and facility conditions.</li>
+                <li><strong>User Data:</strong> Name, email address, role assignment, and authentication credentials for authorised personnel.</li>
+                <li><strong>Field Reports:</strong> Inspection data, photographs, assessment notes, and geo-location information submitted by field officers.</li>
+                <li><strong>Usage Data:</strong> Login timestamps, page access logs, and audit trails for security monitoring.</li>
+            </ul>
+
+            <h2>3. How We Use Data</h2>
+            <p>All data within KEDIS is used exclusively for:</p>
+            <ul>
+                <li>Monitoring and improving education delivery across Kericho County.</li>
+                <li>Identifying infrastructure and resource needs at individual schools.</li>
+                <li>Generating reports for the Ministry of Education and county planning.</li>
+                <li>Tracking field inspection completion and follow-up actions.</li>
+            </ul>
+
+            <h2>4. Data Protection</h2>
+            <p>We implement appropriate technical and organisational measures to protect data:</p>
+            <ul>
+                <li>All communications are encrypted in transit (TLS 1.2+).</li>
+                <li>Access is restricted to authorised personnel with role-based permissions.</li>
+                <li>All access and modifications are logged for audit purposes.</li>
+                <li>Data is stored in access-controlled, secure database infrastructure.</li>
+            </ul>
+
+            <h2>5. Data Retention</h2>
+            <p>Education data is retained in accordance with Kenyan government record-keeping requirements. User session data expires after 8 hours of inactivity. Historical academic data is retained for longitudinal analysis.</p>
+
+            <h2>6. Data Sharing</h2>
+            <p>Data within KEDIS is not shared with third parties. Access is limited to Kericho County Government education officials and authorised field officers. Aggregate, non-identifiable statistics may be used for public reporting.</p>
+
+            <h2>7. Your Rights</h2>
+            <p>Authorised users may request access to, correction of, or deletion of their personal data by contacting the county education department.</p>
+
+            <h2>8. Contact</h2>
+            <p>For privacy-related inquiries: <a href="mailto:education@kericho.go.ke" class="text-blue-400 hover:text-blue-300 transition-colors">education@kericho.go.ke</a></p>
+        </div>
+    </main>
+    <footer class="border-t border-white/5 px-6 md:px-12 py-6 text-center text-[10px] text-gray-600">
+        &copy; 2026 Kericho County Government. All rights reserved.
+    </footer>
+</div>
+<script>
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>

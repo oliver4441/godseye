@@ -1,10 +1,10 @@
 /**
- * GOD's Eye — Service Worker
+ * KEDIS — Service Worker
  * Cache-first for static assets, network-first for API calls.
  * Offline fallback for navigation requests.
  */
 
-const CACHE_NAME = 'godseye-v1';
+const CACHE_NAME = 'kedis-v1';
 
 // Assets to pre-cache on install
 const PRECACHE_URLS = [
@@ -14,6 +14,8 @@ const PRECACHE_URLS = [
   '/dashboard.html',
   '/school.html',
   '/field-dashboard.html',
+  '/privacy.html',
+  '/terms.html',
   '/manifest.json',
   '/favicon.ico',
   '/assets/auth.js',

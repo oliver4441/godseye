@@ -1,4 +1,4 @@
-# GOD's Eye — Education Intelligence Platform
+# KEDIS — Kericho Education Data & Information System
 
 A GIS-powered school monitoring dashboard for governors and education administrators.
 

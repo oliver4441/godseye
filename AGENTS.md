@@ -1,4 +1,4 @@
-# GOD's Eye — Agent Notes
+# KEDIS — Agent Notes
 
 ## What this is
 Static React 18 (CDN + Babel standalone) + Tailwind + Leaflet dashboard for Kericho County school monitoring, with a Vercel serverless API backed by Neon Postgres. No build step, no bundler, no lint/typecheck/test scripts.

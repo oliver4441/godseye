@@ -1,4 +1,4 @@
-// God's Eye — Schools API
+// KEDIS — Schools API
 // GET  /api/schools  → full listing (dashboard payload)
 // POST /api/schools  → create a new school
 

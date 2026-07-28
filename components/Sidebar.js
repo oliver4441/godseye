@@ -13,10 +13,10 @@ function Sidebar({ active, onNav }) {
       <div className="p-5 border-b border-gray-800/50">
         <div className="flex items-center gap-2.5">
           <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-blue-500/20 to-blue-600/10 border border-blue-400/15 flex items-center justify-center text-blue-400">
-            <div className="icon-eye text-lg"></div>
+            <div className="icon-layers text-lg"></div>
           </div>
           <div>
-            <div className="text-sm font-bold text-white tracking-wide">GOD'S EYE</div>
+            <div className="text-sm font-bold text-white tracking-wide">KEDIS</div>
             <div className="text-[9px] text-gray-500 leading-tight">Management</div>
           </div>
         </div>
