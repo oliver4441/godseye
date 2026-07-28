@@ -72,10 +72,18 @@
         }
 
         /* ===== Grid overlay ===== */
-        .grid-overlay {
+        .hero-bg {
             position: fixed;
             inset: 0;
             z-index: 1;
+            background: url(assets/hero-bg.jpg) center/cover no-repeat;
+            opacity: 0.12;
+            pointer-events: none;
+        }
+        .grid-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 2;
             background-image:
                 linear-gradient(rgba(59,130,246,0.03) 1px, transparent 1px),
                 linear-gradient(90deg, rgba(59,130,246,0.03) 1px, transparent 1px);
@@ -322,6 +330,7 @@
     <div class="aurora-band"></div>
 </div>
 <div class="grid-overlay"></div>
+<div class="hero-bg"></div>
 
 <!-- Main Content -->
 <div class="relative z-10 min-h-screen flex flex-col">
