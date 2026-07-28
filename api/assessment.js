@@ -45,14 +45,7 @@ export default async function handler(req, res) {
         const rating = data.rating || 'warning';
         const notes = data.notes || '';
 
-        await sql`
-          INSERT INTO facilities (school_id, type, rating, notes)
-          VALUES (${schoolId}, ${type}, ${rating}, ${notes})
-          ON CONFLICT (id) DO UPDATE SET rating = ${rating}, notes = ${notes}
-          WHERE facilities.school_id = ${schoolId} AND facilities.type = ${type}
-        `;
-        // ON CONFLICT won't work with partial WHERE — do upsert properly
-        // Delete then insert for simplicity
+        // Upsert: delete existing, then insert fresh
         await sql`DELETE FROM facilities WHERE school_id = ${schoolId} AND type = ${type}`;
         await sql`
           INSERT INTO facilities (school_id, type, rating, notes)
