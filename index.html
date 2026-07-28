@@ -247,8 +247,15 @@
 
         /* ===== Mobile ===== */
         @media (max-width: 640px) {
+            .heading-serif { font-size: 2.6rem; }
             .stat-value { font-size: 1.3rem; }
+            .stat-item { padding: 8px 12px; }
             .clay-button { padding: 14px 20px; font-size: 0.85rem; }
+        }
+        @media (max-width: 380px) {
+            .heading-serif { font-size: 2.2rem; }
+            .stat-item { padding: 6px 8px; }
+            .stat-label { font-size: 0.6rem; }
         }
     </style>
 </head>
@@ -309,7 +316,7 @@
             </p>
 
             <!-- Stats Strip -->
-            <div class="clay-card inline-flex items-center gap-0 px-2 py-1 mb-12">
+            <div class="clay-card inline-flex items-center gap-0 px-2 py-1 mb-12 flex-wrap justify-center">
                 <div class="stat-item">
                     <div class="stat-value">28</div>
                     <div class="stat-label">Schools</div>
