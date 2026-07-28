@@ -4,6 +4,7 @@ import { neon } from '@neondatabase/serverless';
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).end();
+  if (!process.env.DATABASE_URL) return res.status(503).json({ error: 'DATABASE_URL not configured', docs: 'set in Vercel env vars' });
   const sql = neon(process.env.DATABASE_URL);
 
   const [constituencies, schools] = await Promise.all([
