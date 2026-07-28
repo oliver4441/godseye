@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GOD's Eye - Education Intelligence</title>
+    <meta name="description" content="Modern GIS-powered Education Intelligence Platform">
+
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://unpkg.com/lucide-static@0.516.0/font/lucide.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+
+    <style type="text/tailwindcss">
+    @layer theme {
+        :root {
+            --bg-main: #0B1220;
+            --bg-card: #111827;
+            --bg-sidebar: #0F172A;
+            --color-primary: #3B82F6;
+            --color-success: #22C55E;
+            --color-warning: #F59E0B;
+            --color-danger: #EF4444;
+            --color-info: #38BDF8;
+            --text-primary: #FFFFFF;
+            --text-secondary: #CBD5E1;
+            --text-muted: #64748B;
+        }
+    }
+
+    @layer base {
+        body {
+            @apply bg-[#0B1220] text-white font-sans overflow-hidden;
+            font-family: 'Inter', sans-serif;
+        }
+    }
+
+    @layer components {
+        .glass-panel {
+            @apply bg-[#111827]/80 backdrop-blur-md border border-gray-800 rounded-xl shadow-lg;
+        }
+        .icon-btn {
+            @apply p-2 rounded-lg hover:bg-gray-800 transition-colors text-gray-400 hover:text-white flex items-center justify-center;
+        }
+    }
+    
+    /* Leaflet Dark Mode Fixes */
+    .leaflet-control-zoom-in,
+    .leaflet-control-zoom-out,
+    .leaflet-control-attribution {
+        filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+    }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        const ChartJS = window.Chart;
+    </script>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel" src="components/Sidebar.js"></script>
+    <script type="text/babel" src="components/Topbar.js"></script>
+    <script type="text/babel" src="components/MapArea.js"></script>
+    <script type="text/babel" src="components/SchoolList.js"></script>
+    <script type="text/babel" src="components/RightDrawer.js"></script>
+    <script type="text/babel" src="components/KPIWidgets.js"></script>
+    <script type="text/babel" src="app.js"></script>
+</body>
+</html>
