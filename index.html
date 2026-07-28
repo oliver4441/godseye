@@ -234,6 +234,17 @@
             animation: shimmer 3s ease-in-out infinite;
         }
 
+        /* ===== Typewriter Cursor ===== */
+        .type-cursor::after {
+            content: '|';
+            margin-left: 2px;
+            animation: cursorBlink 0.8s step-end infinite;
+            color: #60a5fa;
+        }
+        @keyframes cursorBlink {
+            50% { opacity: 0; }
+        }
+
         /* ===== Mobile ===== */
         @media (max-width: 640px) {
             .stat-value { font-size: 1.3rem; }
@@ -289,12 +300,7 @@
             </div>
 
             <!-- Heading -->
-            <h1 class="heading-serif text-5xl md:text-7xl lg:text-8xl font-black text-white leading-[1.1] mb-6">
-                School<br/>
-                <span class="bg-gradient-to-r from-blue-400 via-indigo-300 to-purple-400 bg-clip-text text-transparent">Performance</span>
-                <br/>
-                System
-            </h1>
+            <h1 id="typing-heading" class="heading-serif text-5xl md:text-7xl lg:text-8xl font-black text-white leading-[1.1] mb-6 type-cursor min-h-[1.2em]"></h1>
 
             <p class="text-base md:text-lg text-gray-400 max-w-2xl mx-auto mb-10 leading-relaxed">
                 Live school data, field reports, and performance tracking for 
@@ -404,7 +410,39 @@
 </div>
 
 <script>
-    // If already logged in, redirect to appropriate dashboard
+// Typewriter animation for the heading
+(function(){
+    const h1 = document.getElementById('typing-heading');
+    if (!h1) return;
+    const lines = [
+        { text: 'School', tag: null },
+        { text: 'Performance', tag: 'span' },
+        { text: 'System', tag: null }
+    ];
+    let lineIdx = 0, charIdx = 0;
+    let cursor = true;
+    function type() {
+        if (lineIdx >= lines.length) {
+            h1.classList.remove('type-cursor');
+            return;
+        }
+        const line = lines[lineIdx];
+        if (charIdx === 0 && lineIdx > 0) h1.innerHTML += '<br/>';
+        if (charIdx === 0 && line.tag) h1.innerHTML += '<span class="bg-gradient-to-r from-blue-400 via-indigo-300 to-purple-400 bg-clip-text text-transparent">';
+        if (charIdx < line.text.length) {
+            h1.innerHTML += line.text[charIdx++];
+            setTimeout(type, 35 + Math.random() * 25);
+        } else {
+            if (line.tag) h1.innerHTML += '</span>';
+            charIdx = 0;
+            lineIdx++;
+            setTimeout(type, 200);
+        }
+    }
+    type();
+})();
+
+// If already logged in, redirect to appropriate dashboard
     if (isAuthenticated()) {
         const role = getUserRole();
         if (role === 'management') window.location.href = '/dashboard.html';
