@@ -431,6 +431,12 @@
     function type() {
         if (lineIdx >= lines.length) {
             h1.classList.remove('type-cursor');
+            setTimeout(function() {
+                h1.innerHTML = '';
+                h1.classList.add('type-cursor');
+                lineIdx = 0; charIdx = 0;
+                type();
+            }, 4000);
             return;
         }
         const line = lines[lineIdx];
