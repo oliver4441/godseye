@@ -101,8 +101,8 @@ function DashboardView({ data }) {
       <div className="p-8 max-w-6xl">
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="text-2xl font-bold text-white">Education Intelligence Dashboard</h1>
-            <p className="text-sm text-gray-400 mt-1">Kericho County &mdash; {total} schools monitored</p>
+            <h1 className="text-2xl font-bold text-white">School Performance Dashboard</h1>
+            <p className="text-sm text-gray-400 mt-1">Kericho County &mdash; {total} schools tracked</p>
           </div>
         </div>
 
@@ -413,7 +413,7 @@ function AIIntelligenceView({ data }) {
   return (
     <div className="absolute inset-0 overflow-y-auto p-8" style={{background:'radial-gradient(ellipse at top,#0F172A 0%,#0B1220 70%)'}}>
       <div className="max-w-5xl">
-        <h1 className="text-2xl font-bold text-white mb-6">AI Intelligence</h1>
+        <h1 className="text-2xl font-bold text-white mb-6">AI Analysis</h1>
         <div className="mb-6">
           <label className="text-xs text-gray-400 uppercase tracking-wider mb-2 block">Select School</label>
           <select value={selectedId || ''} onChange={e => setSelectedId(parseInt(e.target.value))} className="bg-[#0F172A] border border-gray-700 text-sm rounded-lg px-4 py-2.5 text-white w-full max-w-md focus:outline-none focus:border-blue-500">

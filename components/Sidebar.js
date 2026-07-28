@@ -1,13 +1,13 @@
 function Sidebar({ activeView = 'intelligence-map', onNavigate = () => {} }) {
   const menuItems = [
     { id: 'dashboard', icon: 'icon-layout-dashboard', label: 'Dashboard' },
-    { id: 'intelligence-map', icon: 'icon-map', label: 'Intelligence Map' },
+    { id: 'intelligence-map', icon: 'icon-map', label: 'School Map' },
     { id: 'schools', icon: 'icon-school', label: 'Schools' },
     { id: 'inspections', icon: 'icon-clipboard-check', label: 'Inspections' },
     { id: 'walkthroughs', icon: 'icon-footprints', label: 'Walkthroughs' },
     { id: 'media-gallery', icon: 'icon-image', label: 'Media Gallery' },
     { id: 'analytics', icon: 'icon-chart-bar', label: 'Analytics' },
-    { id: 'ai-intelligence', icon: 'icon-brain', label: 'AI Intelligence' },
+    { id: 'ai-intelligence', icon: 'icon-brain', label: 'AI Analysis' },
     { id: 'alerts', icon: 'icon-bell', label: 'Alerts' },
     { id: 'reports', icon: 'icon-file-text', label: 'Reports' }
   ];
