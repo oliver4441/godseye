@@ -59,6 +59,12 @@
     <script>const ChartJS = window.Chart;</script>
 </head>
 <body>
+    <script>
+    // Auth guard — redirect to login if not authenticated
+    if (typeof requireAuth === 'function') {
+        requireAuth(['management']);
+    }
+    </script>
     <div id="root"></div>
 
     <script type="text/babel" src="components/Sidebar.js"></script>
