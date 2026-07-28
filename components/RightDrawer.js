@@ -1,4 +1,4 @@
-function RightDrawer({ school, constituency, onClose }) {
+function RightDrawer({ school, constituency, onClose, benchmarkRatio }) {
   const hc = healthConfig(school.health);
 
   return (
@@ -88,9 +88,9 @@ function RightDrawer({ school, constituency, onClose }) {
               </div>
               <div className="bg-gray-800/40 p-4 rounded-xl border border-gray-700/50 text-center">
                 <div className="icon-scale text-gray-400 mb-2 inline-block"></div>
-                <div className={`text-2xl font-bold ${ratioColor(school.capacity.ratio)}`}>{school.capacity.ratio}</div>
+                <div className={`text-2xl font-bold ${ratioColor(school.capacity.ratio, benchmarkRatio)}`}>{school.capacity.ratio}</div>
                 <div className="text-xs text-gray-400 mt-1 uppercase tracking-wider">S:T Ratio</div>
-                <div className="text-[10px] text-gray-500 mt-1">Benchmark: {GOV_DATA.nationalBenchmarkRatio}:1</div>
+                <div className="text-[10px] text-gray-500 mt-1">Benchmark: {benchmarkRatio}:1</div>
               </div>
             </div>
           </div>

@@ -137,14 +137,14 @@ const GOV_DATA = {
   nationalBenchmarkRatio: 25
 };
 
-function getConstituency(id) {
-  return GOV_DATA.constituencies.find(c => c.id === id);
+function getConstituency(data, id) {
+  return data.constituencies.find(c => c.id === id);
 }
 
-function getSchoolsByConstituency(constId) {
-  const c = getConstituency(constId);
+function getSchoolsByConstituency(data, constId) {
+  const c = getConstituency(data, constId);
   if (!c) return [];
-  return GOV_DATA.schools.filter(s => c.schools.includes(s.id));
+  return data.schools.filter(s => c.schools.includes(s.id));
 }
 
 function healthConfig(health) {
@@ -156,10 +156,10 @@ function healthConfig(health) {
   return map[health] || map.good;
 }
 
-function ratioColor(ratio) {
+function ratioColor(ratio, benchmark) {
   const num = parseInt(ratio);
-  if (num <= GOV_DATA.nationalBenchmarkRatio) return 'text-green-400';
-  if (num <= GOV_DATA.nationalBenchmarkRatio + 10) return 'text-yellow-400';
+  if (num <= benchmark) return 'text-green-400';
+  if (num <= benchmark + 10) return 'text-yellow-400';
   return 'text-red-400';
 }
 
@@ -198,6 +198,14 @@ function App() {
   const [selectedConstituency, setSelectedConstituency] = React.useState(null);
   const [selectedSchool, setSelectedSchool] = React.useState(null);
   const [showFullReport, setShowFullReport] = React.useState(false);
+  const [data, setData] = React.useState(GOV_DATA);
+
+  React.useEffect(() => {
+    fetch('/api/schools')
+      .then(r => r.json())
+      .then(setData)
+      .catch(() => {});
+  }, []);
 
   const handleSelectConstituency = React.useCallback((constId) => {
     setSelectedConstituency(constId);
@@ -242,13 +250,14 @@ function App() {
               selectedSchool={selectedSchool}
               onSelectConstituency={handleSelectConstituency}
               onSelectSchool={handleSelectSchool}
+              data={data}
             />
             <KPIWidgets />
             
             {selectedConstituency && !showFullReport && (
               <SchoolList
-                constituency={getConstituency(selectedConstituency)}
-                schools={getSchoolsByConstituency(selectedConstituency)}
+                constituency={getConstituency(data, selectedConstituency)}
+                schools={getSchoolsByConstituency(data, selectedConstituency)}
                 selectedSchool={selectedSchool}
                 onSelectSchool={handleSelectSchool}
                 onClose={handleCloseList}
@@ -266,8 +275,9 @@ function App() {
             {showFullReport && selectedSchool && (
               <RightDrawer
                 school={selectedSchool}
-                constituency={getConstituency(selectedSchool.constituency)}
+                constituency={getConstituency(data, selectedSchool.constituency)}
                 onClose={handleCloseReport}
+                benchmarkRatio={data.nationalBenchmarkRatio}
               />
             )}
           </div>

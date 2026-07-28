@@ -1,4 +1,4 @@
-function MapArea({ selectedConstituency, selectedSchool, onSelectConstituency, onSelectSchool }) {
+function MapArea({ selectedConstituency, selectedSchool, onSelectConstituency, onSelectSchool, data }) {
   const mapRef = React.useRef(null);
   const mapInstance = React.useRef(null);
   const layersRef = React.useRef({ polygons: [], pins: [] });
@@ -35,7 +35,7 @@ function MapArea({ selectedConstituency, selectedSchool, onSelectConstituency, o
     layersRef.current.polygons.forEach(p => map.removeLayer(p));
     layersRef.current.polygons = [];
 
-    GOV_DATA.constituencies.forEach(c => {
+    data.constituencies.forEach(c => {
       const [[sLat, sLng], [nLat, nLng]] = c.bounds;
       const polygon = L.rectangle(c.bounds, {
         color: '#3B82F6',
@@ -74,7 +74,7 @@ function MapArea({ selectedConstituency, selectedSchool, onSelectConstituency, o
     // Determine which schools to show
     let visibleSchools = [];
     if (selectedConstituency) {
-      visibleSchools = getSchoolsByConstituency(selectedConstituency);
+      visibleSchools = getSchoolsByConstituency(data, selectedConstituency);
     } else {
       visibleSchools = [];
     }
