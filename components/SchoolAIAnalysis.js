@@ -1,4 +1,36 @@
-function SchoolAIAnalysis() {
+function SchoolAIAnalysis({ school }) {
+  if (!school) return null;
+
+  // Generate dynamic summary based on facilities
+  const fac = school.facilities || {};
+  const criticalItems = [];
+  const goodItems = [];
+
+  if (fac.classrooms) {
+    if (fac.classrooms.rating === 'critical') criticalItems.push('Deteriorating classroom structures require urgent repairs');
+    else if (fac.classrooms.rating === 'good') goodItems.push('Classrooms in good condition');
+    else criticalItems.push('Classroom maintenance needed');
+  }
+  if (fac.washrooms) {
+    if (fac.washrooms.rating === 'critical') criticalItems.push('Unsafe or non-existent sanitation facilities');
+    else if (fac.washrooms.rating === 'good') goodItems.push('Adequate sanitation facilities available');
+    else criticalItems.push('Sanitation facilities need upgrading');
+  }
+  if (fac.sportsFields) {
+    if (fac.sportsFields.rating === 'critical') criticalItems.push('No adequate play or recreational space');
+    else if (fac.sportsFields.rating === 'good') goodItems.push('Playground and sports facilities available');
+    else criticalItems.push('Play area requires improvement');
+  }
+
+  const ratio = school.capacity?.ratio || 'N/A';
+  const ratioOk = parseInt(ratio) <= 30;
+
+  const summary = `The school is currently operating under **${school.health}** conditions with an overall score of **${school.score}%**. ` +
+    (ratioOk
+      ? `The student-to-teacher ratio (${ratio}) is within acceptable margins. `
+      : `The student-to-teacher ratio (${ratio}) exceeds recommended levels and needs attention. `) +
+    `Located in ${school.constituency?.charAt(0).toUpperCase() + school.constituency?.slice(1)} Constituency, this ${school.phase.toLowerCase()} institution serves **${school.capacity?.students || 0} students** with **${school.capacity?.teachers || 0} teachers**.`;
+
   return (
     <div className="bg-blue-900/10 border border-blue-500/20 rounded-2xl p-6 relative overflow-hidden" data-name="SchoolAIAnalysis" data-file="components/SchoolAIAnalysis.js">
       <div className="absolute top-0 right-0 p-8 opacity-5">
@@ -16,32 +48,28 @@ function SchoolAIAnalysis() {
         <div className="md:col-span-2 space-y-4">
           <div>
             <h3 className="text-sm text-blue-400 font-semibold uppercase tracking-wider mb-2">Executive Overview</h3>
-            <p className="text-gray-300 leading-relaxed">
-              The facility is currently operating under critical conditions primarily due to failing water infrastructure and unsafe sanitation facilities. While the student-to-teacher ratio (32:1) remains within acceptable margins, physical structures including the main classroom roof require immediate intervention before the upcoming rainy season.
-            </p>
+            <p className="text-gray-300 leading-relaxed">{summary}</p>
           </div>
           
           <div className="grid grid-cols-2 gap-4 pt-4">
             <div>
               <h3 className="text-sm text-gray-400 font-semibold uppercase tracking-wider mb-2">Key Strengths</h3>
               <ul className="space-y-2">
-                <li className="flex items-start text-sm text-gray-300">
-                  <div className="icon-circle-check text-green-500 mt-0.5 mr-2 text-xs"></div> Attendance remains stable (94%)
-                </li>
-                <li className="flex items-start text-sm text-gray-300">
-                  <div className="icon-circle-check text-green-500 mt-0.5 mr-2 text-xs"></div> Sufficient learning materials
-                </li>
+                {(goodItems.length > 0 ? goodItems : ['Enrolled population stable']).map((item, i) => (
+                  <li key={i} className="flex items-start text-sm text-gray-300">
+                    <div className="icon-circle-check text-green-500 mt-0.5 mr-2 text-xs"></div> {item}
+                  </li>
+                ))}
               </ul>
             </div>
             <div>
               <h3 className="text-sm text-gray-400 font-semibold uppercase tracking-wider mb-2">Critical Vulnerabilities</h3>
               <ul className="space-y-2">
-                <li className="flex items-start text-sm text-gray-300">
-                  <div className="icon-triangle-alert text-red-500 mt-0.5 mr-2 text-xs"></div> Contaminated main water tank
-                </li>
-                <li className="flex items-start text-sm text-gray-300">
-                  <div className="icon-triangle-alert text-red-500 mt-0.5 mr-2 text-xs"></div> Collapsing latrine block
-                </li>
+                {(criticalItems.length > 0 ? criticalItems : ['No critical issues flagged']).map((item, i) => (
+                  <li key={i} className="flex items-start text-sm text-gray-300">
+                    <div className="icon-triangle-alert text-red-500 mt-0.5 mr-2 text-xs"></div> {item}
+                  </li>
+                ))}
               </ul>
             </div>
           </div>
@@ -50,18 +78,29 @@ function SchoolAIAnalysis() {
         <div className="bg-[#0B1220]/50 rounded-xl p-5 border border-blue-500/10">
           <h3 className="text-sm text-gray-400 font-semibold uppercase tracking-wider mb-4">Recommended Actions</h3>
           <div className="space-y-3">
-            <div className="flex items-center justify-between p-3 bg-red-500/10 border border-red-500/20 rounded-lg">
-              <span className="text-sm text-red-400 font-medium">1. Emergency Water Delivery</span>
-              <span className="text-xs bg-red-500/20 text-red-400 px-2 py-1 rounded">Immediate</span>
-            </div>
-            <div className="flex items-center justify-between p-3 bg-orange-500/10 border border-orange-500/20 rounded-lg">
-              <span className="text-sm text-orange-400 font-medium">2. Repair Latrine Block</span>
-              <span className="text-xs bg-orange-500/20 text-orange-400 px-2 py-1 rounded">High Priority</span>
-            </div>
-            <div className="flex items-center justify-between p-3 bg-blue-500/10 border border-blue-500/20 rounded-lg">
-              <span className="text-sm text-blue-400 font-medium">3. Roof Maintenance</span>
-              <span className="text-xs bg-blue-500/20 text-blue-400 px-2 py-1 rounded">Next 30 Days</span>
-            </div>
+            {criticalItems.slice(0, 3).map((item, i) => (
+              <div key={i} className={`flex items-center justify-between p-3 rounded-lg ${
+                i === 0 ? 'bg-red-500/10 border border-red-500/20' :
+                i === 1 ? 'bg-orange-500/10 border border-orange-500/20' :
+                'bg-blue-500/10 border border-blue-500/20'
+              }`}>
+                <span className={`text-sm font-medium ${
+                  i === 0 ? 'text-red-400' : i === 1 ? 'text-orange-400' : 'text-blue-400'
+                }`}>
+                  {i + 1}. {item.length > 40 ? item.slice(0, 40) + '...' : item}
+                </span>
+                <span className={`text-xs px-2 py-1 rounded ${
+                  i === 0 ? 'bg-red-500/20 text-red-400' :
+                  i === 1 ? 'bg-orange-500/20 text-orange-400' :
+                  'bg-blue-500/20 text-blue-400'
+                }`}>
+                  {i === 0 ? 'Immediate' : i === 1 ? 'High Priority' : 'Next 30 Days'}
+                </span>
+              </div>
+            ))}
+            {criticalItems.length === 0 && (
+              <div className="text-sm text-gray-500 text-center py-4">Facility is in good standing.</div>
+            )}
           </div>
         </div>
       </div>

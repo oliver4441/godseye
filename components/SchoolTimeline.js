@@ -1,9 +1,43 @@
-function SchoolTimeline() {
+function SchoolTimeline({ school }) {
+  if (!school) return null;
+
   const events = [
-    { title: 'AI Report Generated', date: 'Today, 09:41 AM', type: 'ai', icon: 'icon-brain', color: 'text-blue-400', bg: 'bg-blue-500/10' },
-    { title: 'Inspection Completed', date: 'Oct 12, 2026', type: 'inspection', icon: 'icon-clipboard-check', color: 'text-green-400', bg: 'bg-green-500/10' },
-    { title: 'Critical Alert: Water Supply', date: 'Oct 10, 2026', type: 'alert', icon: 'icon-triangle-alert', color: 'text-red-400', bg: 'bg-red-500/10' },
-    { title: 'Teacher Added: Sarah K.', date: 'Sep 28, 2026', type: 'user', icon: 'icon-user-plus', color: 'text-gray-400', bg: 'bg-gray-800' }
+    {
+      title: 'AI Report Generated',
+      date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + ', ' + new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }),
+      type: 'ai',
+      icon: 'icon-brain',
+      color: 'text-blue-400',
+      bg: 'bg-blue-500/10',
+      desc: `Analysis complete for ${school.name}. Score: ${school.score}%.`
+    },
+    {
+      title: 'School Added to System',
+      date: 'Oct 2026',
+      type: 'inspection',
+      icon: 'icon-clipboard-check',
+      color: 'text-green-400',
+      bg: 'bg-green-500/10',
+      desc: `${school.phase} school registered in ${school.constituency?.charAt(0).toUpperCase() + school.constituency?.slice(1)} Constituency.`
+    },
+    {
+      title: `Health Status: ${school.health.charAt(0).toUpperCase() + school.health.slice(1)}`,
+      date: 'Current',
+      type: 'alert',
+      icon: school.health === 'good' ? 'icon-check-circle' : 'icon-triangle-alert',
+      color: school.health === 'good' ? 'text-green-400' : school.health === 'critical' ? 'text-red-400' : 'text-yellow-400',
+      bg: school.health === 'good' ? 'bg-green-500/10' : school.health === 'critical' ? 'bg-red-500/10' : 'bg-yellow-500/10',
+      desc: `${school.capacity?.students || 0} students, ${school.capacity?.teachers || 0} teachers. Ratio: ${school.capacity?.ratio || 'N/A'}.`
+    },
+    {
+      title: 'Digital Twin Created',
+      date: 'Oct 2026',
+      type: 'user',
+      icon: 'icon-user-plus',
+      color: 'text-gray-400',
+      bg: 'bg-gray-800',
+      desc: 'Profile activated in God\'s Eye management system.'
+    }
   ];
 
   return (
@@ -26,8 +60,7 @@ function SchoolTimeline() {
                   <h3 className="font-bold text-white text-sm">{event.title}</h3>
                   <time className="text-xs text-gray-500">{event.date}</time>
                 </div>
-                {event.type === 'inspection' && <p className="text-xs text-gray-400 mt-2">Conducted by Inspector John Doe. 12 photos uploaded.</p>}
-                {event.type === 'ai' && <p className="text-xs text-gray-400 mt-2">Analysis complete. 3 critical vulnerabilities identified.</p>}
+                <p className="text-xs text-gray-400 mt-2">{event.desc}</p>
               </div>
             </div>
           ))}

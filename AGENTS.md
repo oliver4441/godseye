@@ -1,0 +1,29 @@
+# GOD's Eye — Agent Notes
+
+## What this is
+Static React 18 (CDN + Babel standalone) + Tailwind + Leaflet dashboard for Kericho County school monitoring, with a Vercel serverless API backed by Neon Postgres. No build step, no bundler, no lint/typecheck/test scripts.
+
+## Run / serve
+- `npm run dev` or `npm start` → `npx serve .` (serves static files **and** `api/*.js` as serverless functions).
+- Open `index.html` (map dashboard), `school.html` (school twin), or `login.html`.
+- No `npm test`, `npm run lint`, or `npm run build` exist. The CI workflow (`.github/workflows/npm-publish.yml`) calls `npm test` on release, but there is no test script — it will fail. CI is release-gated only.
+
+## Entry points & wiring
+- `index.html` → loads components via `<script type="text/babel" src="components/*.js">` in dependency order, then `app.js` (mounts `<App/>` to `#root`).
+- `school.html` → loads its own component subset, then `school-app.js` (mounts `<SchoolApp/>`).
+- `assets/auth.js` → global auth module loaded before app scripts. Dev credentials are hardcoded in the file (`admin@gov.ke` / `GoDs3y3!`, `agent@gov.ke` / `F13ldW0rk!`). `requireAuth()` gates protected pages; session is 8h, sessionStorage-based.
+- Components are **globals** (no import/export). When adding a component, register it in the relevant HTML `<script>` block **in dependency order** — `app.js`/`school-app.js` must load last.
+
+## API
+- `api/schools.js` — Vercel serverless function (Node ESM, `import`). Requires `DATABASE_URL` env var (set in Vercel). Returns `constituencies` + `school_overview` joined payload. 60s cache header.
+- When adding API routes, keep them ESM (`import`) and return JSON from `db/school_overview` view.
+
+## Database
+- `db/schema.sql` — schema. `db/seed_demo.sql` — demo seed. `db/seed_neon.js`, `db/check.js`, `db/export_data.js` — Node scripts using `pg`.
+- Scripts connect to a **hardcoded** Neon pooler host (`ep-broad-dawn-ai5gthcw-pooler...`) and read password from `PW_B64` (base64-encoded). Set `PW_B64` before running.
+- `seed_neon.js` reads seed SQL from the **absolute** path `/root/godseye/db/seed_demo.sql` — will not run from another location.
+
+## Conventions
+- Main README lives at `trickle/notes/README.md` (not repo root). Update it when architecture/features change (per `trickle/rules/readme_rule.md`).
+- `.vercel/` is the local Vercel project link and is gitignored (`.gitignore` lists `node_modules/` and `.vercel`).
+- No package manager lockfile scripts beyond `npx serve`.

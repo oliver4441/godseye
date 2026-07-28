@@ -1,3 +1,9 @@
+const schoolStatusColors = {
+  good: '#22C55E',
+  warning: '#F59E0B',
+  critical: '#EF4444'
+};
+
 function SchoolList({ schools, onSelect }) {
   return (
     <div className="glass-panel p-4">
@@ -13,10 +19,13 @@ function SchoolList({ schools, onSelect }) {
           >
             <div className="min-w-0">
               <div className="text-sm text-gray-200 group-hover:text-white transition-colors truncate">{s.name}</div>
-              <div className="text-xs text-gray-500">{s.students} students</div>
+              <div className="text-xs text-gray-500">{s.capacity?.students || 0} students · {s.phase}</div>
             </div>
-            <div className={`w-2 h-2 rounded-full shrink-0 ml-2`}
-              style={{ background: { excellent:'#22C55E', good:'#3B82F6', fair:'#F59E0B' }[s.status] }}></div>
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-gray-500">{s.score}%</span>
+              <div className="w-2 h-2 rounded-full shrink-0"
+                style={{ background: schoolStatusColors[s.health] || '#6B7280' }}></div>
+            </div>
           </button>
         ))}
       </div>

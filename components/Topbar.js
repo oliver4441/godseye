@@ -1,11 +1,5 @@
 function Topbar({ stats, onMenu }) {
-  const kpis = [
-    { label:'Schools', value:28 },
-    { label:'Constituencies', value:4 },
-    { label:'Students', value:'6,130' },
-    { label:'Teachers', value:230 },
-    { label:'Student:Teacher', value:'27:1' },
-  ];
+  const { schools = 0, students = 0 } = stats;
   return (
     <header className="h-14 bg-[#0F172A]/80 backdrop-blur-md border-b border-gray-800/50 flex items-center justify-between px-3 lg:px-6 shrink-0">
       <div className="flex items-center gap-2 text-xs text-gray-400">
@@ -14,12 +8,14 @@ function Topbar({ stats, onMenu }) {
         <span className="truncate max-w-[140px] lg:max-w-none">Kericho County — Ministry of Education</span>
       </div>
       <div className="flex items-center gap-2 lg:gap-4 overflow-x-auto scrollbar-thin">
-        {kpis.map(k => (
-          <div key={k.label} className="flex items-center gap-1 lg:gap-2 text-xs whitespace-nowrap">
-            <span className="hidden lg:inline text-gray-500">{k.label}</span>
-            <span className="text-white font-semibold">{k.value}</span>
-          </div>
-        ))}
+        <div className="flex items-center gap-1 lg:gap-2 text-xs whitespace-nowrap">
+          <span className="hidden lg:inline text-gray-500">Schools</span>
+          <span className="text-white font-semibold">{schools}</span>
+        </div>
+        <div className="flex items-center gap-1 lg:gap-2 text-xs whitespace-nowrap">
+          <span className="hidden lg:inline text-gray-500">Students</span>
+          <span className="text-white font-semibold">{students.toLocaleString()}</span>
+        </div>
       </div>
     </header>
   );
