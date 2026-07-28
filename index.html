@@ -1,73 +1,425 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GOD's Eye - Education Intelligence</title>
-    <meta name="description" content="Modern GIS-powered Education Intelligence Platform">
-
-    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <title>GOD's Eye — Kericho County Education Intelligence System</title>
+    <meta name="description" content="Kericho County Government — Education sector monitoring, intelligence, and field reporting system.">
     <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@600;700;800;900&display=swap" rel="stylesheet">
     <link href="https://unpkg.com/lucide-static@0.516.0/font/lucide.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+    <script src="assets/auth.js"></script>
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
-    <style type="text/tailwindcss">
-    @layer theme {
-        :root {
-            --bg-main: #0B1220;
-            --bg-card: #111827;
-            --bg-sidebar: #0F172A;
-            --color-primary: #3B82F6;
-            --color-success: #22C55E;
-            --color-warning: #F59E0B;
-            --color-danger: #EF4444;
-            --color-info: #38BDF8;
-            --text-primary: #FFFFFF;
-            --text-secondary: #CBD5E1;
-            --text-muted: #64748B;
-        }
-    }
-
-    @layer base {
         body {
-            @apply bg-[#0B1220] text-white font-sans overflow-hidden;
             font-family: 'Inter', sans-serif;
+            background: #0a0f1a;
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
         }
-    }
 
-    @layer components {
-        .glass-panel {
-            @apply bg-[#111827]/80 backdrop-blur-md border border-gray-800 rounded-xl shadow-lg;
+        /* ===== Aurora Background ===== */
+        .aurora-container {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            background: linear-gradient(135deg, #0a0f1a 0%, #0d1525 30%, #0f1a2a 60%, #0a0f1a 100%);
         }
-        .icon-btn {
-            @apply p-2 rounded-lg hover:bg-gray-800 transition-colors text-gray-400 hover:text-white flex items-center justify-center;
+        .aurora-band {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.3;
+            animation: auroraFloat 18s ease-in-out infinite alternate;
         }
-    }
-    
-    /* Leaflet Dark Mode Fixes */
-    .leaflet-control-zoom-in,
-    .leaflet-control-zoom-out,
-    .leaflet-control-attribution {
-        filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
-    }
+        .aurora-band:nth-child(1) {
+            width: 800px; height: 800px;
+            background: radial-gradient(circle, rgba(59,130,246,0.25) 0%, transparent 70%);
+            top: -15%; left: -10%;
+            animation-duration: 22s;
+            animation-delay: 0s;
+        }
+        .aurora-band:nth-child(2) {
+            width: 700px; height: 700px;
+            background: radial-gradient(circle, rgba(139,92,246,0.2) 0%, transparent 70%);
+            top: 40%; right: -10%;
+            animation-duration: 18s;
+            animation-delay: -4s;
+        }
+        .aurora-band:nth-child(3) {
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(16,185,129,0.15) 0%, transparent 70%);
+            bottom: -10%; left: 30%;
+            animation-duration: 25s;
+            animation-delay: -8s;
+        }
+        .aurora-band:nth-child(4) {
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(212,168,83,0.1) 0%, transparent 70%);
+            top: 10%; right: 20%;
+            animation-duration: 20s;
+            animation-delay: -12s;
+        }
+        @keyframes auroraFloat {
+            0% { transform: translate(0, 0) scale(1) rotate(0deg); }
+            25% { transform: translate(60px, -40px) scale(1.1) rotate(3deg); }
+            50% { transform: translate(-30px, 50px) scale(0.95) rotate(-2deg); }
+            75% { transform: translate(40px, 30px) scale(1.05) rotate(4deg); }
+            100% { transform: translate(-50px, -20px) scale(1) rotate(-3deg); }
+        }
+
+        /* ===== Grid overlay ===== */
+        .grid-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            background-image:
+                linear-gradient(rgba(59,130,246,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(59,130,246,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+        }
+
+        /* ===== Claymorphism Cards ===== */
+        .clay-card {
+            background: linear-gradient(145deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 24px;
+            box-shadow:
+                12px 12px 24px rgba(0,0,0,0.4),
+                -4px -4px 12px rgba(255,255,255,0.05),
+                inset 2px 2px 4px rgba(255,255,255,0.08),
+                inset -2px -2px 4px rgba(0,0,0,0.2);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+        .clay-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 24px;
+            background: linear-gradient(145deg, rgba(255,255,255,0.1) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        .clay-card:hover {
+            transform: translateY(-6px) scale(1.02);
+            box-shadow:
+                20px 20px 40px rgba(0,0,0,0.5),
+                -6px -6px 16px rgba(255,255,255,0.06),
+                inset 2px 2px 4px rgba(255,255,255,0.1),
+                inset -2px -2px 4px rgba(0,0,0,0.25);
+            border-color: rgba(255,255,255,0.15);
+        }
+        .clay-card:active {
+            transform: translateY(-2px) scale(0.98);
+        }
+
+        .clay-button {
+            background: linear-gradient(145deg, rgba(59,130,246,0.25) 0%, rgba(59,130,246,0.1) 100%);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(59,130,246,0.2);
+            border-radius: 16px;
+            box-shadow:
+                6px 6px 12px rgba(0,0,0,0.3),
+                -3px -3px 8px rgba(255,255,255,0.04),
+                inset 1px 1px 3px rgba(255,255,255,0.1),
+                inset -1px -1px 3px rgba(0,0,0,0.15);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            padding: 16px 28px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #fff;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .clay-button:hover {
+            transform: translateY(-3px);
+            box-shadow:
+                10px 10px 20px rgba(0,0,0,0.4),
+                -4px -4px 10px rgba(255,255,255,0.05),
+                inset 1px 1px 3px rgba(255,255,255,0.12),
+                inset -1px -1px 3px rgba(0,0,0,0.2);
+            border-color: rgba(59,130,246,0.4);
+        }
+        .clay-button:active {
+            transform: translateY(0px);
+        }
+
+        .clay-button-gold {
+            background: linear-gradient(145deg, rgba(212,168,83,0.3) 0%, rgba(212,168,83,0.12) 100%);
+            border-color: rgba(212,168,83,0.25);
+        }
+        .clay-button-gold:hover {
+            border-color: rgba(212,168,83,0.5);
+        }
+
+        .clay-button-green {
+            background: linear-gradient(145deg, rgba(16,185,129,0.3) 0%, rgba(16,185,129,0.12) 100%);
+            border-color: rgba(16,185,129,0.25);
+        }
+        .clay-button-green:hover {
+            border-color: rgba(16,185,129,0.5);
+        }
+
+        /* ===== Typography ===== */
+        .heading-serif {
+            font-family: 'Playfair Display', Georgia, serif;
+        }
+
+        /* ===== Stats Bar ===== */
+        .stat-item {
+            text-align: center;
+            padding: 12px 20px;
+        }
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff 0%, #94a3b8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.2;
+        }
+        .stat-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: rgba(148,163,184,0.7);
+            margin-top: 2px;
+        }
+        .stat-divider {
+            width: 1px;
+            height: 40px;
+            background: linear-gradient(to bottom, transparent, rgba(148,163,184,0.2), transparent);
+        }
+
+        /* ===== Login Card Hover Glow ===== */
+        .login-card-glow {
+            position: relative;
+        }
+        .login-card-glow::after {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 26px;
+            background: linear-gradient(135deg, rgba(59,130,246,0.2), transparent, rgba(212,168,83,0.2));
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        .login-card-glow:hover::after {
+            opacity: 1;
+        }
+
+        /* ===== Scrollbar ===== */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+
+        /* ===== Shimmer ===== */
+        @keyframes shimmer {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+        .shimmer-line {
+            background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.03) 50%, transparent 100%);
+            background-size: 200% 100%;
+            animation: shimmer 3s ease-in-out infinite;
+        }
+
+        /* ===== Mobile ===== */
+        @media (max-width: 640px) {
+            .stat-value { font-size: 1.3rem; }
+            .clay-button { padding: 14px 20px; font-size: 0.85rem; }
+        }
     </style>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <script>
-        const ChartJS = window.Chart;
-    </script>
 </head>
 <body>
-    <div id="root"></div>
-    <script type="text/babel" src="components/Sidebar.js"></script>
-    <script type="text/babel" src="components/Topbar.js"></script>
-    <script type="text/babel" src="components/MapArea.js"></script>
-    <script type="text/babel" src="components/SchoolList.js"></script>
-    <script type="text/babel" src="components/RightDrawer.js"></script>
-    <script type="text/babel" src="components/KPIWidgets.js"></script>
-    <script type="text/babel" src="app.js"></script>
+
+<!-- Aurora Background -->
+<div class="aurora-container">
+    <div class="aurora-band"></div>
+    <div class="aurora-band"></div>
+    <div class="aurora-band"></div>
+    <div class="aurora-band"></div>
+</div>
+<div class="grid-overlay"></div>
+
+<!-- Main Content -->
+<div class="relative z-10 min-h-screen flex flex-col">
+
+    <!-- Top Bar -->
+    <header class="flex items-center justify-between px-6 md:px-12 py-5">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500/30 to-blue-600/10 border border-blue-400/20 flex items-center justify-center text-blue-400" style="box-shadow: 3px 3px 8px rgba(0,0,0,0.3), inset 1px 1px 3px rgba(255,255,255,0.08);">
+                <div class="icon-eye text-xl"></div>
+            </div>
+            <div>
+                <span class="text-sm font-bold text-white tracking-wide">GOD'S EYE</span>
+                <span class="text-[10px] text-gray-500 block leading-tight">Education Intelligence</span>
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+            <a href="/login.html?role=management" class="text-xs text-gray-400 hover:text-white transition-colors flex items-center gap-1.5">
+                <div class="icon-lock text-[10px]"></div>
+                Sign In
+            </a>
+            <a href="/dashboard.html" class="hidden sm:flex text-xs text-gray-400 hover:text-white transition-colors items-center gap-1.5">
+                <div class="icon-external-link text-[10px]"></div>
+                Skip to Dashboard
+            </a>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <main class="flex-1 flex flex-col items-center justify-center px-6 py-12">
+        <div class="max-w-5xl w-full mx-auto text-center">
+
+            <!-- Gov Badge -->
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-xs text-gray-400 mb-8">
+                <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+                Kericho County Government &mdash; Ministry of Education
+            </div>
+
+            <!-- Heading -->
+            <h1 class="heading-serif text-5xl md:text-7xl lg:text-8xl font-black text-white leading-[1.1] mb-6">
+                Education<br/>
+                <span class="bg-gradient-to-r from-blue-400 via-indigo-300 to-purple-400 bg-clip-text text-transparent">Intelligence</span>
+                <br/>
+                System
+            </h1>
+
+            <p class="text-base md:text-lg text-gray-400 max-w-2xl mx-auto mb-10 leading-relaxed">
+                Real-time monitoring, field reporting, and data-driven decision-making for 
+                <span class="text-white font-medium">28 schools</span> across 
+                <span class="text-white font-medium">4 constituencies</span> in Kericho County.
+            </p>
+
+            <!-- Stats Strip -->
+            <div class="clay-card inline-flex items-center gap-0 px-2 py-1 mb-12">
+                <div class="stat-item">
+                    <div class="stat-value">28</div>
+                    <div class="stat-label">Schools</div>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <div class="stat-value">4</div>
+                    <div class="stat-label">Constituencies</div>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <div class="stat-value">6,130</div>
+                    <div class="stat-label">Students</div>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <div class="stat-value">230</div>
+                    <div class="stat-label">Teachers</div>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <div class="stat-value">27</div>
+                    <div class="stat-label">Avg Ratio</div>
+                </div>
+            </div>
+
+            <!-- Two Login Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl mx-auto">
+
+                <!-- Management Dashboard -->
+                <a href="/login.html?role=management" class="login-card-glow block">
+                    <div class="clay-card p-8 md:p-10 text-left cursor-pointer">
+                        <div class="flex flex-col items-center text-center">
+                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500/20 to-blue-600/10 border border-blue-400/15 flex items-center justify-center mb-5" style="box-shadow: 4px 4px 12px rgba(0,0,0,0.3), inset 1px 1px 4px rgba(255,255,255,0.08);">
+                                <div class="icon-monitor text-2xl text-blue-400"></div>
+                            </div>
+                            <h2 class="heading-serif text-xl md:text-2xl font-bold text-white mb-3">Management Dashboard</h2>
+                            <p class="text-sm text-gray-400 leading-relaxed mb-6">
+                                GIS-powered intelligence, real-time analytics, school performance tracking, and constituency oversight.
+                            </p>
+                            <div class="clay-button w-full">
+                                <div class="flex items-center justify-center gap-2">
+                                    <div class="icon-log-in text-base"></div>
+                                    Login to Management Dashboard
+                                </div>
+                            </div>
+                            <div class="mt-4 text-[10px] text-gray-600 uppercase tracking-wider">
+                                System Administrators &bull; Education Officers
+                            </div>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- Field Agent -->
+                <a href="/login.html?role=field-agent" class="login-card-glow block">
+                    <div class="clay-card p-8 md:p-10 text-left cursor-pointer">
+                        <div class="flex flex-col items-center text-center">
+                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-emerald-600/10 border border-emerald-400/15 flex items-center justify-center mb-5" style="box-shadow: 4px 4px 12px rgba(0,0,0,0.3), inset 1px 1px 4px rgba(255,255,255,0.08);">
+                                <div class="icon-clipboard-check text-2xl text-emerald-400"></div>
+                            </div>
+                            <h2 class="heading-serif text-xl md:text-2xl font-bold text-white mb-3">Field Agent Portal</h2>
+                            <p class="text-sm text-gray-400 leading-relaxed mb-6">
+                                Submit school assessments, update facility conditions, upload photos, and report infrastructure status.
+                            </p>
+                            <div class="clay-button clay-button-green w-full">
+                                <div class="flex items-center justify-center gap-2">
+                                    <div class="icon-user-check text-base"></div>
+                                    Login as a Field Agent
+                                </div>
+                            </div>
+                            <div class="mt-4 text-[10px] text-gray-600 uppercase tracking-wider">
+                                Field Officers &bull; School Inspectors
+                            </div>
+                        </div>
+                    </div>
+                </a>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="px-6 md:px-12 py-6 border-t border-white/5">
+        <div class="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-gray-600">
+            <div class="flex items-center gap-3">
+                <span>&copy; 2026 Kericho County Government. All rights reserved.</span>
+                <span class="hidden sm:inline">&bull;</span>
+                <span class="hidden sm:inline">Ministry of Education, Kericho County</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <a href="#" class="hover:text-gray-400 transition-colors">Privacy Policy</a>
+                <a href="#" class="hover:text-gray-400 transition-colors">Terms of Service</a>
+                <a href="#" class="hover:text-gray-400 transition-colors">Contact</a>
+            </div>
+        </div>
+    </footer>
+
+</div>
+
+<script>
+    // If already logged in, redirect to appropriate dashboard
+    if (isAuthenticated()) {
+        const role = getUserRole();
+        if (role === 'management') window.location.href = '/dashboard.html';
+        else if (role === 'field-agent') window.location.href = '/field-dashboard.html';
+    }
+    // Check for error param
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('error') === 'unauthorized' || params.get('error') === 'session-expired') {
+        const errMsg = params.get('error') === 'unauthorized' 
+            ? 'You do not have permission to access that page.'
+            : 'Your session has expired. Please log in again.';
+        // Show error toast if needed
+        console.log(errMsg);
+    }
+</script>
+
 </body>
 </html>

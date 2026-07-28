@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In — GOD's Eye</title>
+    <meta name="description" content="Kericho County Education Intelligence System — Secure Login">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/lucide-static@0.516.0/font/lucide.css" rel="stylesheet">
+    <script src="assets/auth.js"></script>
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0f1a;
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .aurora-container {
+            position: fixed; inset: 0; z-index: 0; overflow: hidden;
+            background: linear-gradient(135deg, #0a0f1a 0%, #0d1525 30%, #0f1a2a 60%, #0a0f1a 100%);
+        }
+        .aurora-band {
+            position: absolute; border-radius: 50%; filter: blur(120px); opacity: 0.3;
+            animation: auroraFloat 18s ease-in-out infinite alternate;
+        }
+        .aurora-band:nth-child(1) {
+            width: 800px; height: 800px;
+            background: radial-gradient(circle, rgba(59,130,246,0.2) 0%, transparent 70%);
+            top: -20%; left: -10%; animation-duration: 22s;
+        }
+        .aurora-band:nth-child(2) {
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(139,92,246,0.15) 0%, transparent 70%);
+            bottom: -15%; right: -5%; animation-duration: 18s; animation-delay: -6s;
+        }
+        .aurora-band:nth-child(3) {
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(16,185,129,0.1) 0%, transparent 70%);
+            top: 30%; right: 30%; animation-duration: 25s; animation-delay: -10s;
+        }
+        @keyframes auroraFloat {
+            0% { transform: translate(0, 0) scale(1) rotate(0deg); }
+            50% { transform: translate(40px, -30px) scale(1.05) rotate(2deg); }
+            100% { transform: translate(-40px, 20px) scale(0.95) rotate(-3deg); }
+        }
+
+        .grid-overlay {
+            position: fixed; inset: 0; z-index: 1;
+            background-image:
+                linear-gradient(rgba(59,130,246,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(59,130,246,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+        }
+
+        .clay-card {
+            background: linear-gradient(145deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 24px;
+            box-shadow:
+                12px 12px 24px rgba(0,0,0,0.4),
+                -4px -4px 12px rgba(255,255,255,0.05),
+                inset 2px 2px 4px rgba(255,255,255,0.08),
+                inset -2px -2px 4px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 440px;
+        }
+
+        .clay-input {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 14px;
+            padding: 14px 16px;
+            padding-left: 44px;
+            color: #fff;
+            font-size: 0.9rem;
+            width: 100%;
+            outline: none;
+            transition: all 0.3s ease;
+            box-shadow:
+                inset 2px 2px 6px rgba(0,0,0,0.3),
+                inset -1px -1px 3px rgba(255,255,255,0.03);
+        }
+        .clay-input:focus {
+            border-color: rgba(59,130,246,0.4);
+            background: rgba(255,255,255,0.07);
+            box-shadow:
+                inset 2px 2px 6px rgba(0,0,0,0.3),
+                inset -1px -1px 3px rgba(255,255,255,0.05),
+                0 0 20px rgba(59,130,246,0.08);
+        }
+        .clay-input::placeholder { color: rgba(148,163,184,0.5); }
+
+        .clay-submit {
+            background: linear-gradient(145deg, rgba(59,130,246,0.3) 0%, rgba(59,130,246,0.12) 100%);
+            border: 1px solid rgba(59,130,246,0.25);
+            border-radius: 14px;
+            padding: 14px;
+            color: #fff;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+            box-shadow:
+                6px 6px 12px rgba(0,0,0,0.3),
+                -3px -3px 8px rgba(255,255,255,0.04),
+                inset 1px 1px 3px rgba(255,255,255,0.1);
+        }
+        .clay-submit:hover {
+            transform: translateY(-2px);
+            box-shadow:
+                10px 10px 20px rgba(0,0,0,0.4),
+                -4px -4px 10px rgba(255,255,255,0.05),
+                inset 1px 1px 3px rgba(255,255,255,0.12);
+            border-color: rgba(59,130,246,0.5);
+        }
+        .clay-submit:active { transform: translateY(0px); }
+        .clay-submit:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(148,163,184,0.6);
+            font-size: 1rem;
+            pointer-events: none;
+        }
+
+        .role-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
+        .shake { animation: shake 0.4s ease-in-out; }
+
+        .error-toast {
+            background: rgba(239,68,68,0.15);
+            border: 1px solid rgba(239,68,68,0.25);
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 0.8rem;
+            color: #fca5a5;
+            display: none;
+            text-align: center;
+        }
+        .error-toast.visible { display: block; }
+
+        @media (max-width: 480px) {
+            .clay-card { border-radius: 20px; }
+        }
+    </style>
+</head>
+<body>
+<div class="aurora-container">
+    <div class="aurora-band"></div>
+    <div class="aurora-band"></div>
+    <div class="aurora-band"></div>
+</div>
+<div class="grid-overlay"></div>
+
+<div class="relative z-10 w-full flex items-center justify-center px-4">
+    <div class="clay-card p-8 md:p-10">
+
+        <!-- Logo area -->
+        <div class="flex items-center gap-3 mb-8">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500/30 to-blue-600/10 border border-blue-400/20 flex items-center justify-center text-blue-400" style="box-shadow: 3px 3px 8px rgba(0,0,0,0.3), inset 1px 1px 3px rgba(255,255,255,0.08);">
+                <div class="icon-eye text-xl"></div>
+            </div>
+            <div>
+                <div class="text-sm font-bold text-white">GOD'S EYE</div>
+                <div class="text-[10px] text-gray-500">Education Intelligence System</div>
+            </div>
+        </div>
+
+        <!-- Role indicator -->
+        <div id="roleIndicator" class="flex items-center justify-between mb-6">
+            <div>
+                <h1 class="text-xl font-bold text-white">Sign In</h1>
+                <p id="roleDescription" class="text-xs text-gray-400 mt-1">Access your dashboard</p>
+            </div>
+            <div id="roleBadgeContainer"></div>
+        </div>
+
+        <!-- Error -->
+        <div id="errorMessage" class="error-toast mb-5"></div>
+
+        <!-- Form -->
+        <form id="loginForm" class="space-y-5" autocomplete="off">
+            <div class="relative">
+                <div class="input-icon"><div class="icon-mail"></div></div>
+                <input type="text" id="username" class="clay-input" placeholder="Email address" autocomplete="username" />
+            </div>
+            <div class="relative">
+                <div class="input-icon"><div class="icon-lock"></div></div>
+                <input type="password" id="password" class="clay-input" placeholder="Password" autocomplete="current-password" />
+            </div>
+            <button type="submit" id="loginBtn" class="clay-submit">
+                <span id="btnText">Sign In</span>
+                <span id="btnSpinner" class="hidden"><div class="icon-loader inline-block animate-spin text-lg"></div> Signing in...</span>
+            </button>
+        </form>
+
+        <!-- Help -->
+        <div class="mt-6 text-center">
+            <p class="text-[11px] text-gray-600">
+                Authorized personnel only. All access is monitored and logged.
+            </p>
+            <a href="/" class="inline-flex items-center gap-1.5 text-xs text-gray-500 hover:text-gray-300 transition-colors mt-4">
+                <div class="icon-arrow-left text-[10px]"></div>
+                Back to Home
+            </a>
+        </div>
+
+        <!-- Dev credentials notice -->
+        <div class="mt-6 pt-4 border-t border-white/5 text-[10px] text-gray-600 text-center leading-relaxed">
+            <div class="font-medium mb-1">Development Access</div>
+            <div>Management: <span class="text-gray-400">admin@gov.ke</span></div>
+            <div>Field Agent: <span class="text-gray-400">agent@gov.ke</span></div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+(function() {
+    const params = new URLSearchParams(window.location.search);
+    const role = params.get('role') || 'management';
+    const redirect = params.get('redirect') || (role === 'management' ? '/dashboard.html' : '/field-dashboard.html');
+
+    const roleConfig = {
+        management: {
+            title: 'Management Dashboard',
+            badge: 'Administrator',
+            badgeClass: 'bg-blue-500/10 text-blue-400 border border-blue-500/20',
+            icon: 'icon-monitor',
+        },
+        'field-agent': {
+            title: 'Field Agent Portal',
+            badge: 'Field Officer',
+            badgeClass: 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20',
+            icon: 'icon-clipboard-check',
+        },
+    };
+
+    const cfg = roleConfig[role] || roleConfig.management;
+
+    // Set role description
+    document.getElementById('roleDescription').textContent = cfg.title;
+    document.getElementById('roleBadgeContainer').innerHTML = 
+        '<div class="role-badge ' + cfg.badgeClass + '"><div class="' + cfg.icon + '"></div>' + cfg.badge + '</div>';
+
+    const form = document.getElementById('loginForm');
+    const usernameInput = document.getElementById('username');
+    const passwordInput = document.getElementById('password');
+    const loginBtn = document.getElementById('loginBtn');
+    const btnText = document.getElementById('btnText');
+    const btnSpinner = document.getElementById('btnSpinner');
+    const errorEl = document.getElementById('errorMessage');
+
+    // If already logged in, redirect
+    if (isAuthenticated()) {
+        const currentRole = getUserRole();
+        if (currentRole === role) {
+            window.location.href = redirect;
+            return;
+        } else {
+            // Wrong role — logout first
+            clearAuth();
+        }
+    }
+
+    function showError(msg) {
+        errorEl.textContent = msg;
+        errorEl.classList.add('visible');
+        errorEl.classList.add('shake');
+        setTimeout(() => errorEl.classList.remove('shake'), 500);
+    }
+
+    function clearError() {
+        errorEl.classList.remove('visible');
+        errorEl.textContent = '';
+    }
+
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        clearError();
+
+        const username = usernameInput.value.trim();
+        const password = passwordInput.value.trim();
+
+        if (!username || !password) {
+            showError('Please enter both email and password.');
+            return;
+        }
+
+        // Disable button
+        loginBtn.disabled = true;
+        btnText.classList.add('hidden');
+        btnSpinner.classList.remove('hidden');
+
+        setTimeout(function() {
+            const result = attemptLogin(username, password);
+
+            if (result.success) {
+                // Check that the role matches the intended portal
+                if (result.role !== role) {
+                    showError('These credentials do not have access to ' + cfg.title + '. Please use the correct login portal.');
+                    clearAuth();
+                    loginBtn.disabled = false;
+                    btnText.classList.remove('hidden');
+                    btnSpinner.classList.add('hidden');
+                    return;
+                }
+                window.location.href = redirect;
+            } else {
+                showError(result.error || 'Login failed. Please try again.');
+                loginBtn.disabled = false;
+                btnText.classList.remove('hidden');
+                btnSpinner.classList.add('hidden');
+                passwordInput.value = '';
+                passwordInput.focus();
+            }
+        }, 800); // Simulated delay for realism
+    });
+
+    // Focus username
+    usernameInput.focus();
+
+    // Show any error from redirect
+    if (params.get('error') === 'session-expired') {
+        showError('Your session has expired. Please sign in again.');
+    }
+})();
+</script>
+
+</body>
+</html>
