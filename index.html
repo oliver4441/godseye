@@ -306,6 +306,35 @@
             50% { opacity: 0; }
         }
 
+        /* ===== Hero 3D Scene ===== */
+        main {
+            overflow: hidden;
+            animation: heroSway 14s ease-in-out infinite alternate;
+        }
+        main::before {
+            content: '';
+            position: absolute;
+            inset: -30%;
+            z-index: 0;
+            background:
+                radial-gradient(ellipse 200px 140px at 22% 38%, rgba(56,189,248,0.1) 0%, transparent 60%),
+                radial-gradient(ellipse 200px 140px at 58% 35%, rgba(139,92,246,0.07) 0%, transparent 60%),
+                radial-gradient(ellipse 180px 110px at 40% 56%, rgba(56,189,248,0.06) 0%, transparent 60%),
+                radial-gradient(ellipse 160px 100px at 72% 52%, rgba(251,191,36,0.05) 0%, transparent 60%),
+                radial-gradient(3px 3px at 22% 38%, rgba(56,189,248,0.8) 0%, transparent 100%),
+                radial-gradient(3px 3px at 58% 35%, rgba(139,92,246,0.7) 0%, transparent 100%),
+                radial-gradient(3px 3px at 40% 56%, rgba(56,189,248,0.8) 0%, transparent 100%),
+                radial-gradient(3px 3px at 72% 52%, rgba(251,191,36,0.7) 0%, transparent 100%),
+                radial-gradient(3px 3px at 48% 28%, rgba(56,189,248,0.6) 0%, transparent 100%),
+                radial-gradient(3px 3px at 30% 52%, rgba(56,189,248,0.6) 0%, transparent 100%),
+                radial-gradient(3px 3px at 65% 40%, rgba(139,92,246,0.5) 0%, transparent 100%);
+            pointer-events: none;
+        }
+        @keyframes heroSway {
+            0% { transform: perspective(1200px) rotateX(0.8deg) rotateY(-2deg); }
+            100% { transform: perspective(1200px) rotateX(-0.8deg) rotateY(2deg); }
+        }
+
         /* ===== Mobile ===== */
         @media (max-width: 640px) {
             .heading-serif { font-size: 2.6rem; }
