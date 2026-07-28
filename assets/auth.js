@@ -94,7 +94,8 @@ function logout() {
 /** Redirect to login if not authenticated */
 function requireAuth(allowedRoles) {
   if (!isAuthenticated()) {
-    window.location.href = '/login.html?redirect=' + encodeURIComponent(window.location.pathname);
+    const roleParam = (allowedRoles && allowedRoles.length > 0) ? '&role=' + encodeURIComponent(allowedRoles[0]) : '';
+    window.location.href = '/login.html?redirect=' + encodeURIComponent(window.location.pathname) + roleParam;
     return false;
   }
   if (allowedRoles && allowedRoles.length > 0) {
