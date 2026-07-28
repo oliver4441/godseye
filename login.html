@@ -349,9 +349,7 @@
         btnText.classList.add('hidden');
         btnSpinner.classList.remove('hidden');
 
-        setTimeout(function() {
-            const result = attemptLogin(username, password);
-
+        attemptLoginAPI(username, password).then(function(result) {
             if (result.success) {
                 // Check that the role matches the intended portal
                 if (result.role !== role) {
@@ -371,7 +369,12 @@
                 passwordInput.value = '';
                 passwordInput.focus();
             }
-        }, 800); // Simulated delay for realism
+        }).catch(function() {
+            showError('Could not connect to authentication service. Please check your connection.');
+            loginBtn.disabled = false;
+            btnText.classList.remove('hidden');
+            btnSpinner.classList.add('hidden');
+        });
     });
 
     // Focus username

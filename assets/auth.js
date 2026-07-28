@@ -1,26 +1,18 @@
 /**
- * KEDIS - Authentication Module
- * sessionStorage-based auth for government enterprise dashboard.
- * In production, replace hardcoded credentials with Supabase Auth.
+ * KEDIS — Authentication Module
+ * Hybrid auth: API-backed (httpOnly JWT cookie) + sessionStorage cache for sync access.
+ *
+ * Login flow:
+ *   1. POST /api/auth/login → receives JWT cookie + user info
+ *   2. Stores user info in sessionStorage (role, displayName, email)
+ *   3. httpOnly cookie is set by server for subsequent API calls
+ *
+ * Page guard flow:
+ *   1. Check sessionStorage first (sync, fast — catches most cases)
+ *   2. Fall back to GET /api/auth/me if sessionStorage is empty (cold start / new tab)
  */
 
 const KEDIS_AUTH_KEY = 'kedis_auth';
-
-// DEV CREDENTIALS — replace with proper auth provider in production
-const DEV_CREDENTIALS = {
-  management: {
-    username: 'admin@gov.ke',
-    password: 'GoDs3y3!',
-    role: 'management',
-    displayName: 'System Administrator',
-  },
-  'field-agent': {
-    username: 'agent@gov.ke',
-    password: 'F13ldW0rk!',
-    role: 'field-agent',
-    displayName: 'Field Agent',
-  },
-};
 
 function getAuth() {
   try {
@@ -39,7 +31,10 @@ function clearAuth() {
   sessionStorage.removeItem(KEDIS_AUTH_KEY);
 }
 
-/** Check if the user is authenticated */
+/**
+ * Check if the user is authenticated (sync — reads sessionStorage).
+ * Fast path for existing sessions in the same browser tab.
+ */
 function isAuthenticated() {
   const auth = getAuth();
   if (!auth || !auth.authenticated) return false;
@@ -52,49 +47,114 @@ function isAuthenticated() {
   return true;
 }
 
-/** Get the current user's role */
+/** Get the current user's role (sync) */
 function getUserRole() {
   const auth = getAuth();
   return auth ? auth.role : null;
 }
 
-/** Get current user display name */
+/** Get current user display name (sync) */
 function getUserDisplayName() {
   const auth = getAuth();
   return auth ? auth.displayName : null;
 }
 
-/**
- * Attempt login with username/password.
- * Returns { success, role?, error? }
- */
-function attemptLogin(username, password) {
-  // Normalize: check management first, then field-agent
-  for (const [role, creds] of Object.entries(DEV_CREDENTIALS)) {
-    if (creds.username === username && creds.password === password) {
-      setAuth({
-        role,
-        authenticated: true,
-        username,
-        displayName: creds.displayName,
-        timestamp: Date.now(),
-      });
-      return { success: true, role };
-    }
-  }
-  return { success: false, error: 'Invalid credentials. Please try again.' };
+/** Get current user email (sync) */
+function getUserEmail() {
+  const auth = getAuth();
+  return auth ? auth.email : null;
 }
 
-/** Logout the current user */
-function logout() {
+/**
+ * Verify session with the server (async — validates JWT cookie).
+ * Call on page load to ensure the httpOnly cookie is still valid.
+ * Falls back to sessionStorage if server is cold-starting.
+ */
+async function verifySession() {
+  try {
+    const res = await fetch('/api/auth/me', { credentials: 'same-origin' });
+    if (!res.ok) throw new Error('Not authenticated');
+    const data = await res.json();
+    if (data.authenticated && data.user) {
+      // Refresh sessionStorage with server-verified data
+      setAuth({
+        role: data.user.role,
+        authenticated: true,
+        email: data.user.email,
+        displayName: data.user.displayName,
+        timestamp: Date.now(),
+      });
+      return data.user;
+    }
+    throw new Error('Not authenticated');
+  } catch {
+    // Check if we have a valid sessionStorage fallback
+    if (isAuthenticated()) {
+      return getAuth();
+    }
+    return null;
+  }
+}
+
+/**
+ * Attempt login with email/password via the API.
+ * Sets httpOnly cookie + populates sessionStorage.
+ * Returns { success, role?, error? }
+ */
+async function attemptLoginAPI(email, password) {
+  try {
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify({ email, password }),
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      return { success: false, error: data.error || 'Login failed' };
+    }
+
+    // Store user info in sessionStorage for sync access
+    setAuth({
+      role: data.user.role,
+      authenticated: true,
+      email: data.user.email,
+      displayName: data.user.displayName,
+      timestamp: Date.now(),
+    });
+
+    return { success: true, role: data.user.role };
+  } catch {
+    return { success: false, error: 'Could not connect to authentication service. Please try again.' };
+  }
+}
+
+/** Logout — clears server cookie + sessionStorage */
+async function logout() {
+  try {
+    await fetch('/api/auth/logout', {
+      method: 'POST',
+      credentials: 'same-origin',
+    });
+  } catch {
+    // Proceed with local logout even if server call fails
+  }
   clearAuth();
   window.location.href = '/';
 }
 
-/** Redirect to login if not authenticated */
+/**
+ * Redirect to login if not authenticated.
+ * SYNCHRONOUS check — reads sessionStorage.
+ * Pair with verifySession() for server-side validation on page load.
+ */
 function requireAuth(allowedRoles) {
   if (!isAuthenticated()) {
-    const roleParam = (allowedRoles && allowedRoles.length > 0) ? '&role=' + encodeURIComponent(allowedRoles[0]) : '';
+    const roleParam = (allowedRoles && allowedRoles.length > 0)
+      ? '&role=' + encodeURIComponent(allowedRoles[0])
+      : '';
     window.location.href = '/login.html?redirect=' + encodeURIComponent(window.location.pathname) + roleParam;
     return false;
   }
