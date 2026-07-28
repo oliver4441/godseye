@@ -20,7 +20,23 @@
             overflow-x: hidden;
         }
 
-        /* ===== Aurora Background ===== */
+        /* ===== Video Background ===== */
+        .video-bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            pointer-events: none;
+        }
+        .video-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            background: linear-gradient(135deg, rgba(10,15,26,0.65) 0%, rgba(10,15,26,0.4) 50%, rgba(10,15,26,0.7) 100%);
+            pointer-events: none;
+        }
         .aurora-container {
             position: fixed;
             inset: 0;
@@ -351,15 +367,12 @@
 </head>
 <body>
 
-<!-- Aurora Background -->
-<div class="aurora-container">
-    <div class="aurora-band"></div>
-    <div class="aurora-band"></div>
-    <div class="aurora-band"></div>
-    <div class="aurora-band"></div>
-</div>
+<!-- Video Background (muted) -->
+<video class="video-bg" autoplay muted loop playsinline poster="assets/hero-bg.jpg">
+    <source src="assets/hero-bg.mp4" type="video/mp4">
+</video>
+<div class="video-overlay"></div>
 <div class="grid-overlay"></div>
-<div class="hero-bg"></div>
 
 <!-- Main Content -->
 <div class="relative z-10 min-h-screen flex flex-col">

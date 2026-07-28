@@ -1,2 +1,4 @@
 node_modules/
 .vercel
+*.mp4
+!assets/*.mp4
