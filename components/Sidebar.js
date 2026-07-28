@@ -1,49 +1,52 @@
-function Sidebar({ activeView = 'intelligence-map', onNavigate = () => {} }) {
-  const menuItems = [
-    { id: 'dashboard', icon: 'icon-layout-dashboard', label: 'Dashboard' },
-    { id: 'intelligence-map', icon: 'icon-map', label: 'School Map' },
-    { id: 'schools', icon: 'icon-school', label: 'Schools' },
-    { id: 'inspections', icon: 'icon-clipboard-check', label: 'Inspections' },
-    { id: 'walkthroughs', icon: 'icon-footprints', label: 'Walkthroughs' },
-    { id: 'media-gallery', icon: 'icon-image', label: 'Media Gallery' },
-    { id: 'analytics', icon: 'icon-chart-bar', label: 'Analytics' },
-    { id: 'ai-intelligence', icon: 'icon-brain', label: 'AI Analysis' },
-    { id: 'alerts', icon: 'icon-bell', label: 'Alerts' },
-    { id: 'reports', icon: 'icon-file-text', label: 'Reports' }
-  ];
+const { useState } = React;
 
-  const bottomItems = [
-    { icon: 'icon-settings', label: 'Settings' },
-    { icon: 'icon-shield', label: 'Administration' }
-  ];
+const nav = [
+  { id:'map', icon:'icon-globe', label:'Spatial View' },
+  { id:'schools', icon:'icon-building-2', label:'Directory' },
+  { id:'analytics', icon:'icon-bar-chart-3', label:'Analytics' },
+  { id:'hr', icon:'icon-users', label:'Human Resources' },
+];
 
+function Sidebar({ active, onNav }) {
   return (
-    <div className="w-20 lg:w-64 bg-[#0F172A] border-r border-gray-800 flex flex-col justify-between transition-all duration-300 z-20" data-name="Sidebar" data-file="components/Sidebar.js">
-      <div>
-        <div className="h-16 flex items-center justify-center lg:justify-start lg:px-6 border-b border-gray-800">
-          <div className="icon-eye text-blue-500 text-2xl"></div>
-          <span className="hidden lg:block ml-3 font-bold text-lg tracking-wider">GOD'S EYE</span>
+    <aside className="w-64 h-screen bg-[#0F172A]/90 backdrop-blur-md border-r border-gray-800/50 flex flex-col shrink-0">
+      <div className="p-5 border-b border-gray-800/50">
+        <div className="flex items-center gap-2.5">
+          <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-blue-500/20 to-blue-600/10 border border-blue-400/15 flex items-center justify-center text-blue-400">
+            <div className="icon-eye text-lg"></div>
+          </div>
+          <div>
+            <div className="text-sm font-bold text-white tracking-wide">GOD'S EYE</div>
+            <div className="text-[9px] text-gray-500 leading-tight">Management</div>
+          </div>
         </div>
-        
-        <nav className="p-3 lg:p-4 space-y-1">
-          {menuItems.map((item, idx) => (
-            <button key={idx} onClick={() => onNavigate(item.id)} className={`w-full flex items-center px-3 py-3 rounded-lg transition-colors group ${activeView === item.id ? 'bg-blue-600/10 text-blue-500' : 'text-gray-400 hover:bg-gray-800 hover:text-white'}`}>
-              <div className={`${item.icon} text-xl ${activeView === item.id ? 'text-blue-500' : 'text-gray-400 group-hover:text-white'}`}></div>
-              <span className="hidden lg:block ml-3 text-sm font-medium">{item.label}</span>
-              {activeView === item.id && <div className="hidden lg:block ml-auto w-1.5 h-1.5 rounded-full bg-blue-500"></div>}
-            </button>
-          ))}
-        </nav>
       </div>
-      
-      <div className="p-3 lg:p-4 space-y-1 border-t border-gray-800">
-        {bottomItems.map((item, idx) => (
-          <button key={idx} className="w-full flex items-center px-3 py-3 rounded-lg text-gray-400 hover:bg-gray-800 hover:text-white transition-colors group">
-            <div className={`${item.icon} text-xl group-hover:text-white`}></div>
-            <span className="hidden lg:block ml-3 text-sm font-medium">{item.label}</span>
+      <nav className="flex-1 p-3 space-y-1">
+        {nav.map(n => (
+          <button key={n.id}
+            onClick={() => onNav(n.id)}
+            className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm transition-all ${
+              active === n.id
+                ? 'bg-blue-500/15 text-blue-400 border border-blue-500/20'
+                : 'text-gray-400 hover:text-white hover:bg-gray-800/40'
+            }`}
+          >
+            <div className={`${n.icon} text-base`}></div>
+            {n.label}
           </button>
         ))}
+      </nav>
+      <div className="p-4 border-t border-gray-800/50">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-500/30 to-emerald-600/10 border border-emerald-400/20 flex items-center justify-center text-emerald-400">
+            <div className="icon-user text-sm"></div>
+          </div>
+          <div className="text-xs text-gray-400">
+            <div className="text-white font-medium">Admin</div>
+            <div className="text-[10px] text-gray-500">Ministry of Education</div>
+          </div>
+        </div>
       </div>
-    </div>
+    </aside>
   );
 }

@@ -1,103 +1,59 @@
-function MapArea({ selectedConstituency, selectedSchool, onSelectConstituency, onSelectSchool, data }) {
-  const mapRef = React.useRef(null);
-  const mapInstance = React.useRef(null);
-  const layersRef = React.useRef({ polygons: [], pins: [] });
+const { useEffect, useRef } = React;
 
-  React.useEffect(() => {
-    if (!mapRef.current) return;
+// Kericho County schools — approximate coordinates for demo
+const SCHOOLS = [
+  { id:1, name:'Kericho High School', lat:-0.3689, lng:35.2833, students:890, teachers:32, status:'good' },
+  { id:2, name:'Kapsabet Boys', lat:-0.2089, lng:35.1150, students:1200, teachers:45, status:'excellent' },
+  { id:3, name:'Chepngaina Primary', lat:-0.4500, lng:35.1500, students:420, teachers:15, status:'fair' },
+  { id:4, name:'Litein High', lat:-0.5000, lng:35.2000, students:650, teachers:24, status:'good' },
+  { id:5, name:'Kipkelion Girls', lat:-0.2000, lng:35.0500, students:540, teachers:20, status:'good' },
+  { id:6, name:'Kapkatet Secondary', lat:-0.5500, lng:35.3000, students:380, teachers:14, status:'fair' },
+  { id:7, name:'Bomet Central', lat:-0.7812, lng:35.3375, students:720, teachers:28, status:'good' },
+  { id:8, name:'Sotik Highlands', lat:-0.6800, lng:35.1000, students:510, teachers:19, status:'excellent' },
+  { id:9, name:'Cheborgei Primary', lat:-0.3200, lng:35.3800, students:310, teachers:11, status:'fair' },
+  { id:10, name:'Koiwa Mixed', lat:-0.4200, lng:35.2500, students:280, teachers:10, status:'fair' },
+  { id:11, name:'Sigowet Secondary', lat:-0.3800, lng:35.0800, students:460, teachers:17, status:'good' },
+  { id:12, name:'Soin Primary', lat:-0.2800, lng:35.2000, students:340, teachers:12, status:'good' },
+];
 
+const statusColors = { excellent:'#22C55E', good:'#3B82F6', fair:'#F59E0B' };
+
+function MapArea({ onSelectSchool }) {
+  const mapRef = useRef(null);
+  const mapInstance = useRef(null);
+
+  useEffect(() => {
+    if (mapInstance.current) return;
     const map = L.map(mapRef.current, {
-      zoomControl: false,
-      attributionControl: false
-    }).setView([-0.4, 35.2], 10);
-
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-      maxZoom: 19
+      center: [-0.38, 35.2],
+      zoom: 10,
+      zoomControl: true,
+      attributionControl: false,
+    });
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+      maxZoom: 18,
     }).addTo(map);
 
-    L.rectangle([[-90, -180], [90, 180]], {
-      color: '#000', weight: 0, fillColor: '#0B1220', fillOpacity: 0.3, interactive: false
-    }).addTo(map);
-
-    L.control.zoom({ position: 'bottomright' }).addTo(map);
+    SCHOOLS.forEach(s => {
+      const color = statusColors[s.status] || '#3B82F6';
+      const icon = L.divIcon({
+        className: '',
+        html: `<div style="width:14px;height:14px;border-radius:50%;background:${color};border:2px solid rgba(255,255,255,0.5);box-shadow:0 0 12px ${color}88;"></div>`,
+        iconSize: [14, 14],
+        iconAnchor: [7, 7],
+      });
+      const marker = L.marker([s.lat, s.lng], { icon }).addTo(map);
+      marker.bindPopup(`<b style="color:#fff">${s.name}</b><br/><span style="color:#94a3b8">${s.students} students · ${s.teachers} teachers</span>`);
+      marker.on('click', () => onSelectSchool(s));
+    });
 
     mapInstance.current = map;
-
     return () => { map.remove(); mapInstance.current = null; };
   }, []);
 
-  // Draw constituency polygons
-  React.useEffect(() => {
-    const map = mapInstance.current;
-    if (!map) return;
-
-    // Clear old polygons
-    layersRef.current.polygons.forEach(p => map.removeLayer(p));
-    layersRef.current.polygons = [];
-
-    data.constituencies.forEach(c => {
-      const [[sLat, sLng], [nLat, nLng]] = c.bounds;
-      const polygon = L.rectangle(c.bounds, {
-        color: '#3B82F6',
-        weight: 2,
-        fillColor: selectedConstituency === c.id ? '#3B82F6' : '#1E3A5F',
-        fillOpacity: selectedConstituency === c.id ? 0.25 : 0.12,
-        interactive: true
-      }).addTo(map);
-
-      polygon.on('click', () => onSelectConstituency(c.id));
-
-      // Label at center
-      const label = L.tooltip({
-        permanent: true,
-        direction: 'center',
-        className: 'constituency-label',
-        offset: [0, 0]
-      });
-      label.setContent(`<div style="font-size:13px;font-weight:600;color:#94A3B8;text-shadow:0 1px 4px rgba(0,0,0,0.8);letter-spacing:0.5px;pointer-events:none">${c.name}</div>`);
-      polygon.bindTooltip(label).openTooltip();
-
-      polygon.bindPopup(`<div style="padding:4px;font-weight:600">${c.name} — ${c.county} County</div>`);
-
-      layersRef.current.polygons.push(polygon);
-    });
-  }, [selectedConstituency]);
-
-  // Draw school pins
-  React.useEffect(() => {
-    const map = mapInstance.current;
-    if (!map) return;
-
-    layersRef.current.pins.forEach(p => map.removeLayer(p));
-    layersRef.current.pins = [];
-
-    // Determine which schools to show
-    let visibleSchools = [];
-    if (selectedConstituency) {
-      visibleSchools = getSchoolsByConstituency(data, selectedConstituency);
-    } else {
-      visibleSchools = [];
-    }
-
-    visibleSchools.forEach(school => {
-      const hc = healthConfig(school.health);
-      const isSelected = selectedSchool && selectedSchool.id === school.id;
-      const markerHtml = `
-        <div class="relative cursor-pointer w-8 h-8 flex items-center justify-center transition-transform hover:scale-125 ${isSelected ? 'scale-125' : ''}">
-          <div class="absolute inset-0 rounded-full opacity-30 animate-ping" style="background-color: ${hc.color}"></div>
-          <div class="relative w-5 h-5 rounded-full border-2 border-white shadow-lg" style="background-color: ${hc.color}${isSelected ? ';box-shadow:0 0 0 3px rgba(59,130,246,0.6)' : ''}"></div>
-        </div>
-      `;
-      const icon = L.divIcon({ html: markerHtml, className: 'custom-map-marker', iconSize: [32, 32], iconAnchor: [16, 16] });
-      const marker = L.marker([school.lat, school.lng], { icon }).addTo(map);
-      marker.on('click', () => onSelectSchool(school));
-      layersRef.current.pins.push(marker);
-    });
-  }, [selectedConstituency, selectedSchool]);
-
   return (
-    <div className="absolute inset-0 z-0 bg-[#0B1220]">
-      <div ref={mapRef} className="w-full h-full"></div>
+    <div className="flex-1 relative">
+      <div ref={mapRef} className="absolute inset-0 rounded-xl"></div>
     </div>
   );
 }

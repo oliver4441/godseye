@@ -1,25 +1,24 @@
-function KPIWidgets() {
-  const kpis = [
-    { label: 'Total Schools', val: '12,450', trend: '+12', type: 'info', icon: 'icon-school' },
-    { label: 'Critical Risk', val: '432', trend: '-5', type: 'danger', icon: 'icon-triangle-alert' },
-    { label: 'Avg S/T Ratio', val: '45:1', trend: '+2', type: 'warning', icon: 'icon-users' },
-  ];
-
+function KPIWidgets({ schools }) {
+  const total = schools.length;
+  const students = schools.reduce((a, s) => a + s.students, 0);
+  const teachers = schools.reduce((a, s) => a + s.teachers, 0);
+  const ratio = (students / teachers).toFixed(1);
+  const excellent = schools.filter(s => s.status === 'excellent').length;
   return (
-    <div className="absolute top-20 left-6 z-10 flex flex-col space-y-4" data-name="KPIWidgets" data-file="components/KPIWidgets.js">
-      <div className="glass-panel p-4 flex gap-4">
-        {kpis.map((kpi, idx) => (
-          <div key={idx} className="flex flex-col pr-4 border-r border-gray-700 last:border-0 last:pr-0">
-            <span className="text-xs text-gray-400 font-medium uppercase tracking-wider mb-1">{kpi.label}</span>
-            <div className="flex items-baseline space-x-2">
-              <span className="text-2xl font-bold text-white tracking-tight">{kpi.val}</span>
-              <span className={`text-xs ${kpi.type === 'danger' ? 'text-red-500' : kpi.type === 'warning' ? 'text-yellow-500' : 'text-blue-500'}`}>
-                {kpi.trend}
-              </span>
-            </div>
-          </div>
-        ))}
-      </div>
+    <div className="flex items-center gap-4 px-6 py-3 bg-[#0F172A]/60 backdrop-blur-md border-t border-gray-800/50 shrink-0">
+      {[
+        { label:'Schools', value:total },
+        { label:'Total Students', value:students.toLocaleString() },
+        { label:'Teachers', value:teachers },
+        { label:'Avg Ratio', value:`${ratio}:1` },
+        { label:'Excellent', value:excellent, accent:'text-green-400' },
+      ].map(k => (
+        <div key={k.label} className="flex items-center gap-2.5 text-xs text-gray-400">
+          <div className={`text-lg font-bold ${k.accent || 'text-white'}`}>{k.value}</div>
+          <span>{k.label}</span>
+          <div className="w-px h-6 bg-gray-800 last:hidden"></div>
+        </div>
+      ))}
     </div>
   );
 }
