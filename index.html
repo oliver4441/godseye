@@ -497,12 +497,12 @@
         if (charIdx === 0 && line.tag) h1.innerHTML += '<span class="bg-gradient-to-r from-blue-400 via-indigo-300 to-purple-400 bg-clip-text text-transparent">';
         if (charIdx < line.text.length) {
             h1.innerHTML += line.text[charIdx++];
-            setTimeout(type, 35 + Math.random() * 25);
+            setTimeout(type, 80 + Math.random() * 50);
         } else {
             if (line.tag) h1.innerHTML += '</span>';
             charIdx = 0;
             lineIdx++;
-            setTimeout(type, 200);
+            setTimeout(type, 600);
         }
     }
     type();
