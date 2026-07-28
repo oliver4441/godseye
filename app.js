@@ -19,21 +19,26 @@ const SCHOOLS = [
 function App() {
   const [view, setView] = useState('map');
   const [selected, setSelected] = useState(null);
+  const [menu, setMenu] = useState(false);
 
   return (
     <div className="h-screen flex flex-col bg-[#0B1220] text-white">
-      {/* Top bar */}
-      <Topbar stats={{}} />
+      <Topbar stats={{}} onMenu={() => setMenu(m => !m)} />
 
       <div className="flex flex-1 overflow-hidden">
-        {/* Left sidebar */}
-        <Sidebar active={view} onNav={setView} />
+        {/* Mobile overlay backdrop */}
+        {menu && <div className="fixed inset-0 bg-black/60 z-30 lg:hidden" onClick={() => setMenu(false)}></div>}
+
+        {/* Sidebar: hidden mobile, fixed overlay when open */}
+        <div className={`${menu ? 'fixed left-0 top-14 bottom-0 z-40' : 'hidden'} lg:relative lg:flex`}>
+          <Sidebar active={view} onNav={(v) => { setView(v); setMenu(false); }} />
+        </div>
 
         {/* Main area */}
         <div className="flex-1 flex flex-col overflow-hidden">
-          <div className="flex-1 flex gap-4 p-4 overflow-hidden">
+          <div className="flex-1 flex flex-col lg:flex-row gap-4 p-4 overflow-hidden">
             {/* Center: map or schools list */}
-            <div className="flex-1 relative">
+            <div className="flex-1 relative min-h-0">
               {view === 'map'
                 ? <MapArea onSelectSchool={s => setSelected(s)} />
                 : <SchoolList schools={SCHOOLS} onSelect={s => setSelected(s)} />

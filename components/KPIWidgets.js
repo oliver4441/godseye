@@ -5,7 +5,7 @@ function KPIWidgets({ schools }) {
   const ratio = (students / teachers).toFixed(1);
   const excellent = schools.filter(s => s.status === 'excellent').length;
   return (
-    <div className="flex items-center gap-4 px-6 py-3 bg-[#0F172A]/60 backdrop-blur-md border-t border-gray-800/50 shrink-0">
+    <div className="flex items-center gap-2 lg:gap-4 px-3 lg:px-6 py-3 bg-[#0F172A]/60 backdrop-blur-md border-t border-gray-800/50 shrink-0 overflow-x-auto scrollbar-thin">
       {[
         { label:'Schools', value:total },
         { label:'Total Students', value:students.toLocaleString() },

@@ -2,7 +2,7 @@ function RightDrawer({ school, onClose }) {
   if (!school) return null;
   const statusBadge = { excellent:'text-green-400 bg-green-500/10', good:'text-blue-400 bg-blue-500/10', fair:'text-amber-400 bg-amber-500/10' };
   return (
-    <div className="w-80 bg-[#0F172A]/90 backdrop-blur-md border-l border-gray-800/50 flex flex-col shrink-0 overflow-y-auto">
+    <div className="w-full lg:w-80 bg-[#0F172A]/95 lg:bg-[#0F172A]/90 backdrop-blur-md border-t lg:border-l border-gray-800/50 flex flex-col shrink-0 overflow-y-auto max-h-[50vh] lg:max-h-none rounded-t-2xl lg:rounded-none fixed bottom-0 left-0 right-0 z-20 lg:relative shadow-2xl lg:shadow-none">
       <div className="p-4 border-b border-gray-800/50 flex items-center justify-between">
         <h3 className="text-sm font-semibold text-white">School Details</h3>
         <button onClick={onClose} className="icon-btn"><div className="icon-x text-base"></div></button>
