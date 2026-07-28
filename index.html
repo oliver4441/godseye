@@ -5,7 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GOD's Eye — Kericho County Education Management System</title>
     <meta name="description" content="Kericho County Government — Education sector data, school performance tracking, and field reporting system.">
-    <script src="https://cdn.tailwindcss.com"></script>
+    <meta name="theme-color" content="#0a0f1a">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" href="/favicon.ico" type="image/png">
+    <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+    <link href="/dist/style.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@600;700;800;900&display=swap" rel="stylesheet">
     <link href="https://unpkg.com/lucide-static@0.516.0/font/lucide.css" rel="stylesheet">
     <script src="assets/auth.js"></script>
@@ -220,31 +224,6 @@
         .glass-card:active {
             transform: translateY(-2px) scale(0.98);
         }
-        .glass-button {
-            background: rgba(255,255,255,0.06);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 16px;
-            box-shadow: 0 4px 16px rgba(0,0,0,0.2);
-            transition: all 0.3s ease;
-            cursor: pointer;
-            padding: 16px 28px;
-            font-weight: 600;
-            font-size: 0.95rem;
-            color: #fff;
-            text-align: center;
-            position: relative;
-            overflow: hidden;
-        }
-        .glass-button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
-            border-color: rgba(255,255,255,0.2);
-        }
-        .glass-button:active {
-            transform: translateY(0px);
-        }
-
         /* ===== Typography ===== */
         .heading-serif {
             font-family: 'Playfair Display', Georgia, serif;
@@ -276,22 +255,93 @@
             background: linear-gradient(to bottom, transparent, rgba(148,163,184,0.2), transparent);
         }
 
-        /* ===== Login Card Hover Glow ===== */
-        .login-card-glow {
+        /* ===== Hamburger Menu ===== */
+        .menu-btn {
+            width: 40px; height: 40px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #94a3b8;
+            cursor: pointer;
+            transition: all 0.3s ease;
             position: relative;
         }
-        .login-card-glow::after {
-            content: '';
-            position: absolute;
-            inset: -2px;
-            border-radius: 26px;
-            background: linear-gradient(135deg, rgba(59,130,246,0.2), transparent, rgba(212,168,83,0.2));
-            z-index: -1;
-            opacity: 0;
-            transition: opacity 0.5s ease;
+        .menu-btn:hover {
+            background: rgba(255,255,255,0.08);
+            border-color: rgba(255,255,255,0.15);
+            color: #fff;
         }
-        .login-card-glow:hover::after {
+        .menu-btn.active {
+            background: rgba(59,130,246,0.15);
+            border-color: rgba(59,130,246,0.3);
+            color: #60a5fa;
+        }
+        .menu-dropdown {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            min-width: 220px;
+            background: rgba(15,20,30,0.95);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+            padding: 6px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-8px) scale(0.95);
+            transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-origin: top right;
+            z-index: 100;
+        }
+        .menu-dropdown.open {
             opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+        }
+        .menu-dropdown a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        .menu-dropdown a:hover {
+            background: rgba(255,255,255,0.06);
+            color: #fff;
+        }
+        .menu-dropdown .menu-icon {
+            width: 32px; height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+        .menu-dropdown .menu-label {
+            display: flex;
+            flex-direction: column;
+        }
+        .menu-dropdown .menu-label small {
+            font-size: 0.65rem;
+            color: #64748b;
+            font-weight: 400;
+            margin-top: 1px;
+        }
+        .menu-dropdown-divider {
+            height: 1px;
+            background: linear-gradient(to right, transparent, rgba(255,255,255,0.08), transparent);
+            margin: 4px 10px;
         }
 
         /* ===== Scrollbar ===== */
@@ -388,15 +438,27 @@
                 <span class="text-[10px] text-gray-500 block leading-tight">Education Management</span>
             </div>
         </div>
-        <div class="flex items-center gap-4">
-            <a href="/login.html?role=management" class="text-xs text-gray-400 hover:text-white transition-colors flex items-center gap-1.5">
-                <div class="icon-lock text-[10px]"></div>
-                Sign In
-            </a>
-            <a href="/dashboard.html" class="hidden sm:flex text-xs text-gray-400 hover:text-white transition-colors items-center gap-1.5">
-                <div class="icon-external-link text-[10px]"></div>
-                Skip to Dashboard
-            </a>
+        <div class="relative">
+            <button id="menuBtn" class="menu-btn" onclick="toggleMenu()" aria-label="Open menu">
+                <div class="icon-grid text-lg"></div>
+            </button>
+            <div id="menuDropdown" class="menu-dropdown">
+                <a href="/login.html?role=management">
+                    <div class="menu-icon bg-blue-500/15 text-blue-400"><div class="icon-monitor text-sm"></div></div>
+                    <div class="menu-label">
+                        Management Dashboard
+                        <small>System Administrators &bull; Education Officers</small>
+                    </div>
+                </a>
+                <div class="menu-dropdown-divider"></div>
+                <a href="/login.html?role=field-agent">
+                    <div class="menu-icon bg-emerald-500/15 text-emerald-400"><div class="icon-clipboard-check text-sm"></div></div>
+                    <div class="menu-label">
+                        Field Agent Portal
+                        <small>Field Officers &bull; School Inspectors</small>
+                    </div>
+                </a>
+            </div>
         </div>
     </header>
 
@@ -447,58 +509,6 @@
                 </div>
             </div>
 
-            <!-- Two Login Cards -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl mx-auto">
-
-                <!-- Management Dashboard -->
-                <a href="/login.html?role=management" class="login-card-glow block">
-                    <div class="glass-card p-8 md:p-10 text-left cursor-pointer">
-                        <div class="flex flex-col items-center text-center">
-                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500/20 to-blue-600/10 border border-blue-400/15 flex items-center justify-center mb-5" style="box-shadow: 4px 4px 12px rgba(0,0,0,0.3), inset 1px 1px 4px rgba(255,255,255,0.08);">
-                                <div class="icon-monitor text-2xl text-blue-400"></div>
-                            </div>
-                            <h2 class="heading-serif text-xl md:text-2xl font-bold text-white mb-3">Management Dashboard</h2>
-                            <p class="text-sm text-gray-400 leading-relaxed mb-6">
-                                GIS-powered school data, real-time analytics, performance tracking, and constituency management.
-                            </p>
-                            <div class="glass-button w-full">
-                                <div class="flex items-center justify-center gap-2">
-                                    <div class="icon-log-in text-base"></div>
-                                    Login to Management Dashboard
-                                </div>
-                            </div>
-                            <div class="mt-4 text-[10px] text-gray-600 uppercase tracking-wider">
-                                System Administrators &bull; Education Officers
-                            </div>
-                        </div>
-                    </div>
-                </a>
-
-                <!-- Field Agent -->
-                <a href="/login.html?role=field-agent" class="login-card-glow block">
-                    <div class="glass-card p-8 md:p-10 text-left cursor-pointer">
-                        <div class="flex flex-col items-center text-center">
-                            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-emerald-600/10 border border-emerald-400/15 flex items-center justify-center mb-5" style="box-shadow: 4px 4px 12px rgba(0,0,0,0.3), inset 1px 1px 4px rgba(255,255,255,0.08);">
-                                <div class="icon-clipboard-check text-2xl text-emerald-400"></div>
-                            </div>
-                            <h2 class="heading-serif text-xl md:text-2xl font-bold text-white mb-3">Field Agent Portal</h2>
-                            <p class="text-sm text-gray-400 leading-relaxed mb-6">
-                                Submit school assessments, update facility conditions, upload photos, and report infrastructure status.
-                            </p>
-                            <div class="glass-button w-full">
-                                <div class="flex items-center justify-center gap-2">
-                                    <div class="icon-user-check text-base"></div>
-                                    Login as a Field Agent
-                                </div>
-                            </div>
-                            <div class="mt-4 text-[10px] text-gray-600 uppercase tracking-wider">
-                                Field Officers &bull; School Inspectors
-                            </div>
-                        </div>
-                    </div>
-                </a>
-
-            </div>
         </div>
     </main>
 
@@ -574,6 +584,33 @@
         // Show error toast if needed
         console.log(errMsg);
     }
+
+// ── Hamburger Menu Toggle ──────────────────────────────────
+function toggleMenu() {
+    const dropdown = document.getElementById('menuDropdown');
+    const btn = document.getElementById('menuBtn');
+    const isOpen = dropdown.classList.contains('open');
+    dropdown.classList.toggle('open');
+    btn.classList.toggle('active');
+}
+
+// Close dropdown on outside click
+document.addEventListener('click', function(e) {
+    const container = document.querySelector('.relative');
+    if (container && !container.contains(e.target)) {
+        document.getElementById('menuDropdown')?.classList.remove('open');
+        document.getElementById('menuBtn')?.classList.remove('active');
+    }
+});
+
+// ── Service Worker Registration ────────────────────────────
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').then(reg => {
+        console.log('[PWA] SW registered:', reg.scope);
+    }).catch(err => {
+        console.warn('[PWA] SW registration failed:', err);
+    });
+}
 </script>
 
 </body>

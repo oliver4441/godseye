@@ -5,7 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sign In — GOD's Eye</title>
     <meta name="description" content="Kericho County Education Management System — Secure Login">
-    <script src="https://cdn.tailwindcss.com"></script>
+    <meta name="theme-color" content="#0a0f1a">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" href="/favicon.ico" type="image/png">
+    <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+    <link href="/dist/style.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
     <link href="https://unpkg.com/lucide-static@0.516.0/font/lucide.css" rel="stylesheet">
     <script src="assets/auth.js"></script>
@@ -380,5 +384,15 @@
 })();
 </script>
 
+<script>
+// ── Service Worker Registration ────────────────────────────
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').then(reg => {
+        console.log('[PWA] SW registered:', reg.scope);
+    }).catch(err => {
+        console.warn('[PWA] SW registration failed:', err);
+    });
+}
+</script>
 </body>
 </html>
