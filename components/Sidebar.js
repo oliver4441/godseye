@@ -1,15 +1,15 @@
-function Sidebar() {
+function Sidebar({ activeView = 'intelligence-map', onNavigate = () => {} }) {
   const menuItems = [
-    { icon: 'icon-layout-dashboard', label: 'Dashboard' },
-    { icon: 'icon-map', label: 'Intelligence Map', active: true },
-    { icon: 'icon-school', label: 'Schools' },
-    { icon: 'icon-clipboard-check', label: 'Inspections' },
-    { icon: 'icon-footprints', label: 'Walkthroughs' },
-    { icon: 'icon-image', label: 'Media Gallery' },
-    { icon: 'icon-chart-bar', label: 'Analytics' },
-    { icon: 'icon-brain', label: 'AI Intelligence' },
-    { icon: 'icon-bell', label: 'Alerts' },
-    { icon: 'icon-file-text', label: 'Reports' }
+    { id: 'dashboard', icon: 'icon-layout-dashboard', label: 'Dashboard' },
+    { id: 'intelligence-map', icon: 'icon-map', label: 'Intelligence Map' },
+    { id: 'schools', icon: 'icon-school', label: 'Schools' },
+    { id: 'inspections', icon: 'icon-clipboard-check', label: 'Inspections' },
+    { id: 'walkthroughs', icon: 'icon-footprints', label: 'Walkthroughs' },
+    { id: 'media-gallery', icon: 'icon-image', label: 'Media Gallery' },
+    { id: 'analytics', icon: 'icon-chart-bar', label: 'Analytics' },
+    { id: 'ai-intelligence', icon: 'icon-brain', label: 'AI Intelligence' },
+    { id: 'alerts', icon: 'icon-bell', label: 'Alerts' },
+    { id: 'reports', icon: 'icon-file-text', label: 'Reports' }
   ];
 
   const bottomItems = [
@@ -27,10 +27,10 @@ function Sidebar() {
         
         <nav className="p-3 lg:p-4 space-y-1">
           {menuItems.map((item, idx) => (
-            <button key={idx} className={`w-full flex items-center px-3 py-3 rounded-lg transition-colors group ${item.active ? 'bg-blue-600/10 text-blue-500' : 'text-gray-400 hover:bg-gray-800 hover:text-white'}`}>
-              <div className={`${item.icon} text-xl ${item.active ? 'text-blue-500' : 'text-gray-400 group-hover:text-white'}`}></div>
+            <button key={idx} onClick={() => onNavigate(item.id)} className={`w-full flex items-center px-3 py-3 rounded-lg transition-colors group ${activeView === item.id ? 'bg-blue-600/10 text-blue-500' : 'text-gray-400 hover:bg-gray-800 hover:text-white'}`}>
+              <div className={`${item.icon} text-xl ${activeView === item.id ? 'text-blue-500' : 'text-gray-400 group-hover:text-white'}`}></div>
               <span className="hidden lg:block ml-3 text-sm font-medium">{item.label}</span>
-              {item.active && <div className="hidden lg:block ml-auto w-1.5 h-1.5 rounded-full bg-blue-500"></div>}
+              {activeView === item.id && <div className="hidden lg:block ml-auto w-1.5 h-1.5 rounded-full bg-blue-500"></div>}
             </button>
           ))}
         </nav>

@@ -3,20 +3,17 @@ function RightDrawer({ school, constituency, onClose, benchmarkRatio }) {
 
   return (
     <div className="absolute top-0 right-0 h-full w-[450px] glass-panel rounded-none border-y-0 border-r-0 z-20 shadow-2xl flex flex-col overflow-hidden" data-name="RightDrawer-Report">
-      {/* Scrollable content */}
       <div className="flex-1 overflow-y-auto">
-        
-        {/* ── Header Section ── */}
         <div className="relative h-48 bg-gray-800">
-          <img src="https://images.unsplash.com/photo-1577896851231-70ef18881754?auto=format&fit=crop&q=80&w=800" className="w-full h-full object-cover opacity-50" />
+          <img src={"https://picsum.photos/seed/school-" + school.id + "/800/400"} className="w-full h-full object-cover opacity-60" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#111827] to-transparent"></div>
           <button onClick={onClose} className="absolute top-4 right-4 icon-btn bg-black/50 backdrop-blur-sm">
             <div className="icon-x"></div>
           </button>
           <div className="absolute bottom-4 left-6 right-6">
             <div className="flex items-center gap-2 mb-2 flex-wrap">
-              <span className={`px-2.5 py-0.5 rounded text-xs font-semibold ${hc.bg} ${hc.text} ${hc.border}`}>
-                {hc.label} — {school.score} Health Score
+              <span className={'px-2.5 py-0.5 rounded text-xs font-semibold ' + hc.bg + ' ' + hc.text + ' ' + hc.border}>
+                {hc.label} &mdash; {school.score} Health Score
               </span>
               {constituency && (
                 <span className="bg-blue-500/20 text-blue-400 px-2.5 py-0.5 rounded text-xs font-semibold">
@@ -37,14 +34,14 @@ function RightDrawer({ school, constituency, onClose, benchmarkRatio }) {
           </div>
         </div>
 
-        <div className="p-6 space-y-8">
-
-          {/* ── Facility Condition Grid ── */}
-          <div>
-            <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4 flex items-center">
-              <div className="icon-building-2 mr-2 text-blue-400"></div> Facility Condition
-            </h3>
-            <div className="grid grid-cols-1 gap-4">
+        <div className="p-6 space-y-4">
+          <details className="group" open>
+            <summary className="text-sm font-semibold text-gray-400 uppercase tracking-wider flex items-center cursor-pointer list-none select-none hover:text-gray-300 transition-colors">
+              <div className="icon-building-2 mr-2 text-blue-400"></div>
+              <span className="flex-1">Facility Condition</span>
+              <div className="icon-chevron-down text-xs text-gray-500 group-open:rotate-180 transition-transform"></div>
+            </summary>
+            <div className="mt-4 grid grid-cols-1 gap-4">
               {[
                 { key: 'classrooms', label: 'Classrooms', icon: 'icon-door' },
                 { key: 'washrooms', label: 'Washrooms', icon: 'icon-droplets' },
@@ -56,10 +53,10 @@ function RightDrawer({ school, constituency, onClose, benchmarkRatio }) {
                   <div key={item.key} className="bg-gray-800/40 p-4 rounded-xl border border-gray-700/50">
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2">
-                        <div className={`${item.icon} text-sm ${fhc.text}`}></div>
+                        <div className={item.icon + ' text-sm ' + fhc.text}></div>
                         <span className="text-sm font-semibold text-white">{item.label}</span>
                       </div>
-                      <span className={`px-2 py-0.5 rounded text-[11px] font-semibold ${fhc.bg} ${fhc.text} ${fhc.border}`}>
+                      <span className={'px-2 py-0.5 rounded text-[11px] font-semibold ' + fhc.bg + ' ' + fhc.text + ' ' + fhc.border}>
                         {fhc.label}
                       </span>
                     </div>
@@ -68,14 +65,15 @@ function RightDrawer({ school, constituency, onClose, benchmarkRatio }) {
                 );
               })}
             </div>
-          </div>
+          </details>
 
-          {/* ── Capacity & Resource Metrics ── */}
-          <div>
-            <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4 flex items-center">
-              <div className="icon-users mr-2 text-blue-400"></div> Capacity & Resource Metrics
-            </h3>
-            <div className="grid grid-cols-3 gap-4">
+          <details className="group" open>
+            <summary className="text-sm font-semibold text-gray-400 uppercase tracking-wider flex items-center cursor-pointer list-none select-none hover:text-gray-300 transition-colors">
+              <div className="icon-users mr-2 text-blue-400"></div>
+              <span className="flex-1">Capacity &amp; Resource Metrics</span>
+              <div className="icon-chevron-down text-xs text-gray-500 group-open:rotate-180 transition-transform"></div>
+            </summary>
+            <div className="mt-4 grid grid-cols-3 gap-4">
               <div className="bg-gray-800/40 p-4 rounded-xl border border-gray-700/50 text-center">
                 <div className="icon-user text-gray-400 mb-2 inline-block"></div>
                 <div className="text-2xl font-bold text-white">{school.capacity.students}</div>
@@ -88,13 +86,12 @@ function RightDrawer({ school, constituency, onClose, benchmarkRatio }) {
               </div>
               <div className="bg-gray-800/40 p-4 rounded-xl border border-gray-700/50 text-center">
                 <div className="icon-scale text-gray-400 mb-2 inline-block"></div>
-                <div className={`text-2xl font-bold ${ratioColor(school.capacity.ratio, benchmarkRatio)}`}>{school.capacity.ratio}</div>
+                <div className={'text-2xl font-bold ' + ratioColor(school.capacity.ratio, benchmarkRatio)}>{school.capacity.ratio}</div>
                 <div className="text-xs text-gray-400 mt-1 uppercase tracking-wider">S:T Ratio</div>
                 <div className="text-[10px] text-gray-500 mt-1">Benchmark: {benchmarkRatio}:1</div>
               </div>
             </div>
-          </div>
-
+          </details>
         </div>
       </div>
     </div>
