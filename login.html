@@ -65,16 +65,17 @@
         }
 
         .metal-card {
-            background: linear-gradient(145deg, rgba(40,45,60,0.7) 0%, rgba(25,28,40,0.85) 100%);
-            backdrop-filter: blur(24px);
-            border: 1px solid rgba(180,180,200,0.12);
-            border-radius: 24px;
+            background: linear-gradient(165deg, rgba(40,45,60,0.65) 0%, rgba(22,26,38,0.9) 100%);
+            backdrop-filter: blur(32px);
+            -webkit-backdrop-filter: blur(32px);
+            border: 1px solid rgba(180,180,200,0.10);
+            border-radius: 28px;
             box-shadow:
-                0 8px 40px rgba(0,0,0,0.5),
-                inset 0 1px 0 rgba(220,220,240,0.06),
-                inset 0 -1px 0 rgba(0,0,0,0.3);
+                0 12px 60px rgba(0,0,0,0.6),
+                0 2px 0 rgba(220,220,240,0.04) inset,
+                0 -1px 0 rgba(0,0,0,0.3) inset;
             width: 100%;
-            max-width: 440px;
+            max-width: 420px;
             position: relative;
             overflow: hidden;
         }
@@ -82,122 +83,163 @@
             content: '';
             position: absolute;
             inset: 0;
-            border-radius: 24px;
+            border-radius: 28px;
             background: linear-gradient(
                 180deg,
-                rgba(255,255,255,0.03) 0%,
+                rgba(255,255,255,0.025) 0%,
                 transparent 40%,
                 transparent 60%,
-                rgba(0,0,0,0.1) 100%
+                rgba(0,0,0,0.08) 100%
             );
             pointer-events: none;
         }
 
-        .metal-input {
-            background: rgba(20,23,35,0.6);
-            border: 1px solid rgba(180,180,200,0.1);
-            border-radius: 14px;
-            padding: 14px 16px;
-            padding-left: 44px;
-            color: #fff;
-            font-size: 0.9rem;
-            width: 100%;
-            outline: none;
-            transition: all 0.3s ease;
-            box-shadow: inset 0 2px 4px rgba(0,0,0,0.4);
+        /* Role toggle */
+        .role-toggle {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+            background: rgba(15,18,28,0.7);
+            border: 1px solid rgba(180,180,200,0.06);
+            border-radius: 16px;
+            padding: 4px;
         }
-        .metal-input:focus {
-            border-color: rgba(200,170,110,0.4);
-            background: rgba(25,28,42,0.7);
-            box-shadow:
-                inset 0 2px 4px rgba(0,0,0,0.4),
-                0 0 24px rgba(200,170,110,0.06);
-        }
-        .metal-input::placeholder { color: rgba(148,163,184,0.4); }
-
-        .metal-submit {
-            background: linear-gradient(
-                180deg,
-                rgba(200,175,110,0.25) 0%,
-                rgba(160,130,70,0.15) 50%,
-                rgba(120,95,50,0.2) 100%
-            );
-            border: 1px solid rgba(200,175,110,0.2);
-            border-radius: 14px;
-            padding: 14px;
-            color: #e8d5a0;
-            font-weight: 600;
-            font-size: 0.95rem;
+        .role-option {
+            padding: 10px 12px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-align: center;
             cursor: pointer;
-            width: 100%;
             transition: all 0.3s ease;
-            box-shadow:
-                0 4px 16px rgba(0,0,0,0.3),
-                inset 0 1px 0 rgba(230,210,160,0.1);
+            color: rgba(148,163,184,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: none;
+            background: transparent;
         }
-        .metal-submit:hover {
-            background: linear-gradient(
-                180deg,
-                rgba(200,175,110,0.3) 0%,
-                rgba(160,130,70,0.2) 50%,
-                rgba(120,95,50,0.25) 100%
-            );
-            transform: translateY(-2px);
-            box-shadow:
-                0 8px 24px rgba(0,0,0,0.4),
-                inset 0 1px 0 rgba(230,210,160,0.15);
-            border-color: rgba(200,175,110,0.35);
+        .role-option:hover { color: rgba(148,163,184,0.9); }
+        .role-option.active {
+            background: #1a1f30;
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
         }
-        .metal-submit:active { transform: translateY(0px); }
-        .metal-submit:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            transform: none;
-        }
+        .role-option.active.role-mgmt { color: #93c5fd; }
+        .role-option.active.role-agent { color: #6ee7b7; }
+        .role-option .role-icon { font-size: 0.9rem; }
 
-        .input-icon {
+        /* Form fields */
+        .form-field {
+            position: relative;
+        }
+        .form-field .input-icon {
             position: absolute;
             left: 16px;
             top: 50%;
             transform: translateY(-50%);
-            color: rgba(148,163,184,0.6);
+            color: rgba(148,163,184,0.35);
             font-size: 1rem;
             pointer-events: none;
+            transition: color 0.3s ease;
+        }
+        .form-field:focus-within .input-icon {
+            color: rgba(148,163,184,0.7);
+        }
+        .form-input {
+            width: 100%;
+            background: rgba(15,18,28,0.6);
+            border: 1px solid rgba(180,180,200,0.06);
+            border-radius: 14px;
+            padding: 14px 16px 14px 44px;
+            color: #fff;
+            font-size: 0.9rem;
+            outline: none;
+            transition: all 0.3s ease;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+        }
+        .form-input:focus {
+            border-color: rgba(148,163,184,0.2);
+            background: rgba(18,22,34,0.7);
+            box-shadow:
+                inset 0 2px 4px rgba(0,0,0,0.3),
+                0 0 0 1px rgba(148,163,184,0.08);
+        }
+        .form-input::placeholder { color: rgba(148,163,184,0.25); }
+        .form-input.error {
+            border-color: rgba(239,68,68,0.3);
+            box-shadow:
+                inset 0 2px 4px rgba(0,0,0,0.3),
+                0 0 20px rgba(239,68,68,0.04);
         }
 
-        .role-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 6px 14px;
-            border-radius: 20px;
-            font-size: 0.75rem;
-            font-weight: 500;
+        /* Submit */
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            border-radius: 14px;
+            border: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+            color: #fff;
+            box-shadow: 0 4px 20px rgba(37,99,235,0.25);
+            position: relative;
+            overflow: hidden;
         }
-
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            20% { transform: translateX(-8px); }
-            40% { transform: translateX(8px); }
-            60% { transform: translateX(-5px); }
-            80% { transform: translateX(5px); }
+        .btn-submit::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 14px;
+            background: linear-gradient(180deg, rgba(255,255,255,0.06) 0%, transparent 50%);
+            pointer-events: none;
         }
-        .shake { animation: shake 0.4s ease-in-out; }
+        .btn-submit:hover:not(:disabled) {
+            background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 28px rgba(37,99,235,0.35);
+        }
+        .btn-submit:active:not(:disabled) { transform: translateY(0); }
+        .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 
         .error-toast {
-            background: rgba(239,68,68,0.15);
-            border: 1px solid rgba(239,68,68,0.25);
+            background: rgba(239,68,68,0.08);
+            border: 1px solid rgba(239,68,68,0.15);
             border-radius: 12px;
             padding: 10px 14px;
             font-size: 0.8rem;
             color: #fca5a5;
             display: none;
             text-align: center;
+            line-height: 1.5;
         }
         .error-toast.visible { display: block; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-6px); }
+            40% { transform: translateX(6px); }
+            60% { transform: translateX(-4px); }
+            80% { transform: translateX(4px); }
+        }
+        .shake { animation: shake 0.35s ease-in-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+
+        .help-text {
+            font-size: 0.65rem;
+            line-height: 1.6;
+            color: rgba(148,163,184,0.25);
+        }
 
         @media (max-width: 480px) {
-            .metal-card { border-radius: 20px; }
+            .metal-card { border-radius: 24px; }
         }
     </style>
 </head>
@@ -210,63 +252,74 @@
 <div class="grid-overlay"></div>
 
 <div class="relative z-10 w-full flex items-center justify-center px-4">
-    <div class="metal-card p-8 md:p-10">
+    <div class="metal-card p-8 md:p-10 fade-in">
 
-        <!-- Logo area -->
+        <!-- Brand -->
         <div class="flex items-center gap-3 mb-8">
             <div class="w-10 h-10 rounded-xl overflow-hidden shrink-0" style="box-shadow: 3px 3px 8px rgba(0,0,0,0.3);">
                 <img src="/assets/192.png" alt="KEDIS" class="w-full h-full object-contain" />
             </div>
             <div>
-                <div class="text-sm font-bold text-white">KEDIS</div>
+                <div class="text-sm font-bold text-white tracking-wide">KEDIS</div>
                 <div class="text-[10px] text-gray-500">Kericho Education Data & Information System</div>
             </div>
         </div>
 
-        <!-- Role indicator -->
-        <div id="roleIndicator" class="flex items-center justify-between mb-6">
-            <div>
-                <h1 class="text-xl font-bold text-white">Sign In</h1>
-                <p id="roleDescription" class="text-xs text-gray-400 mt-1">Access your dashboard</p>
-            </div>
-            <div id="roleBadgeContainer"></div>
+        <!-- Heading -->
+        <div class="mb-7">
+            <h1 class="text-xl font-bold text-white" style="font-family: 'Inter', sans-serif;">Sign in</h1>
+            <p class="text-xs text-gray-500 mt-1">Select your role and enter your credentials</p>
         </div>
 
         <!-- Error -->
         <div id="errorMessage" class="error-toast mb-5"></div>
 
         <!-- Form -->
-        <form id="loginForm" class="space-y-5" autocomplete="off">
-            <div class="relative">
+        <form id="loginForm" class="space-y-4" autocomplete="off">
+
+            <!-- Role toggle -->
+            <div class="role-toggle" role="radiogroup" aria-label="Select your role">
+                <button type="button" class="role-option role-mgmt active" data-role="management">
+                    <div class="role-icon icon-monitor"></div>
+                    Administrator
+                </button>
+                <button type="button" class="role-option role-agent" data-role="field-agent">
+                    <div class="role-icon icon-clipboard-check"></div>
+                    Field Officer
+                </button>
+            </div>
+
+            <!-- Email -->
+            <div class="form-field">
                 <div class="input-icon"><div class="icon-mail"></div></div>
-                <input type="text" id="username" class="metal-input" placeholder="Email address" autocomplete="username" />
+                <input type="text" id="username" class="form-input" placeholder="Email address" autocomplete="username" />
             </div>
-            <div class="relative">
+
+            <!-- Password -->
+            <div class="form-field">
                 <div class="input-icon"><div class="icon-lock"></div></div>
-                <input type="password" id="password" class="metal-input" placeholder="Password" autocomplete="current-password" />
+                <input type="password" id="password" class="form-input" placeholder="Password" autocomplete="current-password" />
             </div>
-            <button type="submit" id="loginBtn" class="metal-submit">
-                <span id="btnText">Sign In</span>
-                <span id="btnSpinner" class="hidden"><div class="icon-loader inline-block animate-spin text-lg"></div> Signing in...</span>
+
+            <!-- Submit -->
+            <button type="submit" id="loginBtn" class="btn-submit">
+                <span id="btnText">Sign in to KEDIS</span>
+                <span id="btnSpinner" class="hidden flex items-center justify-center gap-2">
+                    <div class="icon-loader inline-block animate-spin text-lg"></div>
+                    Signing in...
+                </span>
             </button>
         </form>
 
-        <!-- Help -->
-        <div class="mt-6 text-center">
-            <p class="text-[11px] text-gray-600">
-                Authorized personnel only. All access is monitored and logged.
-            </p>
-            <a href="/" class="inline-flex items-center gap-1.5 text-xs text-gray-500 hover:text-gray-300 transition-colors mt-4">
-                <div class="icon-arrow-left text-[10px]"></div>
-                Back to Home
-            </a>
+        <!-- Footer -->
+        <div class="mt-8 text-center help-text">
+            Authorized personnel only. All access is monitored and logged.
         </div>
-
-        <!-- Dev credentials notice -->
-        <div class="mt-6 pt-4 border-t border-white/5 text-[10px] text-gray-600 text-center leading-relaxed">
-            <div class="font-medium mb-1">Development Access</div>
-            <div>Management: <span class="text-gray-400">admin@gov.ke</span></div>
-            <div>Field Agent: <span class="text-gray-400">agent@gov.ke</span></div>
+        <div class="text-center mt-4">
+            <a href="/" class="inline-flex items-center gap-1.5 text-xs text-gray-600 hover:text-gray-400 transition-colors">
+                <div class="icon-arrow-left text-[10px]"></div>
+                Back to KEDIS Home
+            </a>
         </div>
 
     </div>
@@ -275,31 +328,9 @@
 <script>
 (function() {
     const params = new URLSearchParams(window.location.search);
-    const role = params.get('role') || 'management';
-    const redirect = params.get('redirect') || (role === 'management' ? '/dashboard.html' : '/field-dashboard.html');
+    const redirect = params.get('redirect') || null;
 
-    const roleConfig = {
-        management: {
-            title: 'Management Dashboard',
-            badge: 'Administrator',
-            badgeClass: 'bg-blue-500/10 text-blue-400 border border-blue-500/20',
-            icon: 'icon-monitor',
-        },
-        'field-agent': {
-            title: 'Field Agent Portal',
-            badge: 'Field Officer',
-            badgeClass: 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20',
-            icon: 'icon-clipboard-check',
-        },
-    };
-
-    const cfg = roleConfig[role] || roleConfig.management;
-
-    // Set role description
-    document.getElementById('roleDescription').textContent = cfg.title;
-    document.getElementById('roleBadgeContainer').innerHTML = 
-        '<div class="role-badge ' + cfg.badgeClass + '"><div class="' + cfg.icon + '"></div>' + cfg.badge + '</div>';
-
+    // ── DOM refs ──
     const form = document.getElementById('loginForm');
     const usernameInput = document.getElementById('username');
     const passwordInput = document.getElementById('password');
@@ -307,31 +338,43 @@
     const btnText = document.getElementById('btnText');
     const btnSpinner = document.getElementById('btnSpinner');
     const errorEl = document.getElementById('errorMessage');
+    const roleBtns = document.querySelectorAll('.role-option');
 
-    // If already logged in, redirect
+    let selectedRole = 'management';
+
+    // ── Role toggle ──
+    roleBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            roleBtns.forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            selectedRole = this.dataset.role;
+            clearError();
+        });
+    });
+
+    // ── Already authenticated? ──
     if (isAuthenticated()) {
-        const currentRole = getUserRole();
-        if (currentRole === role) {
-            window.location.href = redirect;
-            return;
-        } else {
-            // Wrong role — logout first
-            clearAuth();
-        }
+        const role = getUserRole();
+        if (role === 'management') window.location.href = '/dashboard.html';
+        else if (role === 'field-agent') window.location.href = '/field-dashboard.html';
+        else clearAuth();
     }
 
+    // ── Helpers ──
     function showError(msg) {
         errorEl.textContent = msg;
         errorEl.classList.add('visible');
         errorEl.classList.add('shake');
-        setTimeout(() => errorEl.classList.remove('shake'), 500);
+        setTimeout(() => errorEl.classList.remove('shake'), 350);
+        usernameInput.classList.add('error');
+        setTimeout(() => usernameInput.classList.remove('error'), 1500);
     }
-
     function clearError() {
         errorEl.classList.remove('visible');
         errorEl.textContent = '';
     }
 
+    // ── Submit ──
     form.addEventListener('submit', function(e) {
         e.preventDefault();
         clearError();
@@ -344,23 +387,24 @@
             return;
         }
 
-        // Disable button
         loginBtn.disabled = true;
         btnText.classList.add('hidden');
         btnSpinner.classList.remove('hidden');
 
         attemptLoginAPI(username, password).then(function(result) {
             if (result.success) {
-                // Check that the role matches the intended portal
-                if (result.role !== role) {
-                    showError('These credentials do not have access to ' + cfg.title + '. Please use the correct login portal.');
+                if (result.role !== selectedRole) {
+                    const roleLabel = selectedRole === 'management' ? 'Administrator' : 'Field Officer';
+                    const actualLabel = result.role === 'management' ? 'an Administrator account' : 'a Field Officer account';
+                    showError('This is ' + actualLabel + ', not a ' + roleLabel + ' role. Switch the role selector above.');
                     clearAuth();
                     loginBtn.disabled = false;
                     btnText.classList.remove('hidden');
                     btnSpinner.classList.add('hidden');
                     return;
                 }
-                window.location.href = redirect;
+                const dest = result.role === 'management' ? '/dashboard.html' : '/field-dashboard.html';
+                window.location.href = redirect || dest;
             } else {
                 showError(result.error || 'Login failed. Please try again.');
                 loginBtn.disabled = false;
@@ -377,10 +421,8 @@
         });
     });
 
-    // Focus username
     usernameInput.focus();
 
-    // Show any error from redirect
     if (params.get('error') === 'session-expired') {
         showError('Your session has expired. Please sign in again.');
     }
@@ -388,13 +430,8 @@
 </script>
 
 <script>
-// ── Service Worker Registration ────────────────────────────
 if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('/sw.js').then(reg => {
-        console.log('[PWA] SW registered:', reg.scope);
-    }).catch(err => {
-        console.warn('[PWA] SW registration failed:', err);
-    });
+    navigator.serviceWorker.register('/sw.js').catch(function() {});
 }
 </script>
 </body>
