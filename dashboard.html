@@ -83,12 +83,6 @@
     <script type="text/babel" src="components/CommandCenter.js"></script>
     <script type="text/babel" src="app.js"></script>
 <script>
-// Ensure Babel processes any remaining un-transformed script tags (some restricted browsers miss Babel's auto-detection)
-if (typeof Babel !== 'undefined' && Babel.transformScriptTags) {
-    setTimeout(() => Babel.transformScriptTags(), 100);
-}
-</script>
-
 // ── Service Worker Registration ────────────────────────────
 if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js').then(reg => {
