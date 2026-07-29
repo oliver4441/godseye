@@ -7,15 +7,16 @@
     <meta name="description" content="Kericho County Government — Education sector data, school performance tracking, field reporting, and infrastructure monitoring system.">
     <meta name="theme-color" content="#0a0f1a">
     <link rel="manifest" href="/manifest.json">
-    <link rel="icon" href="/favicon.ico" type="image/x-icon">
-    <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+    <link rel="icon" href="/assets/192.png" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="/assets/192.png">
     <link href="/dist/style.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@600;700;800;900&display=swap" rel="stylesheet">
     <link href="https://unpkg.com/lucide-static@0.516.0/font/lucide.css" rel="stylesheet">
     <script src="assets/auth.js"></script>
     <style>
         *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-        a { text-decoration: none; }
+        a { text-decoration: none !important; }
+        .no-underline { text-decoration: none !important; }
         body {
             font-family: 'Inter', sans-serif;
             background: #0a0f1a;
@@ -448,7 +449,7 @@
 
     <!-- ===== HEADER ===== -->
     <header class="flex items-center justify-between px-6 md:px-12 py-4" role="banner">
-        <a href="/" class="flex items-center gap-3 text-decoration-none" aria-label="KEDIS home">
+        <a href="/" class="flex items-center gap-3 no-underline" aria-label="KEDIS home">
             <div class="w-9 h-9 rounded-xl flex items-center justify-center overflow-hidden shrink-0">
                 <img src="/assets/192.png" alt="KEDIS" class="w-full h-full object-contain" />
             </div>
@@ -781,7 +782,7 @@
             <p class="text-sm text-gray-500 text-center max-w-xl mx-auto mb-12">Role-specific access for education administrators and field operatives.</p>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <!-- Management Dashboard -->
-                <a href="/login.html" class="role-card" aria-label="Access Management Dashboard">
+                <a href="/login.html" class="role-card no-underline" aria-label="Access Management Dashboard">
                     <div class="role-icon bg-blue-500/10 text-blue-400" aria-hidden="true">
                         <div class="icon-monitor text-xl"></div>
                     </div>
@@ -797,7 +798,7 @@
                 </a>
 
                 <!-- Field Agent Portal -->
-                <a href="/login.html" class="role-card" aria-label="Access Field Agent Portal">
+                <a href="/login.html" class="role-card no-underline" aria-label="Access Field Agent Portal">
                     <div class="role-icon bg-emerald-500/10 text-emerald-400" aria-hidden="true">
                         <div class="icon-clipboard-check text-xl"></div>
                     </div>
@@ -907,33 +908,33 @@
                 <div>
                     <h4 class="text-[10px] font-semibold text-gray-400 uppercase tracking-widest mb-3">Platform</h4>
                     <ul class="space-y-2">
-                        <li><a href="#capabilities" class="text-xs text-gray-500 hover:text-gray-300 transition-colors">System Capabilities</a></li>
-                        <li><a href="#how-it-works" class="text-xs text-gray-500 hover:text-gray-300 transition-colors">How It Works</a></li>
-                        <li><a href="#roles" class="text-xs text-gray-500 hover:text-gray-300 transition-colors">User Portals</a></li>
-                        <li><a href="/dashboard.html" class="text-xs text-gray-500 hover:text-gray-300 transition-colors">Management Dashboard</a></li>
+                        <li><a href="#capabilities" class="text-xs text-gray-500 hover:text-gray-300 transition-colors no-underline">System Capabilities</a></li>
+                        <li><a href="#how-it-works" class="text-xs text-gray-500 hover:text-gray-300 transition-colors no-underline">How It Works</a></li>
+                        <li><a href="#roles" class="text-xs text-gray-500 hover:text-gray-300 transition-colors no-underline">User Portals</a></li>
+                        <li><a href="/dashboard.html" class="text-xs text-gray-500 hover:text-gray-300 transition-colors no-underline">Management Dashboard</a></li>
                     </ul>
                 </div>
                 <!-- Legal -->
                 <div>
                     <h4 class="text-[10px] font-semibold text-gray-400 uppercase tracking-widest mb-3">Legal</h4>
                     <ul class="space-y-2">
-                        <li><a href="/privacy.html" class="text-xs text-gray-500 hover:text-gray-300 transition-colors">Privacy & Data Protection</a></li>
-                        <li><a href="/terms.html" class="text-xs text-gray-500 hover:text-gray-300 transition-colors">Terms of Use</a></li>
-                        <li><a href="#security" class="text-xs text-gray-500 hover:text-gray-300 transition-colors">Security Overview</a></li>
+                        <li><a href="/privacy.html" class="text-xs text-gray-500 hover:text-gray-300 transition-colors no-underline">Privacy & Data Protection</a></li>
+                        <li><a href="/terms.html" class="text-xs text-gray-500 hover:text-gray-300 transition-colors no-underline">Terms of Use</a></li>
+                        <li><a href="#security" class="text-xs text-gray-500 hover:text-gray-300 transition-colors no-underline">Security Overview</a></li>
                     </ul>
                 </div>
                 <!-- Contact -->
                 <div>
                     <h4 class="text-[10px] font-semibold text-gray-400 uppercase tracking-widest mb-3">Contact</h4>
                     <ul class="space-y-2">
-                        <li><a href="mailto:support@kericho.go.ke" class="text-xs text-gray-500 hover:text-gray-300 transition-colors">Support</a></li>
-                        <li><a href="mailto:education@kericho.go.ke" class="text-xs text-gray-500 hover:text-gray-300 transition-colors">Education Dept.</a></li>
+                        <li><a href="mailto:support@kericho.go.ke" class="text-xs text-gray-500 hover:text-gray-300 transition-colors no-underline">Support</a></li>
+                        <li><a href="mailto:education@kericho.go.ke" class="text-xs text-gray-500 hover:text-gray-300 transition-colors no-underline">Education Dept.</a></li>
                     </ul>
                 </div>
             </div>
             <div class="border-t border-white/5 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[10px] text-gray-600">
                 <span>&copy; 2026 Kericho County Government. All rights reserved.</span>
-                <span>Ministry of Education, Kericho County — <a href="https://kericho.go.ke" class="hover:text-gray-400 transition-colors" target="_blank" rel="noopener noreferrer">kericho.go.ke</a></span>
+                <span>Ministry of Education, Kericho County — <a href="https://kericho.go.ke" class="hover:text-gray-400 transition-colors no-underline" target="_blank" rel="noopener noreferrer">kericho.go.ke</a></span>
             </div>
         </div>
     </footer>

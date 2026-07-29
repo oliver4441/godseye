@@ -19,9 +19,8 @@ const PRECACHE_URLS = [
   '/manifest.json',
   '/favicon.ico',
   '/assets/auth.js',
-  '/assets/icons/icon-192x192.png',
-  '/assets/icons/icon-512x512.png',
-  '/assets/icons/apple-touch-icon.png',
+  '/assets/192.png',
+  '/assets/512.png',
   '/dist/style.css',
 ];
 
