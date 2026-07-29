@@ -57,22 +57,17 @@ function App() {
 
         {/* Sidebar */}
         <div className={`${menu ? 'fixed left-0 top-14 bottom-0 z-40' : 'hidden'} lg:relative lg:flex`}>
-          <Sidebar active={view} onNav={(v) => { setView(v); setMenu(false); }} />
+          <Sidebar active={view} onNav={(v) => { setView(v); setMenu(false); if (v === 'analytics' || v === 'hr') setSelected(null); }} />
         </div>
 
         {/* Main area */}
         <div className="flex-1 flex flex-col overflow-hidden">
           <div className="flex-1 flex flex-col lg:flex-row gap-4 p-4 overflow-hidden">
             <div className="flex-1 relative min-h-0">
-              {view === 'home' ? (
-                <CommandCenter schools={schools} />
-              ) : view === 'map' ? (
-                <MapArea schools={schools} constituencies={constituencies} onSelectSchool={s => setSelected(s)} />
-              ) : view === 'schools' ? (
-                <SchoolList schools={schools} onSelect={s => setSelected(s)} />
-              ) : (
-                <PlaceholderView view={view} />
-              )}
+              {view === 'map' && <MapArea schools={schools} constituencies={constituencies} onSelectSchool={s => setSelected(s)} />}
+              {view === 'schools' && <SchoolList schools={schools} onSelect={s => setSelected(s)} />}
+              {view === 'analytics' && <AnalyticsView schools={schools} constituencies={constituencies} />}
+              {view === 'hr' && <HRView schools={schools} />}
             </div>
             {selected && (
               <RightDrawer school={selected} onClose={() => setSelected(null)} />

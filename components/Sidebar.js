@@ -1,16 +1,10 @@
 const { useState } = React;
 
 const nav = [
-  { id:'home', icon:'icon-layout-dashboard', label:'Command Center' },
-  { id:'map', icon:'icon-map', label:'Intelligence Map' },
-  { id:'schools', icon:'icon-building-2', label:'Schools' },
-  { id:'inspections', icon:'icon-clipboard-check', label:'Inspections' },
-  { id:'projects', icon:'icon-hard-hat', label:'Projects' },
-  { id:'ai', icon:'icon-brain', label:'AI Center' },
-  { id:'analytics', icon:'icon-bar-chart-3', label:'Analytics' },
-  { id:'alerts', icon:'icon-bell', label:'Alerts' },
-  { id:'users', icon:'icon-users', label:'Users' },
-  { id:'reports', icon:'icon-file-text', label:'Reports' },
+  { id:'map', icon:'icon-globe', label:'Spatial View' },
+  { id:'schools', icon:'icon-building-2', label:'Directory' },
+  { id:'analytics', icon:'icon-chart-column-increasing', label:'Analytics' },
+  { id:'hr', icon:'icon-users', label:'Human Resources' },
 ];
 
 function Sidebar({ active, onNav }) {

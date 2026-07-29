@@ -5,15 +5,49 @@ const healthConfig = {
 };
 
 function RightDrawer({ school, onClose }) {
+  const [expanded, setExpanded] = React.useState(true);
   if (!school) return null;
+
   const hc = healthConfig[school.health] || healthConfig.warning;
 
   return (
-    <div className="w-full lg:w-80 bg-[#0F172A]/95 lg:bg-[#0F172A]/90 backdrop-blur-md border-t lg:border-l border-gray-800/50 flex flex-col shrink-0 overflow-y-auto max-h-[50vh] lg:max-h-none rounded-t-2xl lg:rounded-none fixed bottom-0 left-0 right-0 z-20 lg:relative shadow-2xl lg:shadow-none">
-      <div className="p-4 border-b border-gray-800/50 flex items-center justify-between">
+    <div className={`
+      w-full lg:w-80 bg-[#0F172A]/95 lg:bg-[#0F172A]/90 backdrop-blur-md
+      border-t lg:border-l border-gray-800/50 flex flex-col shrink-0
+      overflow-y-auto
+      fixed bottom-0 left-0 right-0 z-20 lg:relative
+      shadow-2xl lg:shadow-none
+      transition-all duration-300 ease-in-out
+      ${expanded ? 'max-h-[60vh] lg:max-h-none' : 'max-h-[52px] lg:max-h-none'}
+      rounded-t-2xl lg:rounded-none
+    `}>
+      {/* Mobile drag handle + header */}
+      <div
+        className="lg:hidden flex items-center justify-between p-3 border-b border-gray-800/50 cursor-pointer"
+        onClick={() => setExpanded(e => !e)}
+      >
+        <div className="flex items-center gap-3">
+          {/* Drag indicator */}
+          <div className="flex flex-col items-center gap-0.5">
+            <div className="w-8 h-1 rounded-full bg-gray-700"></div>
+            <div className="w-5 h-1 rounded-full bg-gray-700"></div>
+          </div>
+          <span className="text-xs text-gray-400 font-medium">
+            {school.name}
+          </span>
+        </div>
+        <button onClick={(e) => { e.stopPropagation(); onClose(); }} className="icon-btn">
+          <div className="icon-x text-base"></div>
+        </button>
+      </div>
+
+      {/* Desktop header */}
+      <div className="hidden lg:flex p-4 border-b border-gray-800/50 items-center justify-between">
         <h3 className="text-sm font-semibold text-white">School Details</h3>
         <button onClick={onClose} className="icon-btn"><div className="icon-x text-base"></div></button>
       </div>
+
+      {/* Content */}
       <div className="p-4 space-y-4">
         <div>
           <div className="text-base font-bold text-white mb-1">{school.name}</div>
@@ -38,6 +72,13 @@ function RightDrawer({ school, onClose }) {
           <div className="text-gray-500 mb-1">Student:Teacher Ratio</div>
           <div className="text-white font-bold text-base">{school.capacity?.ratio || 'N/A'}</div>
         </div>
+
+        {school.constituency && (
+          <div className="glass-panel p-3 text-xs text-gray-400">
+            <div className="text-gray-500 mb-1">Constituency</div>
+            <div className="text-white font-medium text-xs">{school.constituency}</div>
+          </div>
+        )}
 
         {school.address && (
           <div className="glass-panel p-3 text-xs text-gray-400">
