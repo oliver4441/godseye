@@ -2,6 +2,8 @@
 module.exports = {
   content: [
     "./*.html",
+    "./*.js",
+    "./components/*.js",
     "./assets/*.js",
     "!./node_modules/**",
   ],
