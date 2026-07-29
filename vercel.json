@@ -11,6 +11,7 @@
     { "src": "/sw\\.js", "dest": "/sw.js" },
     { "src": "/(privacy|terms)\\.html", "dest": "/$1.html" },
     { "src": "/(.*\\.html)", "dest": "/$1" },
+    { "src": "/components/(.*)", "dest": "/components/$1" },
     { "src": "/(.*)", "dest": "/index.html" }
   ],
   "headers": [
