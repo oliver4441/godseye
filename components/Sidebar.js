@@ -1,10 +1,16 @@
 const { useState } = React;
 
 const nav = [
-  { id:'map', icon:'icon-globe', label:'Spatial View' },
-  { id:'schools', icon:'icon-building-2', label:'Directory' },
+  { id:'home', icon:'icon-layout-dashboard', label:'Command Center' },
+  { id:'map', icon:'icon-map', label:'Intelligence Map' },
+  { id:'schools', icon:'icon-building-2', label:'Schools' },
+  { id:'inspections', icon:'icon-clipboard-check', label:'Inspections' },
+  { id:'projects', icon:'icon-hard-hat', label:'Projects' },
+  { id:'ai', icon:'icon-brain', label:'AI Center' },
   { id:'analytics', icon:'icon-bar-chart-3', label:'Analytics' },
-  { id:'hr', icon:'icon-users', label:'Human Resources' },
+  { id:'alerts', icon:'icon-bell', label:'Alerts' },
+  { id:'users', icon:'icon-users', label:'Users' },
+  { id:'reports', icon:'icon-file-text', label:'Reports' },
 ];
 
 function Sidebar({ active, onNav }) {
@@ -17,11 +23,11 @@ function Sidebar({ active, onNav }) {
           </div>
           <div>
             <div className="text-sm font-bold text-white tracking-wide">KEDIS</div>
-            <div className="text-[9px] text-gray-500 leading-tight">Management</div>
+            <div className="text-[9px] text-gray-500 leading-tight">National Operations Center</div>
           </div>
         </div>
       </div>
-      <nav className="flex-1 p-3 space-y-1">
+      <nav className="flex-1 overflow-y-auto p-3 space-y-1 scrollbar-thin">
         {nav.map(n => (
           <button key={n.id}
             onClick={() => onNav(n.id)}

@@ -2,7 +2,7 @@ const { useState, useEffect } = React;
 const { createRoot } = ReactDOM;
 
 function App() {
-  const [view, setView] = useState('map');
+  const [view, setView] = useState('home');
   const [selected, setSelected] = useState(null);
   const [menu, setMenu] = useState(false);
   const [data, setData] = useState(null);
@@ -63,15 +63,17 @@ function App() {
         {/* Main area */}
         <div className="flex-1 flex flex-col overflow-hidden">
           <div className="flex-1 flex flex-col lg:flex-row gap-4 p-4 overflow-hidden">
-            {/* Center: map or schools list */}
             <div className="flex-1 relative min-h-0">
-              {view === 'map'
-                ? <MapArea schools={schools} constituencies={constituencies} onSelectSchool={s => setSelected(s)} />
-                : <SchoolList schools={schools} onSelect={s => setSelected(s)} />
-              }
+              {view === 'home' ? (
+                <CommandCenter schools={schools} />
+              ) : view === 'map' ? (
+                <MapArea schools={schools} constituencies={constituencies} onSelectSchool={s => setSelected(s)} />
+              ) : view === 'schools' ? (
+                <SchoolList schools={schools} onSelect={s => setSelected(s)} />
+              ) : (
+                <PlaceholderView view={view} />
+              )}
             </div>
-
-            {/* Right drawer */}
             {selected && (
               <RightDrawer school={selected} onClose={() => setSelected(null)} />
             )}
@@ -81,6 +83,22 @@ function App() {
 
       {/* Bottom KPI bar */}
       <KPIWidgets schools={schools} nationalBenchmarkRatio={nationalBenchmarkRatio} />
+    </div>
+  );
+}
+
+// ponytail: stub for unimplemented views. Replace with real modules when built.
+function PlaceholderView({ view }) {
+  const labels = {
+    inspections:'Inspection Management', projects:'Project Management',
+    ai:'AI Command Center', analytics:'Analytics & Intelligence',
+    alerts:'Notifications & Alerts', users:'User Management', reports:'Reports Center',
+  };
+  return (
+    <div className="h-full flex flex-col items-center justify-center text-gray-500">
+      <div className="icon-package text-4xl mb-3 opacity-30"></div>
+      <div className="text-sm font-medium text-gray-400 mb-1">{labels[view] || view}</div>
+      <div className="text-xs text-gray-600">Module coming soon</div>
     </div>
   );
 }
