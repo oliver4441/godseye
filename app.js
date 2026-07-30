@@ -18,6 +18,24 @@ function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [notification, setNotification] = useState(null);
 
+  // Theme toggle
+  const getInitialTheme = () => {
+    try { return localStorage.getItem('kedis-theme') || 'dark'; } catch { return 'dark'; }
+  };
+  const [theme, setTheme] = useState(getInitialTheme);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    try { localStorage.setItem('kedis-theme', theme); } catch {}
+    // Also update meta theme-color
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = theme === 'dark' ? '#080C14' : '#F1F5F9';
+  }, [theme]);
+
+  const toggleTheme = useCallback(() => {
+    setTheme(t => t === 'dark' ? 'light' : 'dark');
+  }, []);
+
   // Fetch schools data
   useEffect(() => {
     fetch('/api/schools')
@@ -129,6 +147,8 @@ function App() {
         stats={{ schools: schools.length, students: totalStudents, critical: criticalCount }}
         onMenu={() => setMenu(m => !m)}
         onSearch={setSearchQuery}
+        onThemeToggle={toggleTheme}
+        theme={theme}
       />
 
       <div className="flex flex-1 overflow-hidden">
@@ -163,7 +183,10 @@ function App() {
               {view === 'human_resources' && (
                 <HRView schools={schools} />
               )}
-              {(view === 'inspections' || view === 'reports' || view === 'alerts' || view === 'user_management') && (
+              {view === 'inspections' && (
+                <InspectionsView schools={schools} />
+              )}
+              {(view === 'reports' || view === 'alerts' || view === 'user_management') && (
                 <PlaceholderView view={view} />
               )}
             </div>

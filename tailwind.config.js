@@ -9,20 +9,19 @@ module.exports = {
   ],
   theme: {
     extend: {
-      /* ── Surface Hierarchy ──────────────────────────── */
+      /* ── Surface Hierarchy (CSS var based for theme toggle) ── */
       colors: {
         surface: {
-          deepest: '#080C14',
-          base: '#0D111C',
-          elevated: '#131827',
-          hover: '#1C2235',
-          inset: '#0A0E18',
-          border: 'rgba(255,255,255,0.05)',
-          'border-medium': 'rgba(255,255,255,0.08)',
-          'border-strong': 'rgba(255,255,255,0.12)',
-          'border-divider': 'rgba(255,255,255,0.04)',
+          deepest: 'var(--surface-deepest)',
+          base: 'var(--surface-base)',
+          elevated: 'var(--surface-elevated)',
+          hover: 'var(--surface-hover)',
+          inset: 'var(--surface-inset)',
+          border: 'var(--surface-border)',
+          'border-medium': 'var(--surface-border-medium)',
+          'border-strong': 'var(--surface-border-strong)',
+          'border-divider': 'var(--surface-border-divider)',
         },
-        /* ── Brand ──────────────────────────────────── */
         brand: {
           gold: '#D4A853',
           'gold-light': '#E2C06D',
@@ -31,7 +30,6 @@ module.exports = {
           'blue-deep': '#1D4ED8',
           'blue-subtle': 'rgba(59,130,246,0.10)',
         },
-        /* ── Status / Semantic ────────────────────────── */
         status: {
           good: '#10B981',
           'good-bg': 'rgba(16,185,129,0.10)',
@@ -46,24 +44,21 @@ module.exports = {
           'info-bg': 'rgba(6,182,212,0.10)',
           'info-border': 'rgba(6,182,212,0.20)',
         },
-        /* ── Text Hierarchy ──────────────────────────── */
         text: {
-          primary: '#F8FAFC',
-          secondary: '#94A3B8',
-          tertiary: '#64748B',
-          muted: '#475569',
+          primary: 'var(--text-primary)',
+          secondary: 'var(--text-secondary)',
+          tertiary: 'var(--text-tertiary)',
+          muted: 'var(--text-muted)',
           link: '#60A5FA',
         },
       },
 
-      /* ── Fonts ─────────────────────────────────────── */
       fontFamily: {
         sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
         display: ['Inter', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
 
-      /* ── Font Sizes ────────────────────────────────── */
       fontSize: {
         '2xs': ['0.625rem', { lineHeight: '0.875rem', letterSpacing: '0.02em' }],
         'xs': ['0.6875rem', { lineHeight: '1rem' }],
@@ -71,16 +66,15 @@ module.exports = {
         'base': ['0.9375rem', { lineHeight: '1.5rem' }],
       },
 
-      /* ── Shadows ───────────────────────────────────── */
       boxShadow: {
-        'elevation-sm': '0 1px 2px rgba(0,0,0,0.4)',
-        'elevation-md': '0 4px 12px rgba(0,0,0,0.5)',
-        'elevation-lg': '0 8px 32px rgba(0,0,0,0.6)',
+        'elevation-sm': '0 1px 2px var(--shadow-color, rgba(0,0,0,0.4))',
+        'elevation-md': '0 4px 12px var(--shadow-color, rgba(0,0,0,0.5))',
+        'elevation-lg': '0 8px 32px var(--shadow-color, rgba(0,0,0,0.6))',
         'glow-primary': '0 0 20px rgba(59,130,246,0.15)',
         'glow-gold': '0 0 20px rgba(212,168,83,0.12)',
         'glow-success': '0 0 16px rgba(16,185,129,0.12)',
         'glow-danger': '0 0 16px rgba(220,38,38,0.12)',
-        'inset-glow': 'inset 0 1px 0 rgba(255,255,255,0.03)',
+        'inset-glow': 'inset 0 1px 0 var(--border-subtle, rgba(255,255,255,0.03))',
       },
 
       /* ── Border Radius ─────────────────────────────── */

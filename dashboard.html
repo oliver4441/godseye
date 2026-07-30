@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>KEDIS — Kericho Education Data & Information System</title>
     <meta name="description" content="Kericho County Education Management Dashboard — Ministry of Education">
-    <meta name="theme-color" content="#0a0f1a">
+    <meta name="theme-color" content="#080C14">
     <meta name="color-scheme" content="dark">
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" href="/assets/192.png" type="image/png" sizes="192x192">
@@ -25,20 +25,50 @@
     <style type="text/tailwindcss">
     @layer base {
         /* ── Design Token System ───────────────────────────────── */
+        :root,
+        [data-theme="dark"] {
+            --surface-deepest: #080C14;
+            --surface-base: #0D111C;
+            --surface-elevated: #131827;
+            --surface-hover: #1C2235;
+            --surface-inset: #0A0E18;
+            --surface-border: rgba(255,255,255,0.05);
+            --surface-border-medium: rgba(255,255,255,0.08);
+            --surface-border-strong: rgba(255,255,255,0.12);
+            --surface-border-divider: rgba(255,255,255,0.04);
+
+            --text-primary: #F8FAFC;
+            --text-secondary: #94A3B8;
+            --text-tertiary: #64748B;
+            --text-muted: #475569;
+
+            --shadow-color: rgba(0,0,0,0.5);
+            --glass-bg: rgba(19,24,39,0.75);
+            --glass-border: rgba(255,255,255,0.05);
+        }
+
+        [data-theme="light"] {
+            --surface-deepest: #F1F5F9;
+            --surface-base: #FFFFFF;
+            --surface-elevated: #F8FAFC;
+            --surface-hover: #F1F5F9;
+            --surface-inset: #E2E8F0;
+            --surface-border: rgba(0,0,0,0.06);
+            --surface-border-medium: rgba(0,0,0,0.10);
+            --surface-border-strong: rgba(0,0,0,0.14);
+            --surface-border-divider: rgba(0,0,0,0.04);
+
+            --text-primary: #0F172A;
+            --text-secondary: #475569;
+            --text-tertiary: #64748B;
+            --text-muted: #94A3B8;
+
+            --shadow-color: rgba(0,0,0,0.10);
+            --glass-bg: rgba(255,255,255,0.80);
+            --glass-border: rgba(0,0,0,0.06);
+        }
+
         :root {
-            --bg-deepest: #080C14;
-            --bg-base: #0D111C;
-            --bg-elevated: #131827;
-            --bg-hover: #1C2235;
-            --bg-inset: #0A0E18;
-            --bg-glass: rgba(13,17,28,0.85);
-            --bg-active: rgba(59,130,246,0.12);
-
-            --border-subtle: rgba(255,255,255,0.05);
-            --border-medium: rgba(255,255,255,0.08);
-            --border-strong: rgba(255,255,255,0.12);
-            --border-divider: rgba(255,255,255,0.04);
-
             --color-primary: #3B82F6;
             --color-primary-hover: #60A5FA;
             --color-primary-bg: rgba(59,130,246,0.10);
@@ -49,14 +79,6 @@
             --color-danger: #DC2626;
             --color-info: #06B6D4;
 
-            --text-primary: #F8FAFC;
-            --text-secondary: #94A3B8;
-            --text-tertiary: #64748B;
-            --text-muted: #475569;
-
-            --shadow-sm: 0 1px 2px rgba(0,0,0,0.4);
-            --shadow-md: 0 4px 12px rgba(0,0,0,0.5);
-            --shadow-lg: 0 8px 32px rgba(0,0,0,0.6);
             --shadow-glow: 0 0 20px rgba(59,130,246,0.15);
             --shadow-glow-gold: 0 0 20px rgba(212,168,83,0.12);
 
@@ -91,25 +113,25 @@
     @layer components {
         /* ── Glass Panel ─────────────────────────────────── */
         .glass-panel {
-            background: rgba(19,24,39,0.75);
+            background: var(--glass-bg);
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255,255,255,0.05);
+            border: 1px solid var(--glass-border);
             border-radius: var(--radius-lg);
-            box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255,255,255,0.02);
+            box-shadow: 0 1px 2px var(--shadow-color), inset 0 1px 0 rgba(255,255,255,0.02);
             transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
         }
         .glass-panel:hover {
-            border-color: rgba(255,255,255,0.09);
-            box-shadow: var(--shadow-md), inset 0 1px 0 rgba(255,255,255,0.03);
+            border-color: var(--surface-border-medium);
+            box-shadow: 0 4px 12px var(--shadow-color), inset 0 1px 0 rgba(255,255,255,0.03);
         }
         .glass-panel-elevated {
             background: rgba(28,34,53,0.60);
             backdrop-filter: blur(24px);
             -webkit-backdrop-filter: blur(24px);
-            border: 1px solid rgba(255,255,255,0.08);
+            border: 1px solid var(--surface-border-medium);
             border-radius: var(--radius-lg);
-            box-shadow: var(--shadow-md), inset 0 1px 0 rgba(255,255,255,0.03);
+            box-shadow: 0 4px 12px var(--shadow-color), inset 0 1px 0 rgba(255,255,255,0.03);
         }
 
         /* ── Icon Button ─────────────────────────────────── */
@@ -203,14 +225,14 @@
         filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
     }
     .leaflet-popup-content-wrapper {
-        background: #0F172A !important;
-        color: #F1F5F9 !important;
+        background: var(--surface-base) !important;
+        color: var(--text-primary) !important;
         border: 1px solid rgba(255,255,255,0.08);
         border-radius: 12px !important;
         box-shadow: 0 8px 32px rgba(0,0,0,0.5) !important;
     }
     .leaflet-popup-tip {
-        background: #0F172A !important;
+        background: var(--surface-base) !important;
         border: 1px solid rgba(255,255,255,0.08);
     }
     .leaflet-popup-close-button {
@@ -288,6 +310,7 @@
     <script type="text/babel" src="components/KPIWidgets.js"></script>
     <script type="text/babel" src="components/AnalyticsView.js"></script>
     <script type="text/babel" src="components/HRView.js"></script>
+    <script type="text/babel" src="components/InspectionsView.js"></script>
     <script type="text/babel" src="app.js"></script>
     <script>
     // Babel fallback — transform dynamic script tags

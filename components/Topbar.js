@@ -1,7 +1,7 @@
 const { useState, useEffect, useRef, useCallback } = React;
 const VN = { home:'Dashboard', map:'Spatial View', schools:'School Directory', analytics:'Analytics & Intelligence', hr:'Human Resources', inspections:'Inspections', reports:'Reports', alerts:'Alerts', spatial_view:'Spatial View', directory:'School Directory', human_resources:'Human Resources', user_management:'User Management' };
 
-function Topbar({ view, stats = {}, onMenu, onSearch }) {
+function Topbar({ view, stats = {}, onMenu, onSearch, onThemeToggle, theme }) {
   const [search, setSearch] = useState('');
   const [open, setOpen] = useState(false);
   const [, tick] = useState(0);
@@ -43,6 +43,11 @@ function Topbar({ view, stats = {}, onMenu, onSearch }) {
       </div>
 
       <div className="flex items-center gap-1">
+        {/* Theme toggle */}
+        <button onClick={onThemeToggle} className="icon-btn" aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} title={theme === 'dark' ? 'Light Mode' : 'Dark Mode'}>
+          <i className={`${theme === 'dark' ? 'icon-sun' : 'icon-moon'} text-lg transition-transform duration-300 ${theme === 'dark' ? 'rotate-0' : 'rotate-180'}`}></i>
+        </button>
+
         <button className="icon-btn relative" aria-label="Notifications">
           <i className="icon-bell text-lg"></i>
           {critical > 0 && <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 flex items-center justify-center text-[10px] font-bold text-white bg-status-critical rounded-full px-1 animate-scale-in">{critical > 99 ? '99+' : critical}</span>}
