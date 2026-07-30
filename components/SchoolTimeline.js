@@ -42,25 +42,25 @@ function SchoolTimeline({ school }) {
 
   return (
     <div data-name="SchoolTimeline" data-file="components/SchoolTimeline.js">
-      <h2 className="text-2xl font-bold text-white mb-6 flex items-center">
-        <div className="icon-history mr-3 text-blue-500"></div> Intelligence Timeline
+      <h2 className="text-2xl font-bold text-text-primary mb-6 flex items-center">
+        <div className="icon-history mr-3 text-brand-blue"></div> Intelligence Timeline
       </h2>
       
-      <div className="bg-[#111827] rounded-xl border border-gray-800 p-6">
+      <div className="bg-surface-elevated rounded-xl border border-surface-border p-6">
         <div className="space-y-8 relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-gray-800 before:to-transparent">
           
           {events.map((event, idx) => (
             <div key={idx} className="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
-              <div className={`flex items-center justify-center w-10 h-10 rounded-full border-4 border-[#111827] shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 shadow-[0_0_0_2px_rgba(255,255,255,0.05)] ${event.bg} ${event.color} z-10`}>
+              <div className={`flex items-center justify-center w-10 h-10 rounded-full border-4 border-surface-elevated shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 shadow-[0_0_0_2px_rgba(255,255,255,0.05)] ${event.bg} ${event.color} z-10`}>
                 <div className={`${event.icon} text-lg`}></div>
               </div>
               
-              <div className="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] p-4 rounded-xl bg-[#0B1220] border border-gray-800 shadow">
+              <div className="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] p-4 rounded-xl bg-surface-deepest border border-surface-border shadow-elevation-sm">
                 <div className="flex items-center justify-between mb-1">
-                  <h3 className="font-bold text-white text-sm">{event.title}</h3>
-                  <time className="text-xs text-gray-500">{event.date}</time>
+                  <h3 className="font-bold text-text-primary text-sm">{event.title}</h3>
+                  <time className="text-xs text-text-tertiary">{event.date}</time>
                 </div>
-                <p className="text-xs text-gray-400 mt-2">{event.desc}</p>
+                <p className="text-xs text-text-tertiary mt-2">{event.desc}</p>
               </div>
             </div>
           ))}

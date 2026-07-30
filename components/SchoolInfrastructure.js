@@ -9,17 +9,17 @@ function SchoolInfrastructure({ school }) {
     sportsFields: { icon: 'icon-running', label: 'Sports Fields' }
   };
   const ratingColors = {
-    good: { text: 'text-green-500', bg: 'bg-green-500/10', border: 'border-green-500/20', score: '90%' },
-    warning: { text: 'text-yellow-500', bg: 'bg-yellow-500/10', border: 'border-yellow-500/20', score: '55%' },
-    critical: { text: 'text-red-500', bg: 'bg-red-500/10', border: 'border-red-500/20', score: '25%' },
-    fair: { text: 'text-yellow-500', bg: 'bg-yellow-500/10', border: 'border-yellow-500/20', score: '50%' },
-    unknown: { text: 'text-gray-500', bg: 'bg-gray-500/10', border: 'border-gray-500/20', score: 'N/A' }
+    good: { text: 'text-status-good', bg: 'bg-status-good-bg', border: 'border-status-good-border', score: '90%' },
+    warning: { text: 'text-status-warning', bg: 'bg-status-warning-bg', border: 'border-status-warning-border', score: '55%' },
+    critical: { text: 'text-status-critical', bg: 'bg-status-critical-bg', border: 'border-status-critical-border', score: '25%' },
+    fair: { text: 'text-status-warning', bg: 'bg-status-warning-bg', border: 'border-status-warning-border', score: '50%' },
+    unknown: { text: 'text-text-tertiary', bg: 'bg-neutral-500/10', border: 'border-neutral-500/20', score: 'N/A' }
   };
 
   return (
     <div data-name="SchoolInfrastructure" data-file="components/SchoolInfrastructure.js">
-      <h2 className="text-2xl font-bold text-white mb-6 flex items-center">
-        <div className="icon-building mr-3 text-blue-500"></div> Facility Assessment
+      <h2 className="text-2xl font-bold text-text-primary mb-6 flex items-center">
+        <div className="icon-building mr-3 text-brand-blue"></div> Facility Assessment
       </h2>
       
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -37,7 +37,7 @@ function SchoolInfrastructure({ school }) {
                 <div className={`text-lg font-bold ${rc.text}`}>{rc.score}</div>
               </div>
               {f.notes && (
-                <p className="text-xs text-gray-400 leading-relaxed">{f.notes}</p>
+                <p className="text-xs text-text-tertiary leading-relaxed">{f.notes}</p>
               )}
             </div>
           );

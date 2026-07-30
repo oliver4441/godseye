@@ -11,11 +11,10 @@ class ErrorBoundary extends React.Component {
   }
   render() {
     if (this.state.hasError) {
-      return (
-        <div className="min-h-screen flex items-center justify-center bg-[#0B1220] text-white">
-          <div className="text-center p-8 bg-[#111827] rounded-xl">
-            <h1 className="text-2xl font-bold text-red-500 mb-4">Profile Malfunction</h1>
-            <button onClick={() => window.location.reload()} className="px-4 py-2 bg-blue-600 rounded-lg hover:bg-blue-700">
+      return (          <div className="min-h-screen flex items-center justify-center bg-surface-deepest text-text-primary">
+          <div className="text-center p-8 bg-surface-elevated rounded-xl">
+            <h1 className="text-2xl font-bold text-status-critical mb-4">Profile Malfunction</h1>
+            <button onClick={() => window.location.reload()} className="px-4 py-2 bg-brand-blue rounded-lg hover:bg-brand-blue-deep">
               Reload Twin
             </button>
           </div>
@@ -57,10 +56,10 @@ function SchoolApp() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#0B1220] flex items-center justify-center">
+      <div className="min-h-screen bg-surface-deepest flex items-center justify-center">
         <div className="text-center">
-          <div className="w-10 h-10 border-2 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <div className="text-sm text-gray-400">Loading school digital twin...</div>
+          <div className="w-10 h-10 border-2 border-brand-blue border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <div className="text-sm text-text-tertiary">Loading school digital twin...</div>
         </div>
       </div>
     );
@@ -68,16 +67,16 @@ function SchoolApp() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-[#0B1220] flex items-center justify-center p-8">
+      <div className="min-h-screen bg-surface-deepest flex items-center justify-center p-8">
         <div className="text-center max-w-md">
-          <div className="icon-triangle-alert text-4xl text-red-500 mb-4"></div>
-          <h2 className="text-xl font-bold text-white mb-2">Could Not Load School</h2>
-          <p className="text-sm text-gray-400 mb-4">{error}</p>
+          <div className="icon-triangle-alert text-4xl text-status-critical mb-4"></div>
+          <h2 className="text-xl font-bold text-text-primary mb-2">Could Not Load School</h2>
+          <p className="text-sm text-text-tertiary mb-4">{error}</p>
           <div className="flex gap-3 justify-center">
-            <a href="/dashboard.html" className="px-4 py-2 bg-blue-600 rounded-lg hover:bg-blue-700 text-sm text-white">
+            <a href="/dashboard.html" className="px-4 py-2 bg-brand-blue rounded-lg hover:bg-brand-blue-deep text-sm text-white">
               Back to Dashboard
             </a>
-            <button onClick={() => window.location.reload()} className="px-4 py-2 bg-gray-700 rounded-lg hover:bg-gray-600 text-sm text-white">
+            <button onClick={() => window.location.reload()} className="px-4 py-2 bg-surface-hover rounded-lg hover:bg-surface-elevated text-sm text-text-primary">
               Retry
             </button>
           </div>
@@ -88,7 +87,7 @@ function SchoolApp() {
 
   try {
     return (
-      <div className="min-h-screen bg-[#0B1220] flex flex-col" data-name="school-app" data-file="school-app.js">
+      <div className="min-h-screen bg-surface-deepest flex flex-col" data-name="school-app" data-file="school-app.js">
         <SchoolTopbar schoolName={school.name} schoolId={school.id} />
         
         <div className="flex-1 overflow-y-auto pb-24 pt-16">

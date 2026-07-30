@@ -1,18 +1,20 @@
 // KEDIS — One-time DB seeder for Neon.
-// Hit GET /api/seed once after deploy to populate the database.
+// Hit GET /api/seed     to populate the database
+// Hit GET /api/seed?reset=true to clear and re-populate
 import { neon } from '@neondatabase/serverless';
 
-// ── embedded SQL ─────────────────────────────────────────────
-const SQL = `
-${''/* constituencies */}
-INSERT INTO constituencies (id, name, county, center_lat, center_lng, bounds_sw_lat, bounds_sw_lng, bounds_ne_lat, bounds_ne_lng) VALUES
+// ── Helpers ─────────────────────────────────────────────
+const CONSTITUENCIES = `
+INSERT INTO constituencies (id, name, county, center_lat, center_lng, bounds_sw_lat, bounds_sw_lng, bounds_ne_lat, bounds_ne_lng)
+VALUES
   ('ainamoi', 'Ainamoi', 'Kericho', -0.3689, 35.2863, -0.42, 35.22, -0.32, 35.35),
   ('soin', 'Soin/Sigowet', 'Kericho', -0.4667, 35.1333, -0.52, 35.07, -0.42, 35.20),
   ('bureti', 'Bureti', 'Kericho', -0.5200, 35.1000, -0.57, 35.03, -0.47, 35.17),
   ('belgut', 'Belgut', 'Kericho', -0.3000, 35.2000, -0.35, 35.13, -0.25, 35.27)
-ON CONFLICT (id) DO NOTHING;
+ON CONFLICT (id) DO NOTHING
+`.trim();
 
-${''/* core 6 schools */}
+const SCHOOLS_CORE = `
 INSERT INTO schools (id, name, phase, constituency_id, lat, lng, health, score, address, contact) VALUES
   (1, 'Kericho Early Ed Center', 'ECDE', 'ainamoi', -0.3689, 35.2863, 'critical', 45, 'Kericho Town, Ainamoi Ward', 'Mr. Kiprono - 0722 123 456'),
   (2, 'Kapsoit ECDE Centre', 'ECDE', 'ainamoi', -0.3889, 35.3263, 'good', 88, 'Kapsoit, Ainamoi Ward', 'Ms. Chelangat - 0723 987 654'),
@@ -20,9 +22,10 @@ INSERT INTO schools (id, name, phase, constituency_id, lat, lng, health, score, 
   (4, 'Cheborge ECDE', 'ECDE', 'bureti', -0.5200, 35.1000, 'warning', 55, 'Cheborge, Bureti Ward', 'Mrs. Biwott - 0721 333 444'),
   (5, 'Bureti Central Primary', 'Primary', 'bureti', -0.5300, 35.0800, 'good', 82, 'Bureti Market, Bureti Ward', 'Mr. Towett - 0724 666 777'),
   (6, 'Belgut Sunrise School', 'Primary', 'belgut', -0.3000, 35.2000, 'critical', 38, 'Belgut, Chemamul Ward', 'Mr. Koech - 0725 888 999')
-ON CONFLICT (id) DO NOTHING;
+ON CONFLICT (id) DO NOTHING
+`.trim();
 
-${''/* 28-school demo seed (schools 7-28) */}
+const SCHOOLS_DEMO = `
 INSERT INTO schools (id, name, phase, constituency_id, lat, lng, health, score, address, contact) VALUES
   (7, 'Kericho Primary Middle', 'ECDE', 'ainamoi', -0.3914, 35.2439, 'critical', 33, 'Kericho Primary Middle, Kapsoit Ward', 'Mr./Ms. Chepkwony - 0712 189 704'),
   (8, 'Kapsuser Primary School', 'Primary', 'ainamoi', -0.3531, 35.2758, 'critical', 45, 'Kapsuser Primary School, Kipchimchim Ward', 'Mr./Ms. Kirui - 0724 928 990'),
@@ -46,9 +49,10 @@ INSERT INTO schools (id, name, phase, constituency_id, lat, lng, health, score, 
   (26, 'Mugango Academy', 'Primary', 'belgut', -0.2637, 35.1508, 'warning', 59, 'Mugango Academy, Kapsorok Ward', 'Mr./Ms. Kosgei - 0721 209 860'),
   (27, 'Chemamul Primary', 'ECDE', 'belgut', -0.2995, 35.1691, 'critical', 33, 'Chemamul Primary, Chemamul Ward', 'Mr./Ms. Langat - 0714 533 949'),
   (28, 'Cheptalal School', 'ECDE', 'belgut', -0.3412, 35.1473, 'warning', 67, 'Cheptalal School, Kapsorok Ward', 'Mr./Ms. Bett - 0720 954 478')
-ON CONFLICT (id) DO NOTHING;
+ON CONFLICT (id) DO NOTHING
+`.trim();
 
-${''/* facilities (6 core + 22 demo) */}
+const FACILITIES = `
 INSERT INTO facilities (school_id, type, rating, notes) VALUES
   (1, 'classrooms', 'critical', 'Cracked walls, leaking roof. 3 of 6 rooms unusable.'),
   (1, 'washrooms', 'critical', 'Pit latrine collapsing. No handwashing station.'),
@@ -134,93 +138,95 @@ INSERT INTO facilities (school_id, type, rating, notes) VALUES
   (28, 'classrooms', 'warning', 'Minor cracks in walls, functional.'),
   (28, 'washrooms', 'warning', 'Pit latrines functional but aging.'),
   (28, 'sportsFields', 'critical', 'Small cramped space near road.')
-ON CONFLICT DO NOTHING;
+ON CONFLICT DO NOTHING
+`.trim();
 
-${''/* capacity (6 core + 22 demo) */}
+const CAPACITY = `
 INSERT INTO capacity (school_id, students, teachers) VALUES
   (1, 128, 4), (2, 64, 3), (3, 210, 6), (4, 42, 1), (5, 340, 10), (6, 156, 3),
   (7, 256, 13), (8, 43, 2), (9, 413, 13), (10, 80, 3), (11, 127, 4), (12, 245, 9),
   (13, 244, 8), (14, 310, 12), (15, 360, 13), (16, 330, 16), (17, 244, 8),
   (18, 209, 10), (19, 260, 9), (20, 256, 11), (21, 149, 5), (22, 191, 8),
   (23, 160, 5), (24, 242, 11), (25, 229, 8), (26, 323, 15), (27, 181, 10), (28, 338, 10)
-ON CONFLICT DO NOTHING;
-
-SELECT setval('schools_id_seq', (SELECT MAX(id) FROM schools));
+ON CONFLICT DO NOTHING
 `.trim();
 
-const SCHEMA_SQL = `
-CREATE TABLE IF NOT EXISTS constituencies (
-  id          TEXT PRIMARY KEY,
-  name        TEXT NOT NULL,
-  county      TEXT NOT NULL DEFAULT 'Kericho',
-  center_lat  DOUBLE PRECISION NOT NULL,
-  center_lng  DOUBLE PRECISION NOT NULL,
-  bounds_sw_lat DOUBLE PRECISION NOT NULL,
-  bounds_sw_lng DOUBLE PRECISION NOT NULL,
-  bounds_ne_lat DOUBLE PRECISION NOT NULL,
-  bounds_ne_lng DOUBLE PRECISION NOT NULL
-);
+const SCHEMA_SQL = [
+  `CREATE TABLE IF NOT EXISTS constituencies (
+    id          TEXT PRIMARY KEY,
+    name        TEXT NOT NULL,
+    county      TEXT NOT NULL DEFAULT 'Kericho',
+    center_lat  DOUBLE PRECISION NOT NULL,
+    center_lng  DOUBLE PRECISION NOT NULL,
+    bounds_sw_lat DOUBLE PRECISION NOT NULL,
+    bounds_sw_lng DOUBLE PRECISION NOT NULL,
+    bounds_ne_lat DOUBLE PRECISION NOT NULL,
+    bounds_ne_lng DOUBLE PRECISION NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS schools (
+    id              SERIAL PRIMARY KEY,
+    name            TEXT NOT NULL,
+    phase           TEXT NOT NULL DEFAULT 'ECDE',
+    constituency_id TEXT NOT NULL REFERENCES constituencies(id),
+    lat             DOUBLE PRECISION NOT NULL,
+    lng             DOUBLE PRECISION NOT NULL,
+    health          TEXT NOT NULL DEFAULT 'warning',
+    score           INTEGER NOT NULL DEFAULT 50,
+    address         TEXT,
+    contact         TEXT,
+    photos          TEXT DEFAULT ''
+  )`,
+  `CREATE TABLE IF NOT EXISTS facilities (
+    id         SERIAL PRIMARY KEY,
+    school_id  INTEGER NOT NULL REFERENCES schools(id),
+    type       TEXT NOT NULL CHECK (type IN ('classrooms', 'washrooms', 'sportsFields')),
+    rating     TEXT NOT NULL CHECK (rating IN ('good', 'warning', 'critical', 'fair')),
+    notes      TEXT
+  )`,
+  `CREATE TABLE IF NOT EXISTS capacity (
+    id        SERIAL PRIMARY KEY,
+    school_id INTEGER NOT NULL REFERENCES schools(id),
+    students  INTEGER NOT NULL DEFAULT 0,
+    teachers  INTEGER NOT NULL DEFAULT 0
+  )`,
+  `CREATE TABLE IF NOT EXISTS inspection_log (
+    id          SERIAL PRIMARY KEY,
+    school_id   INTEGER NOT NULL REFERENCES schools(id),
+    submitted_by TEXT NOT NULL DEFAULT 'Field Agent',
+    submitted_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    data        JSONB NOT NULL DEFAULT '{}'
+  )`,
+  `CREATE OR REPLACE VIEW school_overview AS
+  SELECT
+    s.id, s.name, s.phase, s.constituency_id, s.lat, s.lng,
+    s.health, s.score, s.address, s.contact, s.photos,
+    c.name AS constituency_name,
+    c.name || ' Constituency' AS constituency_display,
+    c.center_lat, c.center_lng,
+    c.bounds_sw_lat, c.bounds_sw_lng, c.bounds_ne_lat, c.bounds_ne_lng,
+    COALESCE(cap.students, 0) AS students,
+    COALESCE(cap.teachers, 0) AS teachers,
+    CASE WHEN cap.teachers > 0 THEN ROUND(cap.students::DECIMAL / cap.teachers) ELSE 0 END AS student_teacher_ratio,
+    jsonb_build_object(
+      'classrooms',  jsonb_build_object('rating', COALESCE(fcls.rating, 'unknown'), 'notes', COALESCE(fcls.notes, '')),
+      'washrooms',   jsonb_build_object('rating', COALESCE(fwash.rating, 'unknown'), 'notes', COALESCE(fwash.notes, '')),
+      'sportsFields', jsonb_build_object('rating', COALESCE(fsport.rating, 'unknown'), 'notes', COALESCE(fsport.notes, ''))
+    ) AS facilities
+  FROM schools s
+  JOIN constituencies c ON c.id = s.constituency_id
+  LEFT JOIN capacity cap ON cap.school_id = s.id
+  LEFT JOIN facilities fcls ON fcls.school_id = s.id AND fcls.type = 'classrooms'
+  LEFT JOIN facilities fwash ON fwash.school_id = s.id AND fwash.type = 'washrooms'
+  LEFT JOIN facilities fsport ON fsport.school_id = s.id AND fsport.type = 'sportsFields'`
+];
 
-CREATE TABLE IF NOT EXISTS schools (
-  id              SERIAL PRIMARY KEY,
-  name            TEXT NOT NULL,
-  phase           TEXT NOT NULL DEFAULT 'ECDE',
-  constituency_id TEXT NOT NULL REFERENCES constituencies(id),
-  lat             DOUBLE PRECISION NOT NULL,
-  lng             DOUBLE PRECISION NOT NULL,
-  health          TEXT NOT NULL DEFAULT 'warning',
-  score           INTEGER NOT NULL DEFAULT 50,
-  address         TEXT,
-  contact         TEXT,
-  photos          TEXT DEFAULT ''
-);
-
-CREATE TABLE IF NOT EXISTS facilities (
-  id         SERIAL PRIMARY KEY,
-  school_id  INTEGER NOT NULL REFERENCES schools(id),
-  type       TEXT NOT NULL CHECK (type IN ('classrooms', 'washrooms', 'sportsFields')),
-  rating     TEXT NOT NULL CHECK (rating IN ('good', 'warning', 'critical', 'fair')),
-  notes      TEXT
-);
-
-CREATE TABLE IF NOT EXISTS capacity (
-  id        SERIAL PRIMARY KEY,
-  school_id INTEGER NOT NULL REFERENCES schools(id),
-  students  INTEGER NOT NULL DEFAULT 0,
-  teachers  INTEGER NOT NULL DEFAULT 0
-);
-
-CREATE TABLE IF NOT EXISTS inspection_log (
-  id          SERIAL PRIMARY KEY,
-  school_id   INTEGER NOT NULL REFERENCES schools(id),
-  submitted_by TEXT NOT NULL DEFAULT 'Field Agent',
-  submitted_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
-  data        JSONB NOT NULL DEFAULT '{}'
-);
-
-CREATE OR REPLACE VIEW school_overview AS
-SELECT
-  s.id, s.name, s.phase, s.constituency_id, s.lat, s.lng,
-  s.health, s.score, s.address, s.contact, s.photos,
-  c.name AS constituency_name,
-  c.name || ' Constituency' AS constituency_display,
-  c.center_lat, c.center_lng,
-  c.bounds_sw_lat, c.bounds_sw_lng, c.bounds_ne_lat, c.bounds_ne_lng,
-  COALESCE(cap.students, 0) AS students,
-  COALESCE(cap.teachers, 0) AS teachers,
-  CASE WHEN cap.teachers > 0 THEN ROUND(cap.students::DECIMAL / cap.teachers) ELSE 0 END AS student_teacher_ratio,
-  jsonb_build_object(
-    'classrooms',  jsonb_build_object('rating', COALESCE(fcls.rating, 'unknown'), 'notes', COALESCE(fcls.notes, '')),
-    'washrooms',   jsonb_build_object('rating', COALESCE(fwash.rating, 'unknown'), 'notes', COALESCE(fwash.notes, '')),
-    'sportsFields', jsonb_build_object('rating', COALESCE(fsport.rating, 'unknown'), 'notes', COALESCE(fsport.notes, ''))
-  ) AS facilities
-FROM schools s
-JOIN constituencies c ON c.id = s.constituency_id
-LEFT JOIN capacity cap ON cap.school_id = s.id
-LEFT JOIN facilities fcls ON fcls.school_id = s.id AND fcls.type = 'classrooms'
-LEFT JOIN facilities fwash ON fwash.school_id = s.id AND fwash.type = 'washrooms'
-LEFT JOIN facilities fsport ON fsport.school_id = s.id AND fsport.type = 'sportsFields';
-`;
+const DATA_SQL = [
+  CONSTITUENCIES,
+  SCHOOLS_CORE,
+  SCHOOLS_DEMO,
+  FACILITIES,
+  CAPACITY
+];
 
 export default async function handler(req, res) {
   if (req.method !== 'GET' && req.method !== 'POST') {
@@ -230,32 +236,56 @@ export default async function handler(req, res) {
     return res.status(503).json({ error: 'DATABASE_URL not configured' });
   }
 
+  const reset = req.query?.reset === 'true' || req.query?.clear === 'true';
+
   try {
     const { neon } = await import('@neondatabase/serverless');
     const sql = neon(process.env.DATABASE_URL);
 
-    // Run schema first (idempotent — uses IF NOT EXISTS)
-    // Neon's tagged template doesn't support multi-statement well,
-    // so we split on semicolons and run each non-empty statement.
-    const statements = [...SCHEMA_SQL.split(';'), ...SQL.split(';')]
-      .map(s => s.trim())
-      .filter(s => s.length > 0);
+    // Optional reset: wipe all data tables
+    if (reset) {
+      await sql.query(`DELETE FROM inspection_log`);
+      await sql.query(`DELETE FROM capacity`);
+      await sql.query(`DELETE FROM facilities`);
+      await sql.query(`DELETE FROM schools`);
+      await sql.query(`DELETE FROM constituencies`);
+    }
 
+    // Run schema statements (idempotent — uses IF NOT EXISTS / OR REPLACE)
     let count = 0;
-    for (const stmt of statements) {
+    for (const stmt of SCHEMA_SQL) {
       try {
-        await sql(stmt + ';');
+        await sql.query(stmt);
         count++;
       } catch (e) {
-        // Skip duplicate key / already-exists errors
-        if (!e.message?.includes('already exists') && !e.message?.includes('duplicate key')) {
-          console.warn(`[seed] statement ${count + 1} failed:`, e.message?.slice(0, 120));
+        if (!e.message?.includes('already exists')) {
+          console.warn(`[seed] schema statement ${count + 1} failed:`, e.message?.slice(0, 120));
         }
       }
     }
 
-    // Verify — count schools
-    const result = await sql`SELECT COUNT(*)::int AS total FROM schools`;
+    // Run data inserts
+    for (const stmt of DATA_SQL) {
+      try {
+        await sql.query(stmt);
+        count++;
+      } catch (e) {
+        if (!e.message?.includes('already exists') && !e.message?.includes('duplicate key')) {
+          console.warn(`[seed] data statement ${count + 1} failed:`, e.message?.slice(0, 120));
+        }
+      }
+    }
+
+    // Reset sequence
+    try {
+      await sql.query(`SELECT setval('schools_id_seq', (SELECT COALESCE(MAX(id), 28) FROM schools))`);
+      count++;
+    } catch (e) {
+      // sequence might not exist in all setups
+    }
+
+    // Verify
+    const result = await sql.query(`SELECT COUNT(*)::int AS total FROM schools`);
     const total = result?.[0]?.total || 0;
 
     res.json({
@@ -264,11 +294,11 @@ export default async function handler(req, res) {
       schoolsSeeded: total,
       statementsExecuted: count,
       message: total >= 28
-        ? `Full seed complete — ${total} schools in the database.`
-        : `Partial seed — ${total} schools seeded. If < 28, the DB may already have had data.`
+        ? `Full seed complete — ${total} schools in database.`
+        : `Partial seed — ${total} schools. Expected 28.`
     });
   } catch (err) {
     console.error('[seed] fatal:', err);
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: err.message, stack: err.stack?.slice(0, 500) });
   }
 }

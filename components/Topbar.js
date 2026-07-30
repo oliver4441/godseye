@@ -1,20 +1,65 @@
-function Topbar({ stats, onMenu }) {
-  const { schools = 0, students = 0 } = stats;
+const { useState, useEffect, useRef, useCallback } = React;
+const VN = { home:'Dashboard', map:'Spatial View', schools:'School Directory', analytics:'Analytics & Intelligence', hr:'Human Resources', inspections:'Inspections', reports:'Reports', alerts:'Alerts', spatial_view:'Spatial View', directory:'School Directory', human_resources:'Human Resources', user_management:'User Management' };
+
+function Topbar({ view, stats = {}, onMenu, onSearch }) {
+  const [search, setSearch] = useState('');
+  const [open, setOpen] = useState(false);
+  const [, tick] = useState(0);
+  const ref = useRef(null);
+  const t0 = useRef(Date.now());
+  const critical = stats.critical || 0;
+  const secs = Math.floor((Date.now() - t0.current) / 1000);
+  const ago = secs < 5 ? 'just now' : secs < 60 ? `${secs}s ago` : `${Math.floor(secs / 60)}m ago`;
+
+  useEffect(() => {
+    const i = setInterval(() => tick(n => n + 1), 30000);
+    return () => clearInterval(i);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const h = e => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    addEventListener('mousedown', h);
+    return () => removeEventListener('mousedown', h);
+  }, [open]);
+
+  const hSearch = useCallback(e => { const v = e.target.value; setSearch(v); onSearch?.(v); }, [onSearch]);
+  const clearSearch = useCallback(() => { setSearch(''); onSearch?.(''); }, [onSearch]);
+
   return (
-    <header className="h-14 bg-[#0F172A]/80 backdrop-blur-md border-b border-gray-800/50 flex items-center justify-between px-3 lg:px-6 shrink-0">
-      <div className="flex items-center gap-2 text-xs text-gray-400">
-        <button onClick={onMenu} className="lg:hidden icon-btn mr-1"><div className="icon-menu text-lg"></div></button>
-        <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse hidden lg:block"></div>
-        <span className="truncate max-w-[140px] lg:max-w-none">Kericho County — Ministry of Education</span>
+    <header className="h-14 bg-surface-base/80 backdrop-blur-md border-b border-surface-border flex items-center justify-between px-2.5 lg:px-5 shrink-0 gap-3">
+      <div className="flex items-center gap-2 min-w-0">
+        <button onClick={onMenu} className="lg:hidden icon-btn" aria-label="Menu"><i className="icon-menu text-lg"></i></button>
+        <span className="w-2 h-2 rounded-full bg-status-good pulse-dot shrink-0 hidden lg:block"></span>
+        <span className="hidden lg:inline text-[11px] text-text-tertiary whitespace-nowrap">System Online &mdash; last updated {ago}</span>
+        <i className="icon-chevron-right text-text-muted text-[10px] shrink-0"></i>
+        <span className="text-sm text-text-primary font-medium truncate max-w-[160px]">{VN[view] || view}</span>
       </div>
-      <div className="flex items-center gap-2 lg:gap-4 overflow-x-auto scrollbar-thin">
-        <div className="flex items-center gap-1 lg:gap-2 text-xs whitespace-nowrap">
-          <span className="hidden lg:inline text-gray-500">Schools</span>
-          <span className="text-white font-semibold">{schools}</span>
-        </div>
-        <div className="flex items-center gap-1 lg:gap-2 text-xs whitespace-nowrap">
-          <span className="hidden lg:inline text-gray-500">Students</span>
-          <span className="text-white font-semibold">{students.toLocaleString()}</span>
+
+      <div className="relative flex-1 max-w-xs hidden sm:block">
+        <i className="icon-search absolute left-2.5 top-1/2 -translate-y-1/2 text-text-tertiary text-sm pointer-events-none"></i>
+        <input value={search} onChange={hSearch} placeholder="Search schools..." className="w-full h-9 pl-8 pr-8 bg-surface-hover/60 border border-surface-border-medium rounded-lg text-sm text-text-primary placeholder-text-tertiary focus:outline-none focus:border-brand-blue/50 focus:ring-1 focus:ring-brand-blue/20 transition-all" />
+        {search && <button onClick={clearSearch} className="absolute right-2 top-1/2 -translate-y-1/2 text-text-tertiary hover:text-text-secondary transition-colors"><i className="icon-x text-sm"></i></button>}
+      </div>
+
+      <div className="flex items-center gap-1">
+        <button className="icon-btn relative" aria-label="Notifications">
+          <i className="icon-bell text-lg"></i>
+          {critical > 0 && <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 flex items-center justify-center text-[10px] font-bold text-white bg-status-critical rounded-full px-1 animate-scale-in">{critical > 99 ? '99+' : critical}</span>}
+        </button>
+
+        <div className="relative" ref={ref}>
+          <button onClick={() => setOpen(o => !o)} className="icon-btn flex items-center gap-1" aria-label="User menu">
+            <div className="w-7 h-7 rounded-full bg-gradient-to-br from-brand-gold to-brand-gold-dark flex items-center justify-center text-surface-deepest text-[11px] font-bold ring-2 ring-brand-gold/30 shrink-0">A</div>
+            <i className={`icon-chevron-down text-[10px] text-text-tertiary transition-transform duration-200 ${open ? 'rotate-180' : ''}`}></i>
+          </button>
+
+          {open && <div className="absolute right-0 top-full mt-2 w-48 glass-panel py-1.5 shadow-elevation-lg z-50 animate-scale-in">
+            <button className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-text-primary hover:bg-surface-hover transition-colors"><i className="icon-user text-sm text-text-tertiary"></i> Profile</button>
+            <button className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-text-primary hover:bg-surface-hover transition-colors"><i className="icon-settings text-sm text-text-tertiary"></i> Settings</button>
+            <div className="border-t border-surface-border my-1"></div>
+            <button className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-text-tertiary hover:text-status-critical hover:bg-status-critical-bg transition-colors"><i className="icon-log-out text-sm"></i> Sign Out</button>
+          </div>}
         </div>
       </div>
     </header>

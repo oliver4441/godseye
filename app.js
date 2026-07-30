@@ -1,14 +1,24 @@
-const { useState, useEffect } = React;
+const { useState, useEffect, useCallback } = React;
 const { createRoot } = ReactDOM;
 
+const VIEW_LABELS = {
+  spatial_view: 'Spatial View', directory: 'School Directory',
+  analytics: 'Analytics & Intelligence', human_resources: 'Human Resources',
+  inspections: 'Inspections', reports: 'Reports',
+  alerts: 'Alerts', user_management: 'User Management',
+};
+
 function App() {
-  const [view, setView] = useState('home');
+  const [view, setView] = useState('spatial_view');
   const [selected, setSelected] = useState(null);
   const [menu, setMenu] = useState(false);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [notification, setNotification] = useState(null);
 
+  // Fetch schools data
   useEffect(() => {
     fetch('/api/schools')
       .then(r => {
@@ -19,12 +29,51 @@ function App() {
       .catch(e => { setError(e.message); setLoading(false); });
   }, []);
 
+  // Listen for custom event from map popup "View details →"
+  useEffect(() => {
+    const handler = (e) => {
+      const school = data?.schools?.find(s => s.id === e.detail?.id);
+      if (school) setSelected(school);
+    };
+    window.addEventListener('kedis-select-school', handler);
+    return () => window.removeEventListener('kedis-select-school', handler);
+  }, [data]);
+
+  // Show notification banner on critical schools or errors
+  useEffect(() => {
+    if (!data) return;
+    const critical = data.schools?.filter(s => s.health === 'critical').length || 0;
+    if (critical > 0) {
+      setNotification({
+        type: 'warning',
+        message: `${critical} school${critical > 1 ? 's' : ''} require${critical > 1 ? '' : 's'} immediate attention — health status is critical.`,
+        icon: 'icon-triangle-alert'
+      });
+    }
+  }, [data]);
+
+  // Sign out
+  const handleSignOut = useCallback(() => {
+    fetch('/api/auth/logout', { method: 'POST' })
+      .then(() => { window.location.href = '/login.html'; })
+      .catch(() => { window.location.href = '/login.html'; });
+  }, []);
+
+  const { schools = [], constituencies = [], nationalBenchmarkRatio = 25 } = data || {};
+  const totalStudents = schools.reduce((a, s) => a + (s.capacity?.students || 0), 0);
+  const criticalCount = schools.filter(s => s.health === 'critical').length;
+
   // Loading state
   if (loading) {
     return (
-      <div className="h-screen flex flex-col items-center justify-center bg-[#0B1220] text-white">
-        <div className="w-10 h-10 border-2 border-blue-500 border-t-transparent rounded-full animate-spin mb-4"></div>
-        <div className="text-sm text-gray-400">Loading KEDIS dashboard...</div>
+      <div className="h-screen flex flex-col items-center justify-center bg-surface-deepest text-text-primary">
+        <div className="relative w-12 h-12 mb-4">
+          <div className="absolute inset-0 rounded-full border-2 border-brand-blue/20"></div>
+          <div className="absolute inset-0 rounded-full border-2 border-brand-blue border-t-transparent animate-spin"></div>
+          <div className="absolute inset-2 rounded-full bg-brand-blue/5"></div>
+        </div>
+        <div className="text-sm text-text-secondary font-medium">Loading KEDIS dashboard</div>
+        <div className="text-xs text-text-muted mt-1">Kericho County Education Data & Information System</div>
       </div>
     );
   }
@@ -32,42 +81,91 @@ function App() {
   // Error state
   if (error) {
     return (
-      <div className="h-screen flex flex-col items-center justify-center bg-[#0B1220] text-white p-8">
-        <div className="icon-triangle-alert text-4xl text-red-500 mb-4"></div>
+      <div className="h-screen flex flex-col items-center justify-center bg-surface-deepest text-text-primary p-8">
+        <div className="w-16 h-16 rounded-full bg-status-critical-bg border border-status-critical-border flex items-center justify-center mb-4">
+          <i className="icon-triangle-alert text-3xl text-status-critical"></i>
+        </div>
         <h2 className="text-xl font-bold mb-2">Connection Error</h2>
-        <p className="text-sm text-gray-400 mb-4 text-center max-w-md">
+        <p className="text-sm text-text-tertiary mb-4 text-center max-w-md">{error}</p>
+        <p className="text-xs text-text-muted mb-6 text-center max-w-md">
           Could not reach the API. Make sure the backend is deployed with a valid DATABASE_URL.
         </p>
-        <button onClick={() => window.location.reload()} className="px-4 py-2 bg-blue-600 rounded-lg hover:bg-blue-700 text-sm">
-          Retry
-        </button>
+        <div className="flex gap-3">
+          <button onClick={() => window.location.reload()}
+            className="px-5 py-2.5 bg-brand-blue hover:bg-brand-blue-deep text-white rounded-xl text-sm font-semibold transition-colors shadow-glow-primary">
+            <i className="icon-refresh-cw mr-1.5 inline-block text-xs"></i>
+            Retry Connection
+          </button>
+          <a href="/login.html"
+            className="px-5 py-2.5 bg-surface-hover hover:bg-surface-elevated text-text-tertiary rounded-xl text-sm font-semibold transition-colors">
+            Back to Login
+          </a>
+        </div>
       </div>
     );
   }
 
-  const { schools = [], constituencies = [], nationalBenchmarkRatio = 25 } = data || {};
-
   return (
-    <div className="h-screen flex flex-col bg-[#0B1220] text-white">
-      <Topbar stats={{ schools: schools.length, students: schools.reduce((a, s) => a + s.capacity.students, 0) }} onMenu={() => setMenu(m => !m)} />
+    <div className="h-screen flex flex-col bg-surface-deepest text-text-primary">
+      {/* Notification banner */}
+      {notification && (
+        <div className={`flex items-center gap-3 px-5 py-2.5 text-xs font-medium shrink-0 animate-slide-up ${
+          notification.type === 'warning'
+            ? 'bg-amber-500/10 border-b border-amber-500/20 text-amber-300'
+            : notification.type === 'error'
+            ? 'bg-red-500/10 border-b border-red-500/20 text-red-300'
+            : 'bg-blue-500/10 border-b border-blue-500/20 text-blue-300'
+        }`}>
+          <i className={`${notification.icon || 'icon-info'} text-sm shrink-0`}></i>
+          <span className="flex-1">{notification.message}</span>
+          <button onClick={() => setNotification(null)} className="text-current/60 hover:text-current transition-colors">
+            <i className="icon-x text-xs"></i>
+          </button>
+        </div>
+      )}
+
+      <Topbar
+        view={view}
+        stats={{ schools: schools.length, students: totalStudents, critical: criticalCount }}
+        onMenu={() => setMenu(m => !m)}
+        onSearch={setSearchQuery}
+      />
 
       <div className="flex flex-1 overflow-hidden">
         {/* Mobile overlay backdrop */}
-        {menu && <div className="fixed inset-0 bg-black/60 z-30 lg:hidden" onClick={() => setMenu(false)}></div>}
+        {menu && (
+          <div className="fixed inset-0 bg-black/60 z-30 lg:hidden" onClick={() => setMenu(false)}></div>
+        )}
 
         {/* Sidebar */}
-        <div className={`${menu ? 'fixed left-0 top-14 bottom-0 z-40' : 'hidden'} lg:relative lg:flex`}>
-          <Sidebar active={view} onNav={(v) => { setView(v); setMenu(false); if (v === 'analytics' || v === 'hr') setSelected(null); }} />
+        {menu && (
+          <div className="fixed left-0 top-14 bottom-0 z-40 lg:hidden">
+            <Sidebar active={view} onNav={(v) => { setView(v); setMenu(false); setSelected(null); }} onSignOut={handleSignOut} userRole="management" />
+          </div>
+        )}
+        <div className="hidden lg:flex">
+          <Sidebar active={view} onNav={(v) => { setView(v); setSelected(null); }} onSignOut={handleSignOut} userRole="management" />
         </div>
 
         {/* Main area */}
         <div className="flex-1 flex flex-col overflow-hidden">
-          <div className="flex-1 flex flex-col lg:flex-row gap-4 p-4 overflow-hidden">
-            <div className="flex-1 relative min-h-0">
-              {view === 'map' && <MapArea schools={schools} constituencies={constituencies} onSelectSchool={s => setSelected(s)} />}
-              {view === 'schools' && <SchoolList schools={schools} onSelect={s => setSelected(s)} />}
-              {view === 'analytics' && <AnalyticsView schools={schools} constituencies={constituencies} />}
-              {view === 'hr' && <HRView schools={schools} />}
+          <div className="flex-1 flex flex-col lg:flex-row gap-3 p-3 overflow-hidden">
+            <div className="flex-1 relative min-h-0 animate-fade-in" key={view}>
+              {view === 'spatial_view' && (
+                <MapArea schools={schools} constituencies={constituencies} onSelectSchool={s => setSelected(s)} />
+              )}
+              {view === 'directory' && (
+                <SchoolList schools={schools} onSelect={s => setSelected(s)} searchQuery={searchQuery} />
+              )}
+              {view === 'analytics' && (
+                <AnalyticsView schools={schools} constituencies={constituencies} />
+              )}
+              {view === 'human_resources' && (
+                <HRView schools={schools} />
+              )}
+              {(view === 'inspections' || view === 'reports' || view === 'alerts' || view === 'user_management') && (
+                <PlaceholderView view={view} />
+              )}
             </div>
             {selected && (
               <RightDrawer school={selected} onClose={() => setSelected(null)} />
@@ -82,18 +180,27 @@ function App() {
   );
 }
 
-// ponytail: stub for unimplemented views. Replace with real modules when built.
+// Placeholder for unimplemented views
 function PlaceholderView({ view }) {
-  const labels = {
-    inspections:'Inspection Management', projects:'Project Management',
-    ai:'AI Command Center', analytics:'Analytics & Intelligence',
-    alerts:'Notifications & Alerts', users:'User Management', reports:'Reports Center',
+  const config = {
+    inspections: { icon: 'icon-clipboard-check', label: 'Inspection Management', desc: 'Schedule and manage school inspections' },
+    reports: { icon: 'icon-file-text', label: 'Reports Center', desc: 'Generate and export education reports' },
+    alerts: { icon: 'icon-bell', label: 'Notifications & Alerts', desc: 'System-wide alerts and notifications' },
+    user_management: { icon: 'icon-shield', label: 'User Management', desc: 'Manage system users and permissions' },
   };
+  const c = config[view] || { icon: 'icon-package', label: view, desc: 'Module coming soon' };
+
   return (
-    <div className="h-full flex flex-col items-center justify-center text-gray-500">
-      <div className="icon-package text-4xl mb-3 opacity-30"></div>
-      <div className="text-sm font-medium text-gray-400 mb-1">{labels[view] || view}</div>
-      <div className="text-xs text-gray-600">Module coming soon</div>
+    <div className="h-full flex flex-col items-center justify-center text-gray-500 animate-fade-in">
+      <div className="w-16 h-16 rounded-xl bg-gray-800/30 border border-gray-700/30 flex items-center justify-center mb-4">
+        <i className={`${c.icon} text-3xl text-gray-600`}></i>
+      </div>
+      <h3 className="text-sm font-semibold text-gray-400 mb-1">{c.label}</h3>
+      <p className="text-xs text-gray-600 mb-6 max-w-xs text-center">{c.desc}</p>
+      <div className="flex items-center gap-2 text-[10px] text-gray-600">
+        <div className="w-1.5 h-1.5 rounded-full bg-blue-500/40 pulse-dot"></div>
+        Module under development
+      </div>
     </div>
   );
 }

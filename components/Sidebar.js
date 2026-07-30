@@ -1,52 +1,154 @@
-const { useState } = React;
+const { useState, useEffect, useRef, useCallback } = React;
 
-const nav = [
-  { id:'map', icon:'icon-globe', label:'Spatial View' },
-  { id:'schools', icon:'icon-building-2', label:'Directory' },
+const NAV = [
+  { id:'spatial_view', icon:'icon-globe', label:'Spatial View' },
+  { id:'directory', icon:'icon-building-2', label:'Directory' },
   { id:'analytics', icon:'icon-chart-column-increasing', label:'Analytics' },
-  { id:'hr', icon:'icon-users', label:'Human Resources' },
+  { id:'human_resources', icon:'icon-users', label:'Human Resources' },
+  { id:'inspections', icon:'icon-clipboard-check', label:'Inspections' },
+  { id:'reports', icon:'icon-file-text', label:'Reports' },
+  { id:'alerts', icon:'icon-bell', label:'Alerts' },
+  { id:'user_management', icon:'icon-shield', label:'User Management' },
 ];
 
-function Sidebar({ active, onNav }) {
+function Sidebar({ active, onNav, onSignOut, userRole }) {
+  const [open, setOpen] = useState(false);
+  const [focusIdx, setFocusIdx] = useState(-1);
+  const listRef = useRef(null);
+  const isMgmt = userRole !== 'field_agent';
+
+  useEffect(() => {
+    if (!open) return;
+    const idx = Math.max(0, NAV.findIndex(n => n.id === active));
+    setFocusIdx(idx);
+    setTimeout(() => {
+      const btns = listRef.current?.querySelectorAll('[role="menuitem"]');
+      btns?.[idx]?.focus();
+    }, 50);
+  }, [open, active]);
+
+  const handleKey = useCallback(e => {
+    if (!['ArrowDown','ArrowUp','Enter','Escape'].includes(e.key)) return;
+    e.preventDefault();
+    if (e.key === 'Escape') { setOpen(false); return; }
+    if (e.key === 'Enter' && focusIdx >= 0) { onNav(NAV[focusIdx].id); setOpen(false); return; }
+    setFocusIdx(p => {
+      const n = Math.max(0, Math.min(NAV.length - 1, p + (e.key === 'ArrowDown' ? 1 : -1)));
+      const btns = listRef.current?.querySelectorAll('[role="menuitem"]');
+      btns?.[n]?.focus();
+      return n;
+    });
+  }, [focusIdx, onNav]);
+
   return (
-    <aside className="w-64 h-screen bg-[#0F172A]/90 backdrop-blur-md border-r border-gray-800/50 flex flex-col shrink-0">
-      <div className="p-5 border-b border-gray-800/50">
-        <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-lg overflow-hidden flex items-center justify-center shrink-0 bg-gradient-to-br from-blue-500/20 to-blue-600/10 border border-blue-400/15">
-            <img src="/assets/192.png" alt="KEDIS" className="w-full h-full object-contain" />
+    <>
+      {/* Mobile hamburger */}
+      <button
+        onClick={() => setOpen(true)}
+        className="lg:hidden fixed top-3.5 left-2.5 z-50 w-9 h-9 bg-surface-base border border-surface-border rounded-lg flex items-center justify-center text-text-tertiary hover:text-text-primary shadow-lg hover:bg-surface-hover transition-all duration-fast"
+        aria-label="Open sidebar"
+      >
+        <i className="icon-menu text-lg"></i>
+      </button>
+
+      {/* Mobile backdrop */}
+      {open && (
+        <div
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 lg:hidden"
+          onClick={() => setOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Sidebar */}
+      <aside
+        className={`
+          fixed lg:sticky top-0 left-0 h-full w-64 min-w-[16rem]
+          bg-surface-base/95 backdrop-blur-md border-r border-surface-border
+          flex flex-col z-50 lg:z-auto
+          transition-transform duration-300 ease-out-expo
+          shadow-2xl lg:shadow-none
+          ${open ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
+        `}
+        role="navigation"
+        aria-label="KEDIS navigation"
+      >
+        {/* Mobile close */}
+        <button
+          onClick={() => setOpen(false)}
+          className="lg:hidden absolute top-4 right-4 z-10 w-7 h-7 flex items-center justify-center text-text-tertiary hover:text-text-primary rounded hover:bg-surface-hover transition-colors"
+          aria-label="Close menu"
+        >
+          <i className="icon-x text-sm"></i>
+        </button>
+
+        {/* Brand — gold accent for Kericho */}
+        <div className="flex items-center gap-3 px-5 pt-6 pb-4 border-b border-surface-border shrink-0">
+          <div className="w-9 h-9 rounded-lg overflow-hidden flex items-center justify-center shrink-0" style={{ boxShadow: '0 0 12px rgba(212,168,83,0.2)' }}>
+            <img src="/assets/kericho-coat-of-arms.png" alt="Kericho County" className="w-full h-full object-contain" />
           </div>
           <div>
-            <div className="text-sm font-bold text-white tracking-wide">KEDIS</div>
-            <div className="text-[9px] text-gray-500 leading-tight">National Operations Center</div>
+            <h1 className="text-base font-bold text-text-primary tracking-tight">KEDIS</h1>
+            <p className="text-[9px] text-text-tertiary uppercase tracking-widest leading-tight">Kericho County</p>
           </div>
         </div>
-      </div>
-      <nav className="flex-1 overflow-y-auto p-3 space-y-1 scrollbar-thin">
-        {nav.map(n => (
-          <button key={n.id}
-            onClick={() => onNav(n.id)}
-            className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm transition-all ${
-              active === n.id
-                ? 'bg-blue-500/15 text-blue-400 border border-blue-500/20'
-                : 'text-gray-400 hover:text-white hover:bg-gray-800/40'
-            }`}
+
+        {/* Navigation */}
+        <nav
+          ref={listRef}
+          className="flex-1 overflow-y-auto py-3 px-2 space-y-0.5 scrollbar-thin"
+          onKeyDown={handleKey}
+          role="menu"
+        >
+          {NAV.map((n, i) => (
+            <button
+              key={n.id}
+              onClick={() => { onNav(n.id); setOpen(false); }}
+              onMouseEnter={() => setFocusIdx(i)}
+              role="menuitem"
+              tabIndex={-1}
+              aria-current={active === n.id ? 'page' : undefined}
+              className={`
+                w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg
+                border-l-2 outline-none transition-all duration-150
+                ${active === n.id
+                  ? 'border-brand-gold bg-brand-gold/10 text-text-primary shadow-glow-gold'
+                  : 'border-transparent text-text-secondary hover:text-text-primary hover:bg-surface-hover'}
+                ${focusIdx === i ? 'ring-1 ring-brand-gold/30' : ''}
+              `}
+            >
+              <i className={`${n.icon} text-base shrink-0 ${active === n.id ? 'text-brand-gold' : ''}`}></i>
+              <span className="truncate">{n.label}</span>
+            </button>
+          ))}
+        </nav>
+
+        {/* User area */}
+        <div className="border-t border-surface-border px-4 py-4 shrink-0 space-y-3">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-full bg-gradient-to-br from-brand-gold to-brand-gold-dark flex items-center justify-center text-surface-deepest text-xs font-bold ring-2 ring-brand-gold/30 shrink-0">
+              A
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm text-text-primary font-medium truncate">Administrator</p>
+              <span className={`inline-block mt-0.5 text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded ring-1 ${
+                isMgmt
+                  ? 'bg-brand-gold/10 text-brand-gold ring-brand-gold/20'
+                  : 'bg-status-good/10 text-status-good ring-status-good/20'
+              }`}>
+                {isMgmt ? 'Management' : 'Field Agent'}
+              </span>
+            </div>
+          </div>
+          <button
+            onClick={onSignOut}
+            className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm text-text-tertiary hover:text-status-critical hover:bg-status-critical-bg rounded-lg transition-colors"
           >
-            <div className={`${n.icon} text-base`}></div>
-            {n.label}
+            <i className="icon-log-out text-sm shrink-0"></i>
+            <span className="font-medium">Sign out</span>
           </button>
-        ))}
-      </nav>
-      <div className="p-4 border-t border-gray-800/50">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-500/30 to-emerald-600/10 border border-emerald-400/20 flex items-center justify-center text-emerald-400">
-            <div className="icon-user text-sm"></div>
-          </div>
-          <div className="text-xs text-gray-400">
-            <div className="text-white font-medium">Admin</div>
-            <div className="text-[10px] text-gray-500">Ministry of Education</div>
-          </div>
         </div>
-      </div>
-    </aside>
+      </aside>
+    </>
   );
 }

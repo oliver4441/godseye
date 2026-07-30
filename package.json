@@ -5,7 +5,8 @@
   "scripts": {
     "build:css": "tailwindcss -i ./src/input.css -o ./dist/style.css --minify",
     "dev": "npx serve .",
-    "start": "npx serve ."
+    "start": "npx serve .",
+    "test": "echo 'no tests configured' && exit 0"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.0",

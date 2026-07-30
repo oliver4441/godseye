@@ -22,7 +22,8 @@ CREATE TABLE IF NOT EXISTS schools (
   health          TEXT NOT NULL DEFAULT 'warning',
   score           INTEGER NOT NULL DEFAULT 50,
   address         TEXT,
-  contact         TEXT
+  contact         TEXT,
+  photos          TEXT DEFAULT ''
 );
 
 CREATE TABLE IF NOT EXISTS facilities (
@@ -44,7 +45,7 @@ CREATE TABLE IF NOT EXISTS capacity (
 CREATE OR REPLACE VIEW school_overview AS
 SELECT
   s.id, s.name, s.phase, s.constituency_id, s.lat, s.lng,
-  s.health, s.score, s.address, s.contact,
+  s.health, s.score, s.address, s.contact, s.photos,
   c.name AS constituency_name,
   c.name || ' Constituency' AS constituency_display,
   c.center_lat, c.center_lng,

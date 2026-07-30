@@ -1,117 +1,219 @@
-const schoolStatusColors = {
-  good: '#22C55E',
-  warning: '#F59E0B',
-  critical: '#EF4444'
-};
+const { useState, useMemo } = React;
 
-function SchoolList({ schools, onSelect }) {
-  const [searchQuery, setSearchQuery] = React.useState('');
-  const [filterConstituency, setFilterConstituency] = React.useState('');
-  const [filterHealth, setFilterHealth] = React.useState('');
+const STATUS_COLORS = { good: '#10B981', warning: '#F59E0B', critical: '#DC2626' };
+const STATUS_LABELS = { good: 'Good', warning: 'Fair', critical: 'Critical' };
+const PAGE_SIZES = [10, 20, 50];
 
-  // Derive unique filter options
-  const constituencies = [...new Set(schools.map(s => s.constituency).filter(Boolean))].sort();
-  const healthStatuses = [...new Set(schools.map(s => s.health).filter(Boolean))];
+function SchoolList({ schools = [], onSelect, searchQuery: externalSearch = '' }) {
+  const [sortKey, setSortKey] = useState('name');
+  const [sortDir, setSortDir] = useState('asc');
+  const [search, setSearch] = useState(externalSearch);
+  const [filterConst, setFilterConst] = useState('');
+  const [filterHealth, setFilterHealth] = useState('');
+  const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = useState(20);
 
-  // Apply filters
-  const filtered = schools.filter(s => {
-    if (searchQuery && !s.name.toLowerCase().includes(searchQuery.toLowerCase())) return false;
-    if (filterConstituency && s.constituency !== filterConstituency) return false;
-    if (filterHealth && s.health !== filterHealth) return false;
-    return true;
-  });
+  // Sync external search
+  if (externalSearch && externalSearch !== search) setSearch(externalSearch);
 
-  const hasFilters = searchQuery || filterConstituency || filterHealth;
+  const constituencies = useMemo(() => [...new Set(schools.map(s => s.constituency).filter(Boolean))].sort(), [schools]);
+  const healthOptions = useMemo(() => [...new Set(schools.map(s => s.health).filter(Boolean))], [schools]);
+
+  // Filter + sort
+  const filtered = useMemo(() => {
+    let items = schools.filter(s => {
+      if (search && !s.name.toLowerCase().includes(search.toLowerCase())) return false;
+      if (filterConst && s.constituency !== filterConst) return false;
+      if (filterHealth && s.health !== filterHealth) return false;
+      return true;
+    });
+    items.sort((a, b) => {
+      let va, vb;
+      switch (sortKey) {
+        case 'name': va = a.name; vb = b.name; break;
+        case 'phase': va = a.phase || ''; vb = b.phase || ''; break;
+        case 'constituency': va = a.constituency || ''; vb = b.constituency || ''; break;
+        case 'students': va = a.capacity?.students || 0; vb = b.capacity?.students || 0; break;
+        case 'score': va = a.score || 0; vb = b.score || 0; break;
+        case 'health': va = a.health || ''; vb = b.health || ''; break;
+        default: va = a.name; vb = b.name;
+      }
+      if (va < vb) return sortDir === 'asc' ? -1 : 1;
+      if (va > vb) return sortDir === 'asc' ? 1 : -1;
+      return 0;
+    });
+    return items;
+  }, [schools, search, filterConst, filterHealth, sortKey, sortDir]);
+
+  const totalPages = Math.ceil(filtered.length / pageSize) || 1;
+  const paged = filtered.slice(page * pageSize, (page + 1) * pageSize);
+  const hasFilters = search || filterConst || filterHealth;
+
+  const toggleSort = (key) => {
+    if (sortKey === key) setSortDir(d => d === 'asc' ? 'desc' : 'asc');
+    else { setSortKey(key); setSortDir('asc'); }
+    setPage(0);
+  };
+
+  const sortIndicator = (key) => {
+    if (sortKey !== key) return '';
+    return sortDir === 'asc' ? ' \u2191' : ' \u2193';
+  };
+
+  const exportCSV = () => {
+    const headers = ['Name','Phase','Constituency','Students','Teachers','Ratio','Score','Health'];
+    const rows = filtered.map(s => [
+      `"${s.name}"`, s.phase || '', s.constituency || '',
+      s.capacity?.students || 0, s.capacity?.teachers || 0,
+      s.capacity?.ratio || '', s.score || 0, s.health || ''
+    ]);
+    const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'kedis_schools_export.csv'; a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const clearFilters = () => { setSearch(''); setFilterConst(''); setFilterHealth(''); setPage(0); };
+
+  // Header cell component
+  const Th = ({ k, label, className = '' }) => (
+    <th
+      onClick={() => toggleSort(k)}
+      className={`text-left py-2.5 px-2 font-semibold text-[10px] text-text-tertiary uppercase tracking-wider cursor-pointer hover:text-text-secondary select-none whitespace-nowrap transition-colors ${className}`}
+    >
+      {label}{sortIndicator(k)}
+    </th>
+  );
 
   return (
-    <div className="glass-panel p-4 h-full flex flex-col">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-3 shrink-0">
-        <h3 className="text-sm font-semibold text-white">School Directory</h3>
-        <span className="text-xs bg-blue-500/10 text-blue-400 px-2 py-0.5 rounded-full">{filtered.length} / {schools.length}</span>
+    <div className="glass-panel p-0 h-full flex flex-col overflow-hidden animate-fade-in">
+      {/* Toolbar */}
+      <div className="flex items-center justify-between gap-3 px-4 pt-4 pb-2 border-b border-surface-border shrink-0 flex-wrap">
+        <div className="flex items-center gap-2">
+          <h3 className="text-sm font-semibold text-text-primary">School Directory</h3>
+          <span className="text-[10px] bg-brand-blue/10 text-brand-blue px-2 py-0.5 rounded-full font-medium">{filtered.length} / {schools.length}</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <button onClick={exportCSV} className="flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-medium text-text-tertiary hover:text-text-primary bg-surface-hover hover:bg-surface-elevated rounded-lg transition-colors">
+            <i className="icon-download text-xs"></i>
+            Export CSV
+          </button>
+          <select value={pageSize} onChange={e => { setPageSize(Number(e.target.value)); setPage(0); }}
+            className="bg-surface-hover/40 border border-surface-border rounded-lg px-2 py-1.5 text-[11px] text-text-tertiary focus:outline-none focus:border-brand-blue/40 w-16">
+            {PAGE_SIZES.map(s => <option key={s} value={s}>{s}</option>)}
+          </select>
+        </div>
       </div>
 
-      {/* Search */}
-      <div className="relative mb-2 shrink-0">
-        <div className="icon-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm"></div>
-        <input
-          type="text"
-          placeholder="Search schools..."
-          value={searchQuery}
-          onChange={e => setSearchQuery(e.target.value)}
-          className="w-full bg-gray-800/50 border border-gray-700/50 rounded-lg pl-9 pr-3 py-2 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-blue-500/40 transition-colors"
-        />
-        {searchQuery && (
-          <button onClick={() => setSearchQuery('')} className="icon-x absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white text-xs"></button>
-        )}
-      </div>
-
-      {/* Filter row */}
-      <div className="flex gap-2 mb-3 shrink-0">
-        <select
-          value={filterConstituency}
-          onChange={e => setFilterConstituency(e.target.value)}
-          className="flex-1 bg-gray-800/50 border border-gray-700/50 rounded-lg px-3 py-2 text-xs text-gray-300 focus:outline-none focus:border-blue-500/40 appearance-none cursor-pointer"
-        >
+      {/* Filters */}
+      <div className="flex items-center gap-2 px-4 py-2 border-b border-surface-divider shrink-0">
+        <div className="relative flex-1 max-w-xs">
+          <i className="icon-search absolute left-2.5 top-1/2 -translate-y-1/2 text-text-tertiary text-xs pointer-events-none"></i>
+          <input value={search} onChange={e => { setSearch(e.target.value); setPage(0); }}
+            placeholder="Search by name..." className="w-full h-8 pl-8 pr-7 bg-surface-inset/60 border border-surface-border rounded-lg text-xs text-text-primary placeholder-text-tertiary focus:outline-none focus:border-brand-blue/40 transition-colors" />
+          {search && <button onClick={() => setSearch('')} className="absolute right-2 top-1/2 -translate-y-1/2 text-text-tertiary hover:text-text-secondary"><i className="icon-x text-xs"></i></button>}
+        </div>
+        <select value={filterConst} onChange={e => { setFilterConst(e.target.value); setPage(0); }}
+          className="bg-surface-inset/60 border border-surface-border rounded-lg px-3 py-1.5 text-xs text-text-tertiary focus:outline-none focus:border-brand-blue/40">
           <option value="">All Constituencies</option>
           {constituencies.map(c => <option key={c} value={c}>{c}</option>)}
         </select>
-        <select
-          value={filterHealth}
-          onChange={e => setFilterHealth(e.target.value)}
-          className="flex-1 bg-gray-800/50 border border-gray-700/50 rounded-lg px-3 py-2 text-xs text-gray-300 focus:outline-none focus:border-blue-500/40 appearance-none cursor-pointer"
-        >
-          <option value="">All Health Status</option>
-          {healthStatuses.map(h => (
-            <option key={h} value={h}>{h.charAt(0).toUpperCase() + h.slice(1)}</option>
-          ))}
+        <select value={filterHealth} onChange={e => { setFilterHealth(e.target.value); setPage(0); }}
+          className="bg-surface-inset/60 border border-surface-border rounded-lg px-3 py-1.5 text-xs text-text-tertiary focus:outline-none focus:border-brand-blue/40">
+          <option value="">All Health</option>
+          {healthOptions.map(h => <option key={h} value={h}>{STATUS_LABELS[h] || h}</option>)}
         </select>
         {hasFilters && (
-          <button
-            onClick={() => { setSearchQuery(''); setFilterConstituency(''); setFilterHealth(''); }}
-            className="px-3 py-2 text-xs text-gray-500 hover:text-white hover:bg-gray-800/40 rounded-lg transition-colors"
-          >
+          <button onClick={clearFilters} className="px-3 py-1.5 text-xs text-text-tertiary hover:text-text-primary hover:bg-surface-hover rounded-lg transition-colors">
             Clear
           </button>
         )}
       </div>
 
-      {/* List */}
-      <div className="flex-1 overflow-y-auto scrollbar-thin space-y-1.5">
-        {filtered.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-full text-center py-12">
-            <div className="icon-search-x text-4xl text-gray-700 mb-3"></div>
-            <p className="text-sm text-gray-500 mb-1">No schools match your search</p>
-            <p className="text-xs text-gray-600 mb-4">Try adjusting your filters</p>
-            <button
-              onClick={() => { setSearchQuery(''); setFilterConstituency(''); setFilterHealth(''); }}
-              className="px-4 py-2 bg-gray-800/60 hover:bg-gray-700/60 rounded-lg text-xs text-gray-400 transition-colors"
-            >
-              Clear all filters
-            </button>
+      {/* Table */}
+      <div className="flex-1 overflow-y-auto scrollbar-thin">
+        {paged.length === 0 ? (
+          <div className="flex flex-col items-center justify-center h-full text-center py-16">
+            <i className="icon-search-x text-4xl text-text-muted mb-3"></i>
+            <p className="text-sm text-text-tertiary mb-1">No schools match your search</p>
+            <p className="text-xs text-text-muted mb-4">Try adjusting your filters</p>
+            <button onClick={clearFilters} className="px-4 py-2 bg-surface-hover/60 hover:bg-surface-elevated/60 rounded-lg text-xs text-text-tertiary transition-colors">Clear all filters</button>
           </div>
         ) : (
-          filtered.map(s => (
-            <button key={s.id}
-              onClick={() => onSelect(s)}
-              className="w-full flex items-center justify-between p-2.5 rounded-lg hover:bg-gray-800/40 transition-colors text-left group"
-            >
-              <div className="min-w-0">
-                <div className="text-sm text-gray-200 group-hover:text-white transition-colors truncate">{s.name}</div>
-                <div className="text-xs text-gray-500">
-                  {s.capacity?.students || 0} students · {s.phase}
-                  {s.constituency && ` · ${s.constituency}`}
-                </div>
-              </div>
-              <div className="flex items-center gap-2 shrink-0 ml-3">
-                <span className="text-xs text-gray-500">{s.score}%</span>
-                <div className="w-2 h-2 rounded-full shrink-0"
-                  style={{ background: schoolStatusColors[s.health] || '#6B7280' }}></div>
-              </div>
-            </button>
-          ))
+          <table className="w-full text-sm">
+            <thead className="sticky top-0 bg-surface-deepest z-10">
+              <tr className="border-b border-surface-border">
+                <Th k="name" label="School Name" />
+                <Th k="phase" label="Phase" className="hidden lg:table-cell" />
+                <Th k="constituency" label="Constituency" className="hidden md:table-cell" />
+                <Th k="students" label="Students" className="text-right" />
+                <Th k="score" label="Score" className="text-right hidden sm:table-cell" />
+                <Th k="health" label="Status" className="text-right" />
+              </tr>
+            </thead>
+            <tbody>
+              {paged.map(s => {
+                const hc = STATUS_COLORS[s.health] || '#6B7280';
+                return (
+                  <tr key={s.id}
+                    onClick={() => onSelect(s)}
+                    className="border-b border-surface-divider hover:bg-surface-hover cursor-pointer transition-colors group"
+                  >
+                    <td className="py-2.5 px-2">
+                      <div className="text-xs text-text-primary group-hover:text-white transition-colors font-medium truncate max-w-[200px]">{s.name}</div>
+                      <div className="text-[10px] text-text-tertiary mt-0.5">{s.phase} &middot; {s.capacity?.students || 0} students</div>
+                    </td>
+                    <td className="py-2.5 px-2 text-xs text-text-tertiary hidden lg:table-cell">{s.phase || '-'}</td>
+                    <td className="py-2.5 px-2 text-xs text-text-tertiary hidden md:table-cell">{s.constituency || '-'}</td>
+                    <td className="py-2.5 px-2 text-xs text-text-secondary text-right font-mono">{s.capacity?.students || 0}</td>
+                    <td className="py-2.5 px-2 text-xs text-right hidden sm:table-cell">
+                      <span className="font-mono" style={{ color: hc }}>{s.score || 0}%</span>
+                    </td>
+                    <td className="py-2.5 px-2 text-right">
+                      <span className={`inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full font-medium
+                        ${s.health === 'good' ? 'badge-good' : s.health === 'warning' ? 'badge-warning' : s.health === 'critical' ? 'badge-critical' : 'badge-neutral'}`}>
+                        <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: hc }}></div>
+                        {STATUS_LABELS[s.health] || s.health}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         )}
       </div>
+
+      {/* Pagination */}
+      {filtered.length > 0 && (
+        <div className="flex items-center justify-between px-4 py-2.5 border-t border-surface-border shrink-0">
+          <span className="text-[10px] text-text-tertiary">
+            Showing {page * pageSize + 1}–{Math.min((page + 1) * pageSize, filtered.length)} of {filtered.length}
+          </span>
+          <div className="flex items-center gap-1">
+            <button disabled={page === 0} onClick={() => setPage(p => p - 1)}
+              className="px-2.5 py-1.5 text-xs text-text-tertiary hover:text-text-primary disabled:text-text-muted disabled:cursor-default bg-surface-hover hover:bg-surface-elevated disabled:bg-transparent rounded-lg transition-colors">
+              <i className="icon-chevron-left text-xs"></i>
+            </button>
+            {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
+              const start = Math.max(0, Math.min(page - 2, totalPages - 5));
+              const p = start + i;
+              return (
+                <button key={p} onClick={() => setPage(p)}
+                  className={`w-7 h-7 text-xs rounded-lg transition-colors ${p === page ? 'bg-brand-blue/15 text-brand-blue font-semibold' : 'text-text-tertiary hover:text-text-secondary hover:bg-surface-hover'}`}>
+                  {p + 1}
+                </button>
+              );
+            })}
+            <button disabled={page >= totalPages - 1} onClick={() => setPage(p => p + 1)}
+              className="px-2.5 py-1.5 text-xs text-text-tertiary hover:text-text-primary disabled:text-text-muted disabled:cursor-default bg-surface-hover hover:bg-surface-elevated disabled:bg-transparent rounded-lg transition-colors">
+              <i className="icon-chevron-right text-xs"></i>
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

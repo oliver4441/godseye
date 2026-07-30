@@ -1,13 +1,16 @@
 /**
- * KEDIS — Service Worker
- * Cache-first for static assets, network-first for API calls.
- * Offline fallback for navigation requests.
+ * KEDIS — Service Worker v20260730
+ *
+ * Cache-first for static assets, network-first for API.
+ * On update: immediately takes over all clients (skipWaiting + claim).
+ * The page checks for SW updates on load and auto-reloads on takeover.
  */
 
-const CACHE_NAME = 'kedis-v1';
+const CACHE_NAME = 'kedis-v20260730';
 
-// Assets to pre-cache on install
+// ── Static assets to pre-cache on install ─────────────────────
 const PRECACHE_URLS = [
+  // HTML
   '/',
   '/index.html',
   '/login.html',
@@ -16,88 +19,128 @@ const PRECACHE_URLS = [
   '/field-dashboard.html',
   '/privacy.html',
   '/terms.html',
+
+  // App JS entry points
+  '/app.js',
+  '/school-app.js',
+
+  // Dashboard components
+  '/components/Sidebar.js',
+  '/components/Topbar.js',
+  '/components/MapArea.js',
+  '/components/SchoolList.js',
+  '/components/RightDrawer.js',
+  '/components/KPIWidgets.js',
+  '/components/AnalyticsView.js',
+  '/components/HRView.js',
+
+  // School-twin components
+  '/components/SchoolTopbar.js',
+  '/components/SchoolHero.js',
+  '/components/SchoolAIAnalysis.js',
+  '/components/SchoolWalkthrough.js',
+  '/components/SchoolInfrastructure.js',
+  '/components/SchoolTimeline.js',
+
+  // Static assets
+  '/dist/style.css',
   '/manifest.json',
   '/favicon.ico',
   '/assets/auth.js',
   '/assets/192.png',
   '/assets/512.png',
-  '/dist/style.css',
+  '/assets/180.png',
+  '/assets/auth-bg.jpg',
+  '/assets/godseye-logo.jpg',
+  '/assets/hero-bg.jpg',
+  '/assets/icons/apple-touch-icon.png',
+  '/assets/icons/icon-192x192.png',
+  '/assets/icons/icon-512x512.png',
 ];
 
-// CDN resources (will be cached on first use)
-const CDN_CACHE = [
-  'https://unpkg.com/lucide-static@0.516.0/font/lucide.css',
-  'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@600;700;800;900&display=swap',
-  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
-  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
-  'https://unpkg.com/react@18/umd/react.production.min.js',
-  'https://unpkg.com/react-dom@18/umd/react-dom.production.min.js',
-  'https://unpkg.com/@babel/standalone/babel.min.js',
-  'https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js',
+// ── CDN resources (cached on first fetch, served cache-first) ─
+const CDN_ORIGINS = [
+  'https://unpkg.com',
+  'https://cdn.jsdelivr.net',
+  'https://fonts.googleapis.com',
+  'https://fonts.gstatic.com',
 ];
 
-// ── Install: pre-cache core assets ───────────────────────────
+// ── Install ───────────────────────────────────────────────────
 self.addEventListener('install', event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => {
-      return cache.addAll(PRECACHE_URLS).catch(err => {
-        console.warn('[SW] Pre-cache partial failure:', err);
-      });
-    })
+    (async () => {
+      const cache = await caches.open(CACHE_NAME);
+      // Pre-cache all static assets; individual failures don't block the install
+      await Promise.allSettled(
+        PRECACHE_URLS.map(url =>
+          cache.add(url).catch(() => {
+            // Silently skip assets that fail (e.g. dev-only files)
+          })
+        )
+      );
+      // Take over immediately so the update applies on next navigation
+      self.skipWaiting();
+    })()
   );
-  self.skipWaiting();
 });
 
-// ── Activate: clean old caches ────────────────────────────────
+// ── Activate ──────────────────────────────────────────────────
 self.addEventListener('activate', event => {
   event.waitUntil(
-    caches.keys().then(names => {
-      return Promise.all(
+    (async () => {
+      // Delete any caches that don't match the current version
+      const names = await caches.keys();
+      await Promise.all(
         names.filter(n => n !== CACHE_NAME).map(n => caches.delete(n))
       );
-    })
+      // Claim all clients so this SW controls open pages immediately
+      await self.clients.claim();
+      // Notify all clients that a new version is active
+      const clients = await self.clients.matchAll();
+      clients.forEach(client =>
+        client.postMessage({ type: 'SW_ACTIVATED', cache: CACHE_NAME })
+      );
+    })()
   );
-  self.clients.claim();
 });
 
-// ── Fetch: strategy per resource type ────────────────────────
+// ── Fetch ─────────────────────────────────────────────────────
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
 
-  // ── API calls: network-first ──
+  // ── API calls: network-first with cache fallback ──
   if (url.pathname.startsWith('/api/')) {
-    event.respondWith(networkFirst(event.request));
+    event.respondWith(networkFirstWithCache(event.request));
     return;
   }
 
-  // ── Navigation: network-first with offline fallback ──
+  // ── Navigation: network-first, fall back to cached /index.html ──
   if (event.request.mode === 'navigate') {
-    event.respondWith(networkFirst(event.request, '/'));
+    event.respondWith(networkFirstWithCache(event.request, '/index.html'));
     return;
   }
 
   // ── CDN resources: cache-first ──
-  if (url.origin !== self.location.origin) {
+  if (CDN_ORIGINS.some(origin => url.origin.startsWith(origin))) {
     event.respondWith(cacheFirst(event.request));
     return;
   }
 
   // ── Static assets: cache-first ──
-  event.respondWith(cacheFirst(event.request));
+  if (url.origin === self.location.origin) {
+    event.respondWith(cacheFirst(event.request));
+    return;
+  }
+
+  // ── Everything else: network-only ──
+  // (don't cache external resources we don't control)
 });
 
-// ── Cache-first: serve from cache, update in background ──────
+// ── Cache-first (static assets & CDN) ────────────────────────
 async function cacheFirst(request) {
   const cached = await caches.match(request);
-  if (cached) {
-    // Update cache in background for next time
-    fetch(request).then(response => {
-      if (response && response.status === 200) {
-        caches.open(CACHE_NAME).then(cache => cache.put(request, response));
-      }
-    }).catch(() => {});
-    return cached;
-  }
+  if (cached) return cached;
 
   try {
     const response = await fetch(request);
@@ -107,16 +150,25 @@ async function cacheFirst(request) {
     }
     return response;
   } catch (err) {
-    // For navigation, return the cached index
+    // For navigation requests that weren't caught above
     if (request.mode === 'navigate') {
-      return caches.match('/');
+      const fallback = await caches.match('/index.html');
+      if (fallback) return fallback;
+    }
+    // Return a minimal offline page for known HTML pages
+    const url = new URL(request.url);
+    if (url.pathname.endsWith('.html') || url.pathname === '/') {
+      return new Response(
+        `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline — KEDIS</title><style>body{background:#0a0f1a;color:#94a3b8;font-family:Inter,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:20px;text-align:center}div{max-width:400px}h1{color:#fff;font-size:1.3rem;margin-bottom:8px}p{font-size:0.85rem;line-height:1.5}</style></head><body><div><h1>You're offline</h1><p>KEDIS requires a network connection to load this page. Please check your connection and try again.</p></div></body></html>`,
+        { headers: { 'Content-Type': 'text/html; charset=utf-8' } }
+      );
     }
     throw err;
   }
 }
 
-// ── Network-first: try network, fall back to cache ───────────
-async function networkFirst(request, fallbackUrl) {
+// ── Network-first (API & navigation) ─────────────────────────
+async function networkFirstWithCache(request, fallbackUrl) {
   try {
     const response = await fetch(request);
     if (response && response.status === 200) {
@@ -127,7 +179,10 @@ async function networkFirst(request, fallbackUrl) {
   } catch (err) {
     const cached = await caches.match(request);
     if (cached) return cached;
-    if (fallbackUrl) return caches.match(fallbackUrl);
+    if (fallbackUrl) {
+      const fallback = await caches.match(fallbackUrl);
+      if (fallback) return fallback;
+    }
     throw err;
   }
 }

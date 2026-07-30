@@ -17,9 +17,9 @@ function computePriorityScore(school) {
 
 function KpiCard({ label, value, accent, suffix }) {
   return (
-    <div className="bg-[#0F172A]/70 border border-gray-800/50 rounded-xl p-4 flex flex-col justify-between min-w-0">
-      <div className="text-[10px] text-gray-500 uppercase tracking-wider mb-1">{label}</div>
-      <div className={`text-2xl font-bold ${accent || 'text-white'} tabular-nums`}>
+    <div className="bg-surface-base/70 border border-surface-border rounded-xl p-4 flex flex-col justify-between min-w-0">
+      <div className="text-[10px] text-text-tertiary uppercase tracking-wider mb-1">{label}</div>
+      <div className={`text-2xl font-bold ${accent || 'text-text-primary'} tabular-nums`}>
         {value}{suffix && <span className="text-xs text-gray-500 ml-1 font-normal">{suffix}</span>}
       </div>
     </div>
@@ -81,43 +81,43 @@ function CommandCenter({ schools = [] }) {
         <div className="flex items-center justify-between mb-3">
           <div>
             <h2 className="text-sm font-bold text-white tracking-wide">Mission Control</h2>
-            <p className="text-[10px] text-gray-500">Top 10 schools requiring immediate attention</p>
+            <p className="text-[10px] text-text-tertiary">Top 10 schools requiring immediate attention</p>
           </div>
-          <div className="text-[10px] text-gray-600 bg-gray-800/40 px-3 py-1.5 rounded-full">
+          <div className="text-[10px] text-text-muted bg-surface-hover/40 px-3 py-1.5 rounded-full">
             Priority Score
           </div>
         </div>
         <div className="space-y-2">
           {prioritized.map((s, i) => (
             <div key={s.id}
-              className="flex items-center gap-3 bg-[#0F172A]/60 border border-gray-800/40 hover:border-gray-700/50 rounded-xl px-4 py-3 transition-colors"
+              className="flex items-center gap-3 bg-surface-base/60 border border-surface-border hover:border-surface-border-medium rounded-xl px-4 py-3 transition-colors"
             >
               <div className={`w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${
-                i === 0 ? 'bg-red-500/20 text-red-400' :
-                i < 3 ? 'bg-orange-500/15 text-orange-400' :
-                'bg-gray-700/40 text-gray-400'
+                i === 0 ? 'bg-status-critical-bg text-status-critical' :
+                i < 3 ? 'bg-status-warning-bg text-status-warning' :
+                'bg-surface-hover text-text-tertiary'
               }`}>{i + 1}</div>
               <div className="min-w-0 flex-1">
-                <div className="text-sm font-medium text-white truncate">{s.name}</div>
-                <div className="flex items-center gap-2 text-[10px] text-gray-500 mt-0.5">
+                <div className="text-sm font-medium text-text-primary truncate">{s.name}</div>
+                <div className="flex items-center gap-2 text-[10px] text-text-tertiary mt-0.5">
                   <span>{s.phase || 'ECDE'}</span>
-                  <span className="w-1 h-1 rounded-full bg-gray-700"></span>
-                  <span className={s.health === 'critical' ? 'text-red-400' : s.health === 'warning' ? 'text-yellow-400' : 'text-green-400'}>
+                  <span className="w-1 h-1 rounded-full bg-surface-hover"></span>
+                  <span className={s.health === 'critical' ? 'text-status-critical' : s.health === 'warning' ? 'text-status-warning' : 'text-status-good'}>
                     {(s.health || 'good').charAt(0).toUpperCase() + (s.health || 'good').slice(1)}
                   </span>
-                  <span className="w-1 h-1 rounded-full bg-gray-700"></span>
+                  <span className="w-1 h-1 rounded-full bg-surface-hover"></span>
                   <span>{s.capacity?.students || 0} students</span>
                 </div>
               </div>
               <div className="flex items-center gap-2 shrink-0">
                 <div className={`text-base font-bold tabular-nums ${
-                  s.priorityScore >= 60 ? 'text-red-400' :
-                  s.priorityScore >= 40 ? 'text-orange-400' :
-                  s.priorityScore >= 20 ? 'text-yellow-400' : 'text-gray-400'
+                  s.priorityScore >= 60 ? 'text-status-critical' :
+                  s.priorityScore >= 40 ? 'text-status-warning' :
+                  s.priorityScore >= 20 ? 'text-brand-gold' : 'text-text-tertiary'
                 }`}>{s.priorityScore}</div>
                 <div className={`w-1.5 h-8 rounded-full ${
-                  s.health === 'critical' ? 'bg-red-500' :
-                  s.health === 'warning' ? 'bg-yellow-500' : 'bg-green-500'
+                  s.health === 'critical' ? 'bg-status-critical' :
+                  s.health === 'warning' ? 'bg-status-warning' : 'bg-status-good'
                 }`}></div>
               </div>
             </div>

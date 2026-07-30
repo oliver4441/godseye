@@ -1,112 +1,186 @@
-const healthConfig = {
-  good: { label: 'Good', text: 'text-green-400', bg: 'bg-green-500/10', border: 'border-green-500/30', color: '#22C55E' },
-  warning: { label: 'Fair', text: 'text-yellow-400', bg: 'bg-yellow-500/10', border: 'border-yellow-500/30', color: '#F59E0B' },
-  critical: { label: 'Critical', text: 'text-red-400', bg: 'bg-red-500/10', border: 'border-red-500/30', color: '#EF4444' }
+const { useState } = React;
+
+const HEALTH_CONFIG = {
+  good: { label: 'Good', text: 'text-status-good', bg: 'bg-status-good-bg', border: 'border-status-good-border', color: '#10B981' },
+  warning: { label: 'Fair', text: 'text-status-warning', bg: 'bg-status-warning-bg', border: 'border-status-warning-border', color: '#F59E0B' },
+  critical: { label: 'Critical', text: 'text-status-critical', bg: 'bg-status-critical-bg', border: 'border-status-critical-border', color: '#DC2626' }
 };
 
+const TABS = [
+  { id: 'overview', label: 'Overview', icon: 'icon-info' },
+  { id: 'staffing', label: 'Staffing', icon: 'icon-users' },
+  { id: 'contact', label: 'Contact', icon: 'icon-phone' },
+];
+
 function RightDrawer({ school, onClose }) {
-  const [expanded, setExpanded] = React.useState(true);
+  const [tab, setTab] = useState('overview');
+  const [expanded, setExpanded] = useState(true);
   if (!school) return null;
 
-  const hc = healthConfig[school.health] || healthConfig.warning;
+  const hc = HEALTH_CONFIG[school.health] || HEALTH_CONFIG.warning;
 
   return (
     <div className={`
-      w-full lg:w-80 bg-[#0F172A]/95 lg:bg-[#0F172A]/90 backdrop-blur-md
-      border-t lg:border-l border-gray-800/50 flex flex-col shrink-0
+      w-full lg:w-80 bg-surface-base/95 lg:bg-surface-base/90 backdrop-blur-md
+      border-t lg:border-l border-surface-border flex flex-col shrink-0
       overflow-y-auto
       fixed bottom-0 left-0 right-0 z-20 lg:relative
-      shadow-2xl lg:shadow-none
-      transition-all duration-300 ease-in-out
-      ${expanded ? 'max-h-[60vh] lg:max-h-none' : 'max-h-[52px] lg:max-h-none'}
-      rounded-t-2xl lg:rounded-none
+      shadow-elevation-lg lg:shadow-none
+      transition-all duration-300 ease-out-expo
+      ${expanded ? 'max-h-[65vh] lg:max-h-none' : 'max-h-[52px] lg:max-h-none'}
+      rounded-t-3xl lg:rounded-none
+      animate-slide-right
     `}>
-      {/* Mobile drag handle + header */}
-      <div
-        className="lg:hidden flex items-center justify-between p-3 border-b border-gray-800/50 cursor-pointer"
-        onClick={() => setExpanded(e => !e)}
-      >
-        <div className="flex items-center gap-3">
-          {/* Drag indicator */}
-          <div className="flex flex-col items-center gap-0.5">
-            <div className="w-8 h-1 rounded-full bg-gray-700"></div>
-            <div className="w-5 h-1 rounded-full bg-gray-700"></div>
+      {/* Mobile drag handle + header */}        <div
+          className="lg:hidden flex items-center justify-between p-3 border-b border-surface-border cursor-pointer"
+          onClick={() => setExpanded(e => !e)}
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="flex flex-col items-center gap-0.5 shrink-0">
+              <div className="w-8 h-1 rounded-full bg-surface-hover"></div>
+              <div className="w-5 h-1 rounded-full bg-surface-hover"></div>
+            </div>
+            <span className="text-xs text-text-tertiary font-medium truncate">{school.name}</span>
           </div>
-          <span className="text-xs text-gray-400 font-medium">
-            {school.name}
-          </span>
+          <button onClick={(e) => { e.stopPropagation(); onClose(); }} className="icon-btn shrink-0">
+            <i className="icon-x text-base"></i>
+          </button>
         </div>
-        <button onClick={(e) => { e.stopPropagation(); onClose(); }} className="icon-btn">
-          <div className="icon-x text-base"></div>
-        </button>
-      </div>
 
-      {/* Desktop header */}
-      <div className="hidden lg:flex p-4 border-b border-gray-800/50 items-center justify-between">
-        <h3 className="text-sm font-semibold text-white">School Details</h3>
-        <button onClick={onClose} className="icon-btn"><div className="icon-x text-base"></div></button>
-      </div>
+        {/* Desktop header */}
+        <div className="hidden lg:flex p-4 border-b border-surface-border items-center justify-between">
+          <h3 className="text-sm font-semibold text-text-primary flex items-center gap-2">
+            <i className="icon-building-2 text-brand-blue text-sm"></i>
+            School Details
+          </h3>
+          <button onClick={onClose} className="icon-btn"><i className="icon-x text-base"></i></button>
+        </div>
+
+        {/* School name + status row */}
+        <div className="px-4 pt-4 pb-2 border-b border-surface-border">
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <div className="text-base font-bold text-text-primary mb-1 truncate">{school.name}</div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className={`inline-flex text-[10px] font-medium px-2 py-0.5 rounded-full ${hc.bg} ${hc.text} ${hc.border}`}>
+                  <div className="w-1.5 h-1.5 rounded-full mr-1 mt-0.5 shrink-0" style={{ background: hc.color }}></div>
+                  {hc.label} — {school.score}%
+                </span>
+                <span className="text-[10px] text-text-tertiary">{school.phase}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Tabs */}
+        <div className="flex border-b border-surface-border px-4">
+          {TABS.map(t => (
+            <button key={t.id} onClick={() => setTab(t.id)}
+              className={`flex items-center gap-1.5 px-3 py-2.5 text-[10px] font-medium transition-colors ${
+                tab === t.id
+                  ? 'text-brand-blue border-b-2 border-brand-gold -mb-[1px]'
+                  : 'text-text-tertiary hover:text-text-secondary'
+              }`}>
+              <i className={`${t.icon} text-xs`}></i>
+              {t.label}
+            </button>
+          ))}
+        </div>
 
       {/* Content */}
-      <div className="p-4 space-y-4">
-        <div>
-          <div className="text-base font-bold text-white mb-1">{school.name}</div>
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className={`inline-flex text-xs px-2 py-0.5 rounded-full ${hc.bg} ${hc.text} ${hc.border}`}>{hc.label} — {school.score}%</span>
-            <span className="text-xs text-gray-500">{school.phase}</span>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3 text-xs text-gray-400">
-          <div className="glass-panel p-3">
-            <div className="text-white font-bold text-base">{school.capacity?.students || 0}</div>
-            Students
-          </div>
-          <div className="glass-panel p-3">
-            <div className="text-white font-bold text-base">{school.capacity?.teachers || 0}</div>
-            Teachers
-          </div>
-        </div>
-
-        <div className="glass-panel p-3 text-xs text-gray-400">
-          <div className="text-gray-500 mb-1">Student:Teacher Ratio</div>
-          <div className="text-white font-bold text-base">{school.capacity?.ratio || 'N/A'}</div>
-        </div>
-
-        {school.constituency && (
-          <div className="glass-panel p-3 text-xs text-gray-400">
-            <div className="text-gray-500 mb-1">Constituency</div>
-            <div className="text-white font-medium text-xs">{school.constituency}</div>
-          </div>
+      <div className="flex-1 overflow-y-auto p-4 space-y-3 animate-fade-in">
+        {tab === 'overview' && (
+          <>
+            <div className="grid grid-cols-2 gap-2">
+              <div className="glass-panel p-3 text-center">
+                <div className="text-lg font-bold text-text-primary font-mono">{school.capacity?.students || 0}</div>
+                <div className="text-[10px] text-text-tertiary mt-0.5">Students</div>
+              </div>
+              <div className="glass-panel p-3 text-center">
+                <div className="text-lg font-bold text-text-primary font-mono">{school.capacity?.teachers || 0}</div>
+                <div className="text-[10px] text-text-tertiary mt-0.5">Teachers</div>
+              </div>
+            </div>
+            <div className="glass-panel p-3">
+              <div className="flex justify-between items-center">
+                <span className="text-[10px] text-text-tertiary uppercase tracking-wider">Student:Teacher Ratio</span>
+                <span className="text-sm font-bold text-text-primary font-mono">{school.capacity?.ratio || 'N/A'}</span>
+              </div>
+            </div>
+            {school.constituency && (
+              <div className="glass-panel p-3">
+                <div className="flex justify-between items-center">
+                  <span className="text-[10px] text-text-tertiary uppercase tracking-wider">Constituency</span>
+                  <span className="text-xs text-text-primary font-medium">{school.constituency}</span>
+                </div>
+              </div>
+            )}
+            <div className="glass-panel p-3">
+              <div className="flex justify-between items-center">
+                <span className="text-[10px] text-text-tertiary uppercase tracking-wider">Coordinates</span>
+                <span className="text-[10px] text-text-secondary font-mono">{school.lat.toFixed(4)}, {school.lng.toFixed(4)}</span>
+              </div>
+            </div>
+          </>
         )}
 
-        {school.address && (
-          <div className="glass-panel p-3 text-xs text-gray-400">
-            <div className="text-gray-500 mb-1">Address</div>
-            <div className="text-white font-medium text-xs">{school.address}</div>
-          </div>
+        {tab === 'staffing' && (
+          <>
+            <div className="glass-panel p-3">
+              <div className="text-[10px] text-text-tertiary uppercase tracking-wider mb-2">Staff Distribution</div>
+              <div className="space-y-2">
+                <div>
+                  <div className="flex justify-between text-xs mb-1">
+                    <span className="text-text-tertiary">Teachers</span>
+                    <span className="text-text-primary font-semibold">{school.capacity?.teachers || 0}</span>
+                  </div>
+                  <div className="flex justify-between text-xs mb-1">
+                    <span className="text-text-tertiary">Students</span>
+                    <span className="text-text-primary font-semibold">{school.capacity?.students || 0}</span>
+                  </div>
+                  <div className="flex justify-between text-xs mb-1">
+                    <span className="text-text-tertiary">Ratio</span>
+                    <span className={`font-semibold font-mono ${(school.capacity?.ratio || 0) > 40 ? 'text-status-critical' : (school.capacity?.ratio || 0) > 30 ? 'text-status-warning' : 'text-status-good'}`}>
+                      {school.capacity?.ratio || 'N/A'}:1
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </>
         )}
 
-        {school.contact && (
-          <div className="glass-panel p-3 text-xs text-gray-400">
-            <div className="text-gray-500 mb-1">Contact</div>
-            <div className="text-white font-medium text-xs">{school.contact}</div>
-          </div>
+        {tab === 'contact' && (
+          <>
+            {school.address && (
+              <div className="glass-panel p-3">
+                <span className="text-[10px] text-text-tertiary uppercase tracking-wider block mb-1">Address</span>
+                <span className="text-xs text-text-primary">{school.address}</span>
+              </div>
+            )}
+            {school.contact && (
+              <div className="glass-panel p-3">
+                <span className="text-[10px] text-text-tertiary uppercase tracking-wider block mb-1">Contact</span>
+                <span className="text-xs text-text-primary">{school.contact}</span>
+              </div>
+            )}
+            {!school.address && !school.contact && (
+              <div className="flex flex-col items-center justify-center py-8 text-center">
+                <i className="icon-phone-off text-2xl text-text-muted mb-2"></i>
+                <p className="text-xs text-text-tertiary">No contact information available</p>
+              </div>
+            )}
+          </>
         )}
 
-        <div className="glass-panel p-3 text-xs text-gray-400">
-          <div className="text-gray-500 mb-1">Coordinates</div>
-          <div className="text-white font-mono text-xs">{school.lat.toFixed(4)}, {school.lng.toFixed(4)}</div>
+        {/* Actions */}
+        <div className="pt-2 space-y-2">
+          <a href={`/school.html?id=${school.id}`}
+            className="flex items-center justify-center gap-2 w-full px-4 py-2.5 bg-brand-blue hover:bg-brand-blue-deep text-white rounded-xl text-xs font-semibold transition-all shadow-glow-primary">
+            <i className="icon-eye text-sm"></i>
+            View Full Profile
+          </a>
         </div>
-
-        {/* View Full Profile button */}
-        <a
-          href={`/school.html?id=${school.id}`}
-          className="block w-full text-center px-4 py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-sm font-semibold transition-colors"
-        >
-          <div className="icon-eye mr-1.5 inline-block"></div>
-          View Full Profile
-        </a>
       </div>
     </div>
   );

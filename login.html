@@ -5,11 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sign In — KEDIS</title>
     <meta name="description" content="Kericho County Education Management System — Secure Login">
-    <meta name="theme-color" content="#0a0f1a">
+    <meta name="theme-color" content="#080C14">
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" href="/assets/192.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/assets/192.png">
     <link href="/dist/style.css" rel="stylesheet">
+    <script src="/assets/sw-register.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
     <link href="https://unpkg.com/lucide-static@0.516.0/font/lucide.css" rel="stylesheet">
     <script src="assets/auth.js"></script>
@@ -17,42 +18,13 @@
         *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             font-family: 'Inter', sans-serif;
-            background: #0a0f1a;
+            background: #080C14;
             color: #fff;
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
             overflow: hidden;
-        }
-
-        .aurora-container {
-            position: fixed; inset: 0; z-index: 0; overflow: hidden;
-            background: linear-gradient(135deg, #0a0f1a 0%, #0d1525 30%, #0f1a2a 60%, #0a0f1a 100%);
-        }
-        .aurora-band {
-            position: absolute; border-radius: 50%; filter: blur(120px); opacity: 0.3;
-            animation: auroraFloat 18s ease-in-out infinite alternate;
-        }
-        .aurora-band:nth-child(1) {
-            width: 800px; height: 800px;
-            background: radial-gradient(circle, rgba(59,130,246,0.2) 0%, transparent 70%);
-            top: -20%; left: -10%; animation-duration: 22s;
-        }
-        .aurora-band:nth-child(2) {
-            width: 600px; height: 600px;
-            background: radial-gradient(circle, rgba(139,92,246,0.15) 0%, transparent 70%);
-            bottom: -15%; right: -5%; animation-duration: 18s; animation-delay: -6s;
-        }
-        .aurora-band:nth-child(3) {
-            width: 500px; height: 500px;
-            background: radial-gradient(circle, rgba(16,185,129,0.1) 0%, transparent 70%);
-            top: 30%; right: 30%; animation-duration: 25s; animation-delay: -10s;
-        }
-        @keyframes auroraFloat {
-            0% { transform: translate(0, 0) scale(1) rotate(0deg); }
-            50% { transform: translate(40px, -30px) scale(1.05) rotate(2deg); }
-            100% { transform: translate(-40px, 20px) scale(0.95) rotate(-3deg); }
         }
 
         .grid-overlay {
@@ -244,11 +216,23 @@
     </style>
 </head>
 <body>
-<div class="aurora-container">
-    <div class="aurora-band"></div>
-    <div class="aurora-band"></div>
-    <div class="aurora-band"></div>
+<!-- Full-screen background image -->
+<div class="fixed inset-0 z-0">
+    <!-- Background image — covers full screen -->
+    <div class="absolute inset-0 bg-cover bg-center" style="background-image: url('/assets/auth-bg.jpg');"></div>
+    <!-- Subtle dark overlay to tame whites/brightness + color blend to match the dark theme -->
+    <div class="absolute inset-0" style="background: rgba(8,12,20,0.25); mix-blend-mode: multiply;"></div>
+    <!-- Deep vignette — darkens edges, pulls focus to center card -->
+    <div class="absolute inset-0" style="background: radial-gradient(ellipse at 50% 50%, transparent 45%, rgba(10,15,26,0.65) 100%);"></div>
+    <!-- Gentle warm glow from upper-center — highlights the misty quality -->
+    <div class="absolute inset-0" style="background: radial-gradient(ellipse at 50% 10%, rgba(255,230,180,0.12) 0%, transparent 50%);"></div>
+    <!-- Soft cool ambient wash from lower edges to balance -->
+    <div class="absolute inset-0" style="background: radial-gradient(ellipse at 50% 100%, rgba(59,130,246,0.06) 0%, transparent 40%);"></div>
+    <!-- Subtle noise texture -->
+    <div class="absolute inset-0 opacity-[0.030] mix-blend-overlay" style="background-image: url(&quot;data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E&quot;);"></div>
 </div>
+
+<!-- Grid overlay -->
 <div class="grid-overlay"></div>
 
 <div class="relative z-10 w-full flex items-center justify-center px-4">
@@ -257,7 +241,7 @@
         <!-- Brand -->
         <div class="flex items-center gap-3 mb-8">
             <div class="w-10 h-10 rounded-xl overflow-hidden shrink-0" style="box-shadow: 3px 3px 8px rgba(0,0,0,0.3);">
-                <img src="/assets/192.png" alt="KEDIS" class="w-full h-full object-contain" />
+                <img src="/assets/kericho-coat-of-arms.png" alt="Kericho County" class="w-full h-full object-contain" />
             </div>
             <div>
                 <div class="text-sm font-bold text-white tracking-wide">KEDIS</div>
