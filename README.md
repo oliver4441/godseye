@@ -16,11 +16,20 @@ Godseye is a lightweight, no-build dashboard built with React (Babel standalone)
 
 ## Architecture (illustration)
 
+![Architecture](./docs/assets/architecture.png)
+
   [index.html] -> components/*.js (Babel) -> app.js (mounts <App/>)
                   |
                   +-> school.html -> school-app.js (mounts <SchoolApp/>)
 
   api/ (serverless) --> db view `db/school_overview` -> Neon Postgres
+
+
+## Visual flow
+
+![Flow diagram](./docs/assets/flow.svg)
+
+Simple request/response flow: UI → API → DB → UI
 
 ## Deployment
 
