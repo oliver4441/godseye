@@ -46,7 +46,12 @@ function InspectionsView({ schools = [] }) {
   const [sortKey, setSortKey] = useState('date');
   const [sortDir, setSortDir] = useState('desc');
 
-  const inspections = useMemo(() => generateMockInspections(schools), [schools]);
+  // Initialize mock data once using useRef to prevent regeneration on re-renders
+  const inspectionsRef = React.useRef(null);
+  if (!inspectionsRef.current) {
+    inspectionsRef.current = generateMockInspections(schools);
+  }
+  const inspections = inspectionsRef.current;
 
   // Stats
   const stats = useMemo(() => {
@@ -60,6 +65,9 @@ function InspectionsView({ schools = [] }) {
     return { total, completed, pending, overdue, passRate };
   }, [inspections]);
 
+  // Priority order for status sorting (severity-based)
+  const STATUS_PRIORITY = { overdue: 0, pending: 1, scheduled: 2, draft: 3, completed: 4 };
+
   // Filter + sort
   const filtered = useMemo(() => {
     let items = inspections.filter(i => {
@@ -72,7 +80,7 @@ function InspectionsView({ schools = [] }) {
       switch (sortKey) {
         case 'date': va = a.date; vb = b.date; break;
         case 'school': va = a.schoolName; vb = b.schoolName; break;
-        case 'status': va = a.status; vb = b.status; break;
+        case 'status': va = STATUS_PRIORITY[a.status] || 99; vb = STATUS_PRIORITY[b.status] || 99; break;
         case 'score': va = a.score || 0; vb = b.score || 0; break;
         default: va = a.date; vb = b.date;
       }
@@ -205,7 +213,8 @@ function InspectionsView({ schools = [] }) {
                       )}
                     </td>
                     <td className="py-2.5 px-3 text-right">
-                      <button className="text-[10px] text-brand-blue hover:text-brand-blue-deep font-medium transition-colors">
+                      <button onClick={() => window.open('/school.html?id=' + insp.schoolId, '_blank')}
+                        className="text-[10px] text-brand-blue hover:text-brand-blue-deep font-medium transition-colors">
                         View
                       </button>
                     </td>

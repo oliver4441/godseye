@@ -283,11 +283,15 @@ function RadarChart({ schools = [] }) {
   });
 
   const labels = Object.keys(constMap);
-  // Metrics normalized to 0-100 for radar
+  // Metrics normalized to 0-100 for radar comparison
   const scoreMetric = labels.map(c => constMap[c].count > 0 ? Math.round(constMap[c].score / constMap[c].count) : 0);
-  const studentDensity = labels.map(c => constMap[c].count > 0 ? Math.min(100, Math.round((constMap[c].students / constMap[c].count) * 2)) : 0);
+  const avgStudents = labels.map(c => constMap[c].count > 0 ? Math.min(100, Math.round((constMap[c].students / constMap[c].count) * 1.5)) : 0);
   const healthMetric = labels.map(c => constMap[c].count > 0 ? Math.round((constMap[c].good / constMap[c].count) * 100) : 0);
-  const teacherLoad = labels.map(c => constMap[c].teachers > 0 ? Math.min(100, Math.round((constMap[c].students / constMap[c].teachers) * 2.5)) : 0);
+  const avgRatio = labels.map(c => {
+    if (c.teachers === 0 || constMap[c].count === 0) return 0;
+    const ratio = constMap[c].students / constMap[c].teachers;
+    return Math.min(100, Math.round(ratio * 2));
+  });
 
   const radarColors = ['#3B82F6', '#10B981', '#F59E0B', '#8B5CF6', '#D4A853'];
 
@@ -298,10 +302,9 @@ function RadarChart({ schools = [] }) {
     chartRef.current = new window.Chart(ctx, {
       type: 'radar',
       data: {
-        labels: ['Avg Score', 'Student Density', 'Health Index', 'Teacher Load'],
+        labels: ['Avg Score', 'Avg Enrollment', 'Health Index', 'Student:Teacher Ratio'],
         datasets: labels.map((c, i) => ({
-          label: c,
-          data: [scoreMetric[i], studentDensity[i], healthMetric[i], teacherLoad[i]],
+          label: c,              data: [scoreMetric[i], avgStudents[i], healthMetric[i], avgRatio[i]],
           backgroundColor: radarColors[i % radarColors.length] + '20',
           borderColor: radarColors[i % radarColors.length],
           borderWidth: 2,

@@ -4,24 +4,49 @@
 
 A GIS-powered school monitoring dashboard for Kericho County Government — Ministry of Education.
 
-## 📖 Documentation
+## Overview
 
-Full documentation is available in [`docs/README.md`](./docs/README.md).
+Godseye is a lightweight, no-build dashboard built with React (Babel standalone), Tailwind CSS and Leaflet for mapping. Serverless API routes under `api/` provide aggregated school data from a Neon Postgres view (`db/school_overview`). The project runs as static files and is suitable for Vercel deployments.
 
-### Quick Links
+## Quickstart
 
-- [Architecture & Overview](./docs/README.md#architecture)
-- [API Reference](./docs/README.md#api-reference)
-- [Database Schema](./docs/README.md#database-schema)
-- [Authentication](./docs/README.md#authentication)
-- [Deployment Guide](./docs/README.md#deployment)
-- [Component Guide](./docs/README.md#component-guide)
-- [Environment Variables](./docs/README.md#environment-variables)
-- [Security Checklist](./docs/README.md#security-reminders)
-- [Troubleshooting](./docs/README.md#troubleshooting)
+- Local dev: `npm run dev` (runs `npx serve .`) — opens static site and serves `api/*.js` as serverless functions.
+- Pages: `index.html` (map dashboard), `school.html` (school twin), `login.html`.
+- Components load via `<script type="text/babel" src="components/*.js">` and must be included in dependency order.
 
----
+## Architecture (illustration)
 
-**Live:** https://godseye.vercel.app  
-**Stack:** React 18 + Leaflet + Tailwind CSS + Vercel Serverless + Neon Postgres  
-**Status:** Active Development (v1.0.0)
+  [index.html] -> components/*.js (Babel) -> app.js (mounts <App/>)
+                  |
+                  +-> school.html -> school-app.js (mounts <SchoolApp/>)
+
+  api/ (serverless) --> db view `db/school_overview` -> Neon Postgres
+
+## Deployment
+
+- Deploy to Vercel, set `DATABASE_URL` and `PW_B64` (base64-encoded password) in project settings.
+- Keep secrets out of source. The `db/seed_neon.js` and other scripts expect specific env variables.
+
+## Project notes & best practices
+
+- No bundler: maintain script load order in HTML. Prefer small, well-scoped components.
+- CI: `.github/workflows/npm-publish.yml` exists; review before enabling public releases.
+- Security: do NOT commit credentials. Use environment variables for deployment.
+
+## Changes in this PR
+
+- Add a top-level README with architecture & quickstart.
+- Set repository author metadata to the project owner.
+- Remove legacy `trickle/` directory (deprecated docs) per project cleanup.
+
+## Author
+
+Author: oliver4441 (GitHub)
+
+## License
+
+MIT
+
+## Contact
+
+For questions, open an issue or PR at https://github.com/oliver4441/godseye

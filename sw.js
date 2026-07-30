@@ -6,7 +6,7 @@
  * The page checks for SW updates on load and auto-reloads on takeover.
  */
 
-const CACHE_NAME = 'kedis-v20260730';
+const CACHE_NAME = 'kedis-v20260730a';
 
 // ── Static assets to pre-cache on install ─────────────────────
 const PRECACHE_URLS = [
@@ -33,6 +33,7 @@ const PRECACHE_URLS = [
   '/components/KPIWidgets.js',
   '/components/AnalyticsView.js',
   '/components/HRView.js',
+  '/components/InspectionsView.js',
 
   // School-twin components
   '/components/SchoolTopbar.js',
