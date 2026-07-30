@@ -19,7 +19,13 @@
     <link href="https://unpkg.com/lucide-static@0.516.0/font/lucide.css" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+    <script src="https://unpkg.com/fuse.js@7.0.0/dist/fuse.basic.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script src="https://unpkg.com/leaflet-heat@0.2.0/dist/leaflet-heat.js"></script>
     <script src="assets/auth.js"></script>
 
     <style type="text/tailwindcss">
@@ -304,7 +310,10 @@
 
     <script type="text/babel" src="components/Sidebar.js"></script>
     <script type="text/babel" src="components/Topbar.js"></script>
-    <script type="text/babel" src="components/MapArea.js"></script>
+    <script type="text/babel" src="components/Legend.js"></script>
+    <script type="text/babel" src="components/MapToolbar.js"></script>
+    <script type="text/babel" src="components/MapFooter.js"></script>
+    <script type="text/babel" src="components/SpatialView.js"></script>
     <script type="text/babel" src="components/SchoolList.js"></script>
     <script type="text/babel" src="components/RightDrawer.js"></script>
     <script type="text/babel" src="components/KPIWidgets.js"></script>
@@ -312,6 +321,7 @@
     <script type="text/babel" src="components/HRView.js"></script>
     <script type="text/babel" src="components/InspectionsView.js"></script>
     <script type="text/babel" src="components/ReportsView.js"></script>
+    <script type="text/babel" src="components/CRMView.js"></script>
     <script type="text/babel" src="app.js"></script>
     <script>
     // Babel fallback — transform dynamic script tags

@@ -1,5 +1,5 @@
 const { useState, useEffect, useRef, useCallback } = React;
-const VN = { home:'Dashboard', map:'Spatial View', schools:'School Directory', analytics:'Analytics & Intelligence', hr:'Human Resources', inspections:'Inspections', reports:'Reports', alerts:'Alerts', spatial_view:'Spatial View', directory:'School Directory', human_resources:'Human Resources', user_management:'User Management' };
+const VN = { home:'Dashboard', map:'Spatial View', schools:'School Directory', analytics:'Analytics & Intelligence', crm:'CRM Dashboard', hr:'Human Resources', inspections:'Inspections', reports:'Reports', alerts:'Alerts', spatial_view:'Spatial View', directory:'School Directory', human_resources:'Human Resources', user_management:'User Management' };
 
 function Topbar({ view, stats = {}, onMenu, onSearch, onThemeToggle, theme }) {
   const [search, setSearch] = useState('');

@@ -4,6 +4,7 @@ const NAV = [
   { id:'spatial_view', icon:'icon-globe', label:'Spatial View' },
   { id:'directory', icon:'icon-building-2', label:'Directory' },
   { id:'analytics', icon:'icon-chart-column-increasing', label:'Analytics' },
+  { id:'crm', icon:'icon-users', label:'CRM' },
   { id:'human_resources', icon:'icon-users', label:'Human Resources' },
   { id:'inspections', icon:'icon-clipboard-check', label:'Inspections' },
   { id:'reports', icon:'icon-file-text', label:'Reports' },
