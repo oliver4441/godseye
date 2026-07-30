@@ -186,7 +186,10 @@ function App() {
               {view === 'inspections' && (
                 <InspectionsView schools={schools} />
               )}
-              {(view === 'reports' || view === 'alerts' || view === 'user_management') && (
+              {view === 'reports' && (
+                <ReportsView schools={schools} />
+              )}
+              {(view === 'alerts' || view === 'user_management') && (
                 <PlaceholderView view={view} />
               )}
             </div>
@@ -206,8 +209,6 @@ function App() {
 // Placeholder for unimplemented views
 function PlaceholderView({ view }) {
   const config = {
-    inspections: { icon: 'icon-clipboard-check', label: 'Inspection Management', desc: 'Schedule and manage school inspections' },
-    reports: { icon: 'icon-file-text', label: 'Reports Center', desc: 'Generate and export education reports' },
     alerts: { icon: 'icon-bell', label: 'Notifications & Alerts', desc: 'System-wide alerts and notifications' },
     user_management: { icon: 'icon-shield', label: 'User Management', desc: 'Manage system users and permissions' },
   };

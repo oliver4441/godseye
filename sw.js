@@ -34,6 +34,7 @@ const PRECACHE_URLS = [
   '/components/AnalyticsView.js',
   '/components/HRView.js',
   '/components/InspectionsView.js',
+  '/components/ReportsView.js',
 
   // School-twin components
   '/components/SchoolTopbar.js',
