@@ -36,6 +36,10 @@ function App() {
     setTheme(t => t === 'dark' ? 'light' : 'dark');
   }, []);
 
+  // Stable callback — avoids re-running SpatialView's map redraw effect
+  // on every parent render (inline arrows change identity each render).
+  const handleSelectSchool = useCallback((school) => setSelected(school), []);
+
   // Fetch schools data
   useEffect(() => {
     fetch('/api/schools')
@@ -172,10 +176,10 @@ function App() {
           <div className="flex-1 flex flex-col lg:flex-row gap-3 p-3 overflow-hidden">
             <div className="flex flex-col flex-1 relative min-h-0 animate-fade-in" key={view}>
               {view === 'spatial_view' && (
-                <SpatialView schools={schools} constituencies={constituencies} onSelectSchool={s => setSelected(s)} />
+                <SpatialView schools={schools} constituencies={constituencies} onSelectSchool={handleSelectSchool} />
               )}
               {view === 'directory' && (
-                <SchoolList schools={schools} onSelect={s => setSelected(s)} searchQuery={searchQuery} />
+                <SchoolList schools={schools} onSelect={handleSelectSchool} searchQuery={searchQuery} />
               )}
               {view === 'analytics' && (
                 <AnalyticsView schools={schools} constituencies={constituencies} />
