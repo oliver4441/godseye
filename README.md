@@ -44,6 +44,10 @@ Simple request/response flow: UI → API → DB → UI
 
 ## Changes in this PR
 
+- Add a top-level README with architecture & quickstart.
+- Set repository author metadata to the project owner.
+- Remove legacy `trickle/` directory (deprecated docs) per project cleanup.
+
 - Management dashboard overhaul: analytics, search/filter, map legend, mobile drawer, HR view.
 - New views: SpatialView (replaces MapArea); CRM-style view in sidebar/topbar; ReportsView with CSV export, filtering, and data table.
 - Routing: `/api/constituencies` now replaces `/api/constituencies/geo`.
