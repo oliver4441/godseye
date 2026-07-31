@@ -1,34 +1,18 @@
 // KEDIS — User Management (management role only)
 // GET  /api/auth/users — list all users with activity progress
 // POST /api/auth/users — create a new field-agent (or management) account
-// Requires management role (checked via httpOnly JWT cookie).
+// Requires management role (checked via JWT cookie or Bearer token).
 
 import { neon } from '@neondatabase/serverless';
 import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
-
-const JWT_SECRET = process.env.JWT_SECRET || 'kedis-dev-secret-change-in-production';
-const COOKIE_NAME = 'kedis_token';
-
-function readToken(req) {
-  const cookies = (req.headers.cookie || '').split(';').map(c => c.trim());
-  const tokenCookie = cookies.find(c => c.startsWith(COOKIE_NAME + '='));
-  if (!tokenCookie) return null;
-  const token = tokenCookie.split('=')[1];
-  if (!token) return null;
-  try {
-    return jwt.verify(token, JWT_SECRET);
-  } catch {
-    return null;
-  }
-}
+import { verifySession } from '../auth-utils.js';
 
 export default async function handler(req, res) {
   if (!process.env.DATABASE_URL) {
     return res.status(503).json({ error: 'DATABASE_URL not configured' });
   }
 
-  const decoded = readToken(req);
+  const decoded = verifySession(req);
   if (!decoded) {
     return res.status(401).json({ error: 'Not authenticated' });
   }

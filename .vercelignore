@@ -1,0 +1,6 @@
+# Exclude API functions from Vercel (deployed to Cloudflare Workers instead)
+api/
+
+# Exclude Cloudflare Worker files
+worker.js
+wrangler.toml

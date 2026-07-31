@@ -71,9 +71,10 @@ export default async function handler(req, res) {
 
     res.setHeader('Set-Cookie', cookie);
 
-    // Return user info (frontend stores in sessionStorage for sync access)
+     // Return user info + JWT token (frontend stores token for cross-origin API calls)
     res.json({
       status: 'ok',
+      token,
       user: {
         id: user.id,
         email: user.email,

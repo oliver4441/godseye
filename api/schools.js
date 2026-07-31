@@ -3,33 +3,12 @@
 // POST /api/schools  → create a new school
 
 import { neon } from '@neondatabase/serverless';
-import jwt from 'jsonwebtoken';
+import { verifySession } from './auth-utils.js';
 import { META } from './seed-meta.js';
 import { SOURCE_MAP } from './seed-sources.js';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'kedis-dev-secret-change-in-production';
-const COOKIE_NAME = 'kedis_token';
-
 export default async function handler(req, res) {
   const sql = neon(process.env.DATABASE_URL);
-
-  function getTokenFromCookies(req) {
-    const cookies = (req.headers.cookie || '').split(';').map(c => c.trim());
-    const tokenCookie = cookies.find(c => c.startsWith(COOKIE_NAME + '='));
-    if (!tokenCookie) return null;
-    return tokenCookie.split('=')[1];
-  }
-
-  function verifySession(req) {
-    try {
-      const token = getTokenFromCookies(req);
-      if (!token) return null;
-      const decoded = jwt.verify(token, JWT_SECRET);
-      return decoded;
-    } catch (e) {
-      return null;
-    }
-  }
 
   // ── POST: Create a new school ─────────────────────────────
   if (req.method === 'POST') {

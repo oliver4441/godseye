@@ -1,0 +1,222 @@
+// KEDIS — Cloudflare Worker entry point
+// Bundles all API handlers into a single Worker with routing + Express-style req/res adapter.
+// Uses nodejs_compat for Node.js APIs (process, console, Buffer, etc.)
+
+import schoolsHandler from './api/schools.js';
+import constituenciesHandler from './api/constituencies.js';
+import healthHandler from './api/health.js';
+import seedHandler from './api/seed.js';
+import assessmentHandler from './api/assessment.js';
+import uploadHandler from './api/upload.js';
+import authAccountHandler from './api/auth/account.js';
+import authLoginHandler from './api/auth/login.js';
+import authLogoutHandler from './api/auth/logout.js';
+import authMeHandler from './api/auth/me.js';
+import authSetupHandler from './api/auth/setup.js';
+import authUsersHandler from './api/auth/users.js';
+
+const ROUTES = [
+  { path: '/api/schools', handler: schoolsHandler },
+  { path: '/api/constituencies', handler: constituenciesHandler },
+  { path: '/api/constituencies/geo', handler: constituenciesHandler },
+  { path: '/api/health', handler: healthHandler },
+  { path: '/api/seed', handler: seedHandler },
+  { path: '/api/assessment', handler: assessmentHandler },
+  { path: '/api/upload', handler: uploadHandler },
+  { path: '/api/auth/account', handler: authAccountHandler },
+  { path: '/api/auth/login', handler: authLoginHandler },
+  { path: '/api/auth/logout', handler: authLogoutHandler },
+  { path: '/api/auth/me', handler: authMeHandler },
+  { path: '/api/auth/setup', handler: authSetupHandler },
+  { path: '/api/auth/users', handler: authUsersHandler },
+];
+
+function createReqAdapter(request, urlObj) {
+  const headers = {};
+  for (const [key, value] of request.headers.entries()) {
+    headers[key] = value;
+  }
+  const query = {};
+  for (const [key, value] of urlObj.searchParams.entries()) {
+    query[key] = value;
+  }
+  const req = {
+    method: request.method,
+    headers,
+    url: urlObj.pathname + urlObj.search,
+    query,
+    body: null,
+  };
+  return req;
+}
+
+function createResAdapter() {
+  let statusCode = 200;
+  const responseHeaders = {};
+  let bodySent = false;
+  let pendingBody = null;
+
+  const res = {
+    status(code) {
+      statusCode = code;
+      return res;
+    },
+    setHeader(key, value) {
+      responseHeaders[key] = value;
+      return res;
+    },
+    json(data) {
+      if (bodySent) return;
+      responseHeaders['Content-Type'] = responseHeaders['Content-Type'] || 'application/json';
+      pendingBody = JSON.stringify(data);
+      bodySent = true;
+      res._bodySent = true;
+    },
+    send(data) {
+      if (bodySent) return;
+      if (typeof data === 'string') {
+        pendingBody = data;
+        responseHeaders['Content-Type'] = responseHeaders['Content-Type'] || 'text/html';
+      } else if (data && typeof data === 'object') {
+        pendingBody = JSON.stringify(data);
+        responseHeaders['Content-Type'] = responseHeaders['Content-Type'] || 'application/json';
+      } else {
+        pendingBody = String(data);
+        responseHeaders['Content-Type'] = responseHeaders['Content-Type'] || 'text/plain';
+      }
+      bodySent = true;
+      res._bodySent = true;
+    },
+    end(data) {
+      if (bodySent) return;
+      if (data !== undefined) {
+        pendingBody = data;
+        responseHeaders['Content-Type'] = responseHeaders['Content-Type'] || 'text/plain';
+      }
+      bodySent = true;
+      res._bodySent = true;
+    },
+    getHeader(key) {
+      return responseHeaders[key.toLowerCase()] || responseHeaders[key];
+    },
+    get _response() {
+      if (!bodySent) {
+        pendingBody = '';
+        responseHeaders['Content-Type'] = responseHeaders['Content-Type'] || 'text/plain';
+      }
+      return {
+        status: statusCode,
+        headers: responseHeaders,
+        body: pendingBody,
+      };
+    },
+  };
+  return res;
+}
+
+async function parseBody(request) {
+  const contentType = request.headers.get('content-type') || '';
+  if (contentType.includes('application/json')) {
+    try {
+      return await request.json();
+    } catch {
+      return {};
+    }
+  }
+  if (contentType.includes('multipart/form-data') || contentType.includes('application/x-www-form-urlencoded')) {
+    try {
+      const formData = await request.formData();
+      const obj = {};
+      for (const [key, value] of formData.entries()) {
+        if (value instanceof File) {
+          obj[key] = {
+            name: value.name,
+            type: value.type,
+            size: value.size,
+            arrayBuffer: () => value.arrayBuffer(),
+            text: () => value.text(),
+          };
+        } else {
+          obj[key] = value;
+        }
+      }
+      return obj;
+    } catch {
+      return {};
+    }
+  }
+  return {};
+}
+
+export default {
+  async fetch(request, env, ctx) {
+    if (env.DATABASE_URL) process.env.DATABASE_URL = env.DATABASE_URL;
+    if (env.JWT_SECRET) process.env.JWT_SECRET = env.JWT_SECRET;
+    if (env.NEON_API_KEY) process.env.NEON_API_KEY = env.NEON_API_KEY;
+
+    const urlObj = new URL(request.url);
+
+    const corsHeaders = {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization, Cookie',
+      'Access-Control-Allow-Credentials': 'true',
+    };
+
+    if (request.method === 'OPTIONS') {
+      return new Response(null, { status: 204, headers: corsHeaders });
+    }
+
+    const route = ROUTES.find(r => r.path === urlObj.pathname);
+
+    if (!route) {
+      return new Response(JSON.stringify({ error: 'Not Found' }), {
+        status: 404,
+        headers: { 'Content-Type': 'application/json', ...corsHeaders },
+      });
+    }
+
+    const req = createReqAdapter(request, urlObj);
+    const res = createResAdapter();
+
+    try {
+      req.body = await parseBody(request);
+    } catch {
+      req.body = {};
+    }
+
+    let handlerError = null;
+    try {
+      const handlerPromise = route.handler(req, res);
+      if (handlerPromise && typeof handlerPromise.catch === 'function') {
+        await handlerPromise.catch(err => { handlerError = err; });
+      }
+    } catch (err) {
+      handlerError = err;
+    }
+
+    if (handlerError || !res._bodySent) {
+      const status = handlerError ? 500 : (res._response ? res._response.status : 200);
+      const errorBody = handlerError
+        ? { error: handlerError.message || String(handlerError) }
+        : { error: 'No response body was sent' };
+      if (handlerError) {
+        console.error('[worker] Handler error:', handlerError);
+      }
+      return new Response(JSON.stringify(errorBody), {
+        status,
+        headers: { 'Content-Type': 'application/json', ...corsHeaders },
+      });
+    }
+
+    const cfResponse = res._response;
+    const mergedHeaders = new Headers(cfResponse.headers);
+    for (const [k, v] of Object.entries(corsHeaders)) {
+      mergedHeaders.set(k, v);
+    }
+    return new Response(cfResponse.body, {
+      status: cfResponse.status,
+      headers: mergedHeaders,
+    });
+  },
+};

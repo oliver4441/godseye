@@ -64,10 +64,10 @@ function SettingsModal({ open, onClose }) {
 
     setSaving(true);
     try {
-      const res = await fetch('/api/auth/account', {
+      const res = await fetch((window.KEDIS_API_BASE || (window.location.origin.includes('localhost') ? '' : 'https://kedis-api.kipkiruigideon890.workers.dev')) + '/api/auth/account', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', ...(window.kedisAuthHeaders && window.kedisAuthHeaders() || {}) },
+        credentials: 'include',
         body: JSON.stringify({
           currentPassword,
           email: tab === 'account' ? email.trim() : undefined,

@@ -1,0 +1,9 @@
+name = "kedis-api"
+main = "worker.js"
+account_id = "549a05783941248fb5a7f53ede7c54fa"
+
+compatibility_date = "2025-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+[placement]
+mode = "smart"

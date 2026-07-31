@@ -13,6 +13,7 @@
  */
 
 const KEDIS_AUTH_KEY = 'kedis_auth';
+const KEDIS_API_BASE = window.KEDIS_API_BASE || (window.location.origin.includes('localhost') ? '' : 'https://kedis-api.kipkiruigideon890.workers.dev');
 
 function getAuth() {
   try {
@@ -30,6 +31,18 @@ function setAuth(data) {
 function clearAuth() {
   sessionStorage.removeItem(KEDIS_AUTH_KEY);
 }
+
+function authHeaders() {
+  const auth = getAuth();
+  const headers = {};
+  if (auth && auth.token) {
+    headers['Authorization'] = 'Bearer ' + auth.token;
+  }
+  return headers;
+}
+
+// Expose globally so components (loaded as separate <script> tags) can use
+window.kedisAuthHeaders = authHeaders;
 
 /**
  * Check if the user is authenticated (sync — reads sessionStorage).
@@ -88,7 +101,10 @@ function updateAuthUser(user) {
  */
 async function verifySession() {
   try {
-    const res = await fetch('/api/auth/me', { credentials: 'same-origin' });
+    const res = await fetch(KEDIS_API_BASE + '/api/auth/me', {
+      credentials: 'include',
+      headers: authHeaders(),
+    });
     if (!res.ok) throw new Error('Not authenticated');
     const data = await res.json();
     if (data.authenticated && data.user) {
@@ -119,10 +135,10 @@ async function verifySession() {
  */
 async function attemptLoginAPI(email, password) {
   try {
-    const res = await fetch('/api/auth/login', {
+    const res = await fetch(KEDIS_API_BASE + '/api/auth/login', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', ...authHeaders() },
+      credentials: 'include',
       body: JSON.stringify({ email, password }),
     });
 
@@ -132,12 +148,13 @@ async function attemptLoginAPI(email, password) {
       return { success: false, error: data.error || 'Login failed' };
     }
 
-    // Store user info in sessionStorage for sync access
+    // Store user info + JWT token in sessionStorage for cross-origin API calls
     setAuth({
       role: data.user.role,
       authenticated: true,
       email: data.user.email,
       displayName: data.user.displayName,
+      token: data.token,
       timestamp: Date.now(),
     });
 
@@ -150,9 +167,10 @@ async function attemptLoginAPI(email, password) {
 /** Logout — clears server cookie + sessionStorage */
 async function logout() {
   try {
-    await fetch('/api/auth/logout', {
+    await fetch(KEDIS_API_BASE + '/api/auth/logout', {
       method: 'POST',
-      credentials: 'same-origin',
+      credentials: 'include',
+      headers: authHeaders(),
     });
   } catch {
     // Proceed with local logout even if server call fails

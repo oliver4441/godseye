@@ -1,29 +1,17 @@
 // KEDIS — Account management (change email / password)
 // POST /api/auth/account
-// Requires httpOnly JWT cookie.
+// Requires JWT cookie or Bearer token.
 // Body: { currentPassword, email?, newPassword? }
 // Verifies current password, then updates email and/or password hash.
 
 import { neon } from '@neondatabase/serverless';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import { verifySession } from '../auth-utils.js';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'kedis-dev-secret-change-in-production';
 const COOKIE_NAME = 'kedis_token';
 const SESSION_HOURS = 8;
-
-function readToken(req) {
-  const cookies = (req.headers.cookie || '').split(';').map(c => c.trim());
-  const tokenCookie = cookies.find(c => c.startsWith(COOKIE_NAME + '='));
-  if (!tokenCookie) return null;
-  const token = tokenCookie.split('=')[1];
-  if (!token) return null;
-  try {
-    return jwt.verify(token, JWT_SECRET);
-  } catch {
-    return null;
-  }
-}
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -33,7 +21,7 @@ export default async function handler(req, res) {
     return res.status(503).json({ error: 'DATABASE_URL not configured' });
   }
 
-  const decoded = readToken(req);
+  const decoded = verifySession(req);
   if (!decoded) {
     return res.status(401).json({ error: 'Not authenticated' });
   }

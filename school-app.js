@@ -40,7 +40,7 @@ function SchoolApp() {
       return;
     }
 
-    fetch('/api/schools', { credentials: 'same-origin' })
+    fetch((window.KEDIS_API_BASE || (window.location.origin.includes('localhost') ? '' : 'https://kedis-api.kipkiruigideon890.workers.dev')) + '/api/schools', { credentials: 'include', headers: (window.kedisAuthHeaders && window.kedisAuthHeaders()) || {} })
       .then(r => {
         if (!r.ok) throw new Error('API returned ' + r.status);
         return r.json();

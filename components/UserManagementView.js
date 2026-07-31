@@ -20,7 +20,7 @@ function UserManagementView() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch('/api/auth/users', { credentials: 'same-origin' });
+       const res = await fetch((window.KEDIS_API_BASE || (window.location.origin.includes('localhost') ? '' : 'https://kedis-api.kipkiruigideon890.workers.dev')) + '/api/auth/users', { credentials: 'include', headers: (window.kedisAuthHeaders && window.kedisAuthHeaders()) || {} });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to load users');
       setUsers(data.users || []);
@@ -50,10 +50,10 @@ function UserManagementView() {
     }
     setSaving(true);
     try {
-      const res = await fetch('/api/auth/users', {
+      const res = await fetch((window.KEDIS_API_BASE || (window.location.origin.includes('localhost') ? '' : 'https://kedis-api.kipkiruigideon890.workers.dev')) + '/api/auth/users', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', ...(window.kedisAuthHeaders && window.kedisAuthHeaders() || {}) },
+        credentials: 'include',
         body: JSON.stringify(form),
       });
       const data = await res.json();
