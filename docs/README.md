@@ -501,8 +501,8 @@ One-time database seeder. Creates all tables and seeds 1,594 real Kericho school
 
 | Email | Password | Role |
 |-------|----------|------|
-| `admin@gov.ke` | `GoDs3y3!` | Management |
-| `agent@gov.ke` | `F13ldW0rk!` | Field Agent |
+| `admin@gov.ke` | (password via DEFAULT_ADMIN_PASS env var) | Management |
+| `agent@gov.ke` | (password via DEFAULT_AGENT_PASS env var) | Field Agent |
 
 > ⚠️ **Change these immediately for production.**
 
