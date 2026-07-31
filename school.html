@@ -15,8 +15,16 @@
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
     <link href="/dist/style.css" rel="stylesheet">
     <script src="/assets/sw-register.js"></script>
+    <script src="/assets/install-banner.js"></script>
     <link href="https://unpkg.com/lucide-static@0.516.0/font/lucide.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+
+    <style>
+      body { overflow-x: hidden; }
+      @media (max-width: 768px) {
+        body { -webkit-overflow-scrolling: touch; }
+      }
+    </style>
 
     <style>
     @layer theme {

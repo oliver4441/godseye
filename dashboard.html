@@ -62,7 +62,35 @@
     <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
     <script src="https://unpkg.com/leaflet-heat@0.2.0/dist/leaflet-heat.js"></script>
     <script src="assets/auth.js"></script>
+    <script src="assets/install-banner.js"></script>
 
+    <style>
+      /* Mobile-safe-area insets */
+      body { padding-top: env(safe-area-inset-top); }
+      .pb-safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+      .pt-safe-top { padding-top: env(safe-area-inset-top); }
+
+      /* Touch target minimums */
+      .touch-target { min-width: 44px; min-height: 44px; }
+
+      /* Prevent body scroll bleed on mobile when modals/drawers open */
+      .modal-open { overflow: hidden; }
+
+      /* Zoom control — larger hit area on mobile */
+      .leaflet-control-zoom a { min-width: 44px; min-height: 44px; }
+
+      @media (max-width: 639px) {
+        body { overflow-x: hidden; }
+        #root { -webkit-overflow-scrolling: touch; }
+      }
+
+      /* Leaflet map touch targets on mobile */
+      @media (max-width: 639px) {
+        .leaflet-container { touch-action: manipulation; }
+        .leaflet-control-zoom a { min-width: 48px !important; min-height: 48px !important; }
+        .leaflet-popup-content-wrapper { border-radius: 16px !important; }
+      }
+    </style>
     <style>
     @layer base {
         /* ── Design Token System ───────────────────────────────── */

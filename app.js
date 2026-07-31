@@ -21,6 +21,9 @@ function App() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
     try { return localStorage.getItem('kedis-sidebar-collapsed') === '1'; } catch { return false; }
   });
+  const [kpiCollapsed, setKpiCollapsed] = useState(() => {
+    try { return localStorage.getItem('kedis-kpi-collapsed') === '1'; } catch { return false; }
+  });
 
   // Theme toggle
   const getInitialTheme = () => {
@@ -44,6 +47,14 @@ function App() {
     setSidebarCollapsed(c => {
       const next = !c;
       try { localStorage.setItem('kedis-sidebar-collapsed', next ? '1' : '0'); } catch {}
+      return next;
+    });
+  }, []);
+
+  const toggleKPI = useCallback(() => {
+    setKpiCollapsed(c => {
+      const next = !c;
+      try { localStorage.setItem('kedis-kpi-collapsed', next ? '1' : '0'); } catch {}
       return next;
     });
   }, []);
@@ -143,7 +154,7 @@ function App() {
     <div className="h-screen flex flex-col bg-surface-deepest text-text-primary">
       {/* Notification banner */}
       {notification && (
-        <div className={`flex items-center gap-3 px-5 py-2.5 text-xs font-medium shrink-0 animate-slide-up ${
+        <div className={`flex items-center gap-3 px-4 sm:px-5 py-2.5 text-xs font-medium shrink-0 animate-slide-up ${
           notification.type === 'warning'
             ? 'bg-amber-500/10 border-b border-amber-500/20 text-amber-300'
             : notification.type === 'error'
@@ -152,25 +163,27 @@ function App() {
         }`}>
           <i className={`${notification.icon || 'icon-info'} text-sm shrink-0`}></i>
           <span className="flex-1">{notification.message}</span>
-          <button onClick={() => setNotification(null)} className="text-current/60 hover:text-current transition-colors">
+          <button onClick={() => setNotification(null)} className="text-current/60 hover:text-current transition-colors shrink-0 ml-2">
             <i className="icon-x text-xs"></i>
           </button>
         </div>
       )}
 
-      <Topbar
-        view={view}
-        stats={{ schools: schools.length, students: totalStudents, critical: criticalCount }}
-        fetchedAt={data?.fetchedAt}
-        vintage={data?.vintage}
-        onMenu={() => setMenu(m => !m)}
-        onSearch={setSearchQuery}
-        onThemeToggle={toggleTheme}
-        theme={theme}
-        onSettings={() => setSettingsOpen(true)}
-        onSignOut={handleSignOut}
-        onNotifications={() => { setView('alerts'); setMenu(false); setSelected(null); }}
-      />
+       <Topbar
+         view={view}
+         stats={{ schools: schools.length, students: totalStudents, critical: criticalCount }}
+         fetchedAt={data?.fetchedAt}
+         vintage={data?.vintage}
+         onMenu={() => setMenu(m => !m)}
+         onSearch={setSearchQuery}
+         onThemeToggle={toggleTheme}
+         theme={theme}
+         onSettings={() => setSettingsOpen(true)}
+         onSignOut={handleSignOut}
+         onNotifications={() => { setView('alerts'); setMenu(false); setSelected(null); }}
+         kpiCollapsed={kpiCollapsed}
+         onToggleKPI={toggleKPI}
+       />
 
       {/* Account settings modal */}
       <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
@@ -228,8 +241,23 @@ function App() {
         </div>
       </div>
 
-      {/* Bottom KPI bar */}
-      <KPIWidgets schools={schools} nationalBenchmarkRatio={nationalBenchmarkRatio} />
+       {/* Bottom KPI bar — collapsible on mobile */}
+       <div className={`relative transition-all duration-300 ${kpiCollapsed ? 'max-h-0 overflow-hidden' : 'max-h-[200px]'}`}>
+         {!kpiCollapsed && (
+           <KPIWidgets schools={schools} nationalBenchmarkRatio={nationalBenchmarkRatio} />
+         )}
+       </div>
+       {kpiCollapsed && (
+         <button
+           onClick={toggleKPI}
+           className="h-8 w-full flex items-center justify-center gap-1 text-[10px] text-text-tertiary hover:text-text-primary hover:bg-surface-hover border-t border-surface-border transition-colors touch-target"
+           aria-label="Show stats bar"
+           title="Show stats bar"
+         >
+           <i className="icon-chevron-up text-xs"></i>
+           <span>Show stats</span>
+         </button>
+       )}
     </div>
   );
 }

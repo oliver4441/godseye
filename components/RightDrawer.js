@@ -35,9 +35,11 @@ function RightDrawer({ school, onClose }) {
       transition-all duration-300 ease-out-expo
       ${expanded ? 'max-h-[65vh] lg:max-h-none' : 'max-h-[52px] lg:max-h-none'}
       rounded-t-3xl lg:rounded-none
-      animate-slide-right
-    `}>
-      {/* Mobile drag handle + header */}        <div
+       animate-slide-right
+       pb-safe-bottom
+     `}>
+       {/* Mobile drag handle + header */}
+       <div
           className="lg:hidden flex items-center justify-between p-3 border-b border-surface-border cursor-pointer"
           onClick={() => setExpanded(e => !e)}
         >
@@ -78,16 +80,16 @@ function RightDrawer({ school, onClose }) {
           </div>
         </div>
 
-        {/* Tabs */}
-        <div className="flex border-b border-surface-border px-4">
+        {/* Tabs — full width tap targets on mobile, icon + label */}
+        <div className="flex border-b border-surface-border px-2 sm:px-4 overflow-x-auto scrollbar-none">
           {TABS.map(t => (
             <button key={t.id} onClick={() => setTab(t.id)}
-              className={`flex items-center gap-1.5 px-3 py-2.5 text-[10px] font-medium transition-colors ${
+              className={`flex flex-col items-center gap-1.5 px-3 py-2.5 min-w-[64px] text-[9px] sm:text-[10px] font-medium transition-colors touch-target ${
                 tab === t.id
                   ? 'text-brand-blue border-b-2 border-brand-gold -mb-[1px]'
                   : 'text-text-tertiary hover:text-text-secondary'
               }`}>
-              <i className={`${t.icon} text-xs`}></i>
+              <i className={`${t.icon} text-sm`}></i>
               {t.label}
             </button>
           ))}

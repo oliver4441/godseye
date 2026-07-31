@@ -210,6 +210,11 @@ function SpatialView({ schools = [], constituencies = [], onSelectSchool }) {
     // Scale bar (metric) at bottom-left
     L.control.scale({ position: 'bottomleft', imperial: false, maxWidth: 120 }).addTo(map);
 
+    // On mobile, keep the map from being obscured by the bottom toolbar
+    if (window.innerWidth < 640) {
+      map.getContainer().style.paddingBottom = '72px';
+    }
+
     layersRef.current.basemap = L.tileLayer(BASEMAPS.dark.url, { maxZoom: MAP_MAX_ZOOM, maxNativeZoom: BASEMAPS.dark.maxNativeZoom, attribution: BASEMAPS.dark.attribution }).addTo(map);
     layersRef.current.boundaries = L.layerGroup().addTo(map);
     layersRef.current.labels = L.layerGroup().addTo(map);
@@ -695,7 +700,7 @@ function SpatialView({ schools = [], constituencies = [], onSelectSchool }) {
   const totalStudents = schools.reduce((a, s) => a + (s.capacity?.students || 0), 0);
 
   return (
-    <div ref={containerRef} className={`relative flex-1 rounded-xl overflow-hidden bg-surface-deepest transition-all duration-300 ${fullscreen ? 'fixed inset-0 z-50 rounded-none' : ''}`}>
+     <div ref={containerRef} className={`relative flex-1 rounded-xl overflow-hidden bg-surface-deepest transition-all duration-300 ${fullscreen ? 'fixed inset-0 z-50 rounded-none' : ''} touch-action-manipulation`}>
       {/* Loading overlay */}
       {phase === 'LOADING' && (
         <div className="absolute inset-0 z-[2000] bg-surface-deepest/90 backdrop-blur-sm flex flex-col items-center justify-center">
@@ -843,19 +848,19 @@ function SpatialView({ schools = [], constituencies = [], onSelectSchool }) {
         </div>
       )}
 
-      {/* ── Selected school popup indicator ────────────────────────────── */}
-      {selectedSchool && !fullscreen && (
-        <div className="absolute top-16 right-3 z-[1000] animate-slide-right max-w-[calc(100vw-1.5rem)]">
-          <div className="glass-panel-elevated px-3 py-2 flex items-center gap-3 max-w-[260px]">
-            <div className={`w-2 h-2 rounded-full shrink-0 ${selectedSchool.health === 'good' ? 'bg-status-good' : selectedSchool.health === 'critical' ? 'bg-status-critical' : 'bg-status-warning'}`}></div>
-            <div className="flex-1 min-w-0">
-              <div className="text-xs font-medium text-text-primary truncate">{selectedSchool.name}</div>
-              <div className="text-[9px] text-text-tertiary">{selectedSchool.constituency} · Score: {selectedSchool.score}%</div>
-            </div>
-            <button onClick={() => setSelectedSchool(null)} className="text-text-muted hover:text-text-primary"><i className="icon-x text-xs"></i></button>
-          </div>
-        </div>
-      )}
+       {/* ── Selected school popup indicator ────────────────────────────── */}
+       {selectedSchool && !fullscreen && (
+         <div className="absolute top-16 right-3 z-[1000] sm:top-3 sm:right-3 animate-slide-right max-w-[calc(100vw-1.5rem)]">
+           <div className="glass-panel-elevated px-3 py-2 flex items-center gap-3 max-w-[280px] sm:max-w-[320px]">
+             <div className={`w-2.5 h-2.5 rounded-full shrink-0 ${selectedSchool.health === 'good' ? 'bg-status-good' : selectedSchool.health === 'critical' ? 'bg-status-critical' : 'bg-status-warning'}`}></div>
+             <div className="flex-1 min-w-0">
+               <div className="text-xs font-medium text-text-primary truncate">{selectedSchool.name}</div>
+               <div className="text-[9px] text-text-tertiary">{selectedSchool.constituency} · Score: {selectedSchool.score}%</div>
+             </div>
+             <button onClick={() => setSelectedSchool(null)} className="text-text-muted hover:text-text-primary"><i className="icon-x text-xs"></i></button>
+           </div>
+         </div>
+       )}
 
       {/* ── Constituency Drawer ────────────────────────────────────────── */}
       {selectedConstituency && (
