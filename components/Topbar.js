@@ -1,5 +1,16 @@
 const { useState, useEffect, useRef, useCallback } = React;
-const VN = { home:'Dashboard', map:'Spatial View', schools:'School Directory', analytics:'Analytics & Intelligence', crm:'CRM Dashboard', hr:'Human Resources', inspections:'Inspections', reports:'Reports', alerts:'Alerts', spatial_view:'Spatial View', directory:'School Directory', human_resources:'Human Resources', user_management:'User Management' };
+const VN = { home:'Dashboard', map:'School Map', schools:'School Directory', analytics:'Insights & Charts', crm:'Contacts & Partners', hr:'Staff & Teachers', inspections:'Inspections', reports:'Reports', alerts:'Alerts', spatial_view:'School Map', directory:'School Directory', human_resources:'Staff & Teachers', user_management:'Users & Access' };
+const VIEW_DESC = {
+  spatial_view: 'Every school in Kericho County on one map — tap a pin to open its profile.',
+  directory: 'Search and browse all 1,608 schools. Click a row to see full details.',
+  analytics: 'Charts and trends that make the county’s education data easy to read.',
+  crm: 'School contacts and partners, organised as a simple directory.',
+  human_resources: 'Teacher numbers and staffing levels per school.',
+  inspections: 'School visits, facility checks and compliance records.',
+  reports: 'Build, view and export official reports as CSV or PDF.',
+  alerts: 'Schools flagged for urgent attention — see what needs your help.',
+  user_management: 'Add or manage the people who can sign in to KEDIS.',
+};
 
 function Topbar({ view, stats = {}, onMenu, onSearch, onThemeToggle, theme, fetchedAt, vintage, onSettings, onSignOut }) {
   const [search, setSearch] = useState('');
@@ -42,7 +53,10 @@ function Topbar({ view, stats = {}, onMenu, onSearch, onThemeToggle, theme, fetc
           </span>
         )}
         <i className="icon-chevron-right text-text-muted text-[10px] shrink-0"></i>
-        <span className="text-sm text-text-primary font-medium truncate max-w-[160px]">{VN[view] || view}</span>
+        <div className="min-w-0">
+          <span className="block text-sm text-text-primary font-medium truncate max-w-[200px]">{VN[view] || view}</span>
+          <span className="hidden xl:block text-[10px] text-text-tertiary truncate max-w-[340px]">{VIEW_DESC[view] || ''}</span>
+        </div>
       </div>
 
       <div className="relative flex-1 max-w-xs hidden sm:block">

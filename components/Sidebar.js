@@ -1,16 +1,21 @@
 const { useState, useEffect, useRef, useCallback } = React;
 
+// Plain-language navigation — grouped so a non-technical user can find things fast.
+// Each item: id (view), icon, label, plain description shown under the label.
 const NAV = [
-  { id:'spatial_view', icon:'icon-globe', label:'Spatial View' },
-  { id:'directory', icon:'icon-building-2', label:'Directory' },
-  { id:'analytics', icon:'icon-chart-column-increasing', label:'Analytics' },
-  { id:'crm', icon:'icon-users', label:'CRM' },
-  { id:'human_resources', icon:'icon-users', label:'Human Resources' },
-  { id:'inspections', icon:'icon-clipboard-check', label:'Inspections' },
-  { id:'reports', icon:'icon-file-text', label:'Reports' },
-  { id:'alerts', icon:'icon-bell', label:'Alerts' },
-  { id:'user_management', icon:'icon-shield', label:'User Management' },
+  { id:'spatial_view', icon:'icon-globe', label:'School Map', desc:'See every school on a map of Kericho County', group:'Explore' },
+  { id:'directory', icon:'icon-building-2', label:'School Directory', desc:'Search and browse all 1,608 schools', group:'Explore' },
+  { id:'analytics', icon:'icon-chart-column-increasing', label:'Insights & Charts', desc:'Trends, scores and comparisons across the county', group:'Analyse' },
+  { id:'reports', icon:'icon-file-text', label:'Reports', desc:'Build and export official reports', group:'Analyse' },
+  { id:'inspections', icon:'icon-clipboard-check', label:'Inspections', desc:'School visits and facility checks', group:'Operate' },
+  { id:'alerts', icon:'icon-bell', label:'Alerts', desc:'Schools that need attention right now', group:'Operate' },
+  { id:'crm', icon:'icon-users', label:'Contacts & Partners', desc:'School contacts and partner directory', group:'Operate' },
+  { id:'human_resources', icon:'icon-user-check', label:'Staff & Teachers', desc:'Teacher deployment and staffing levels', group:'Operate' },
+  { id:'user_management', icon:'icon-shield', label:'Users & Access', desc:'Manage who can sign in', group:'Administration' },
 ];
+
+const NAV_GROUPS = ['Explore', 'Analyse', 'Operate', 'Administration'];
+const VIEW_DESC = Object.fromEntries(NAV.map(n => [n.id, n.desc]));
 
 function Sidebar({ active, onNav, onSignOut, userRole, collapsed, onToggleCollapsed }) {
   const [open, setOpen] = useState(false);
@@ -99,32 +104,48 @@ function Sidebar({ active, onNav, onSignOut, userRole, collapsed, onToggleCollap
         {/* Navigation */}
         <nav
           ref={listRef}
-          className="flex-1 overflow-y-auto py-3 px-2 space-y-0.5 scrollbar-thin"
+          className="flex-1 overflow-y-auto py-3 px-2 scrollbar-thin"
           onKeyDown={handleKey}
           role="menu"
         >
-          {NAV.map((n, i) => (
-            <button
-              key={n.id}
-              onClick={() => { onNav(n.id); setOpen(false); }}
-              onMouseEnter={() => setFocusIdx(i)}
-              role="menuitem"
-              tabIndex={-1}
-              aria-current={active === n.id ? 'page' : undefined}
-              title={isCollapsed ? n.label : undefined}
-              className={`
-                w-full flex items-center gap-3 ${isCollapsed ? 'px-3 lg:px-2 lg:justify-center' : 'px-3'} py-2.5 text-sm font-medium rounded-lg
-                border-l-2 outline-none transition-all duration-150
-                ${active === n.id
-                  ? 'border-brand-gold bg-brand-gold/10 text-text-primary shadow-glow-gold'
-                  : 'border-transparent text-text-secondary hover:text-text-primary hover:bg-surface-hover'}
-                ${focusIdx === i ? 'ring-1 ring-brand-gold/30' : ''}
-              `}
-            >
-              <i className={`${n.icon} text-base shrink-0 ${active === n.id ? 'text-brand-gold' : ''}`}></i>
-              <span className={`truncate ${isCollapsed ? 'lg:hidden' : 'inline'}`}>{n.label}</span>
-            </button>
-          ))}
+          {NAV_GROUPS.map(group => {
+            const items = NAV.filter(n => n.group === group);
+            return (
+              <div key={group} className="mb-2">
+                <div className={`px-3 pt-1.5 pb-1 text-[9px] font-bold uppercase tracking-widest text-text-muted ${isCollapsed ? 'lg:hidden' : ''}`}>{group}</div>
+                <div className="space-y-0.5">
+                  {items.map((n, j) => {
+                    const i = NAV.indexOf(n);
+                    return (
+                      <button
+                        key={n.id}
+                        onClick={() => { onNav(n.id); setOpen(false); }}
+                        onMouseEnter={() => setFocusIdx(i)}
+                        role="menuitem"
+                        tabIndex={-1}
+                        aria-current={active === n.id ? 'page' : undefined}
+                        title={isCollapsed ? n.label : `${n.label} — ${n.desc}`}
+                        className={`
+                          w-full flex items-start gap-3 ${isCollapsed ? 'px-3 lg:px-2 lg:justify-center lg:items-center' : 'px-3'} py-2.5 text-sm font-medium rounded-lg
+                          border-l-2 outline-none transition-all duration-150
+                          ${active === n.id
+                            ? 'border-brand-gold bg-brand-gold/10 text-text-primary shadow-glow-gold'
+                            : 'border-transparent text-text-secondary hover:text-text-primary hover:bg-surface-hover'}
+                          ${focusIdx === i ? 'ring-1 ring-brand-gold/30' : ''}
+                        `}
+                      >
+                        <i className={`${n.icon} text-base shrink-0 mt-0.5 ${isCollapsed ? 'lg:mt-0' : ''} ${active === n.id ? 'text-brand-gold' : ''}`}></i>
+                        <span className={`flex-1 min-w-0 text-left ${isCollapsed ? 'lg:hidden' : ''}`}>
+                          <span className="block truncate">{n.label}</span>
+                          <span className="block text-[10px] font-normal text-text-tertiary truncate mt-0.5">{n.desc}</span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
         </nav>
 
         {/* User area */}

@@ -2,10 +2,10 @@ const { useState, useEffect, useCallback } = React;
 const { createRoot } = ReactDOM;
 
 const VIEW_LABELS = {
-  spatial_view: 'Spatial View', directory: 'School Directory',
-  analytics: 'Analytics & Intelligence', human_resources: 'Human Resources',
+  spatial_view: 'School Map', directory: 'School Directory',
+  analytics: 'Insights & Charts', human_resources: 'Staff & Teachers', crm: 'Contacts & Partners',
   inspections: 'Inspections', reports: 'Reports',
-  alerts: 'Alerts', user_management: 'User Management',
+  alerts: 'Alerts', user_management: 'Users & Access',
 };
 
 function App() {
@@ -202,6 +202,9 @@ function App() {
               )}
               {view === 'analytics' && (
                 <AnalyticsView schools={schools} constituencies={constituencies} vintage={data?.vintage} />
+              )}
+              {view === 'crm' && (
+                <CRMView schools={schools} />
               )}
               {view === 'human_resources' && (
                 <HRView schools={schools} />

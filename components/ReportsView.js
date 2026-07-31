@@ -194,7 +194,8 @@ function ReportsView({ schools = [], vintage = null }) {
             <i className={`icon-chevron-down text-xs text-text-tertiary transition-transform duration-200 ${showFreshness ? 'rotate-180' : ''}`}></i>
           </button>
           {showFreshness && (
-            <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <>
+              <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2">
               <div className="bg-surface-hover/50 rounded-lg px-3 py-2">
                 <div className="text-[9px] text-text-tertiary uppercase tracking-wider mb-0.5">Base Census</div>
                 <div className="text-sm font-bold text-text-primary">{vintage.baseCensusYear}</div>
@@ -226,7 +227,8 @@ function ReportsView({ schools = [], vintage = null }) {
                 ))}
               </div>
             )}
-          </div>
+            </>
+          )}
         </div>
       )}
 
