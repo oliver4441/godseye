@@ -35,7 +35,7 @@ KEDIS centralizes school performance data, field intelligence, infrastructure da
 
 ### Core Capabilities
 
-- **School Management** — Complete profiles, enrollment data, contact records for all 1,594 schools
+- **School Management** — Complete profiles, enrollment data, contact records for all 1,608 schools
 - **GIS & Mapping** — Interactive Leaflet map with constituency boundaries and color-coded health markers
 - **Performance Analytics** — Academic performance trends, KPI dashboards, health score distribution
 - **Field Inspections** — Mobile-ready assessment forms for field officers to evaluate school conditions
@@ -47,7 +47,7 @@ KEDIS centralizes school performance data, field intelligence, infrastructure da
 
 | Metric | Value |
 |---------|-------|
-| Schools Tracked | 1,594 |
+| Schools Tracked | 1,608 |
 | Constituencies | 6 |
 | Students | ~304,080 |
 | Teachers | ~11,090 |
@@ -154,7 +154,7 @@ After deploying to Vercel, hit the seed endpoint once to populate the database:
 GET https://godseye.vercel.app/api/seed
 ```
 
-This creates all tables (`constituencies`, `schools`, `facilities`, `capacity`, `inspection_log`, `users`) and seeds 1,594 real Kericho County schools (names + GPS coords from the Kenya MOE census) with synthetic facility assessments and capacity data.
+This creates all tables (`constituencies`, `schools`, `facilities`, `capacity`, `inspection_log`, `users`) and seeds 1,608 real Kericho County schools (names + GPS coords: base = Kenya MOE census 2010, plus genuinely-new schools merged from newer sources — MOE 2016 and OpenStreetMap 2026) with synthetic facility assessments and capacity data.
 
 ### Auth Setup
 
@@ -464,7 +464,7 @@ Upload an image to Pinata IPFS.
 
 ### `GET /api/seed`
 
-One-time database seeder. Creates all tables and seeds 1,594 real Kericho schools (with facilities and capacity data). Idempotent.
+One-time database seeder. Creates all tables and seeds 1,608 real Kericho schools (base = Kenya MOE census 2010 + merged newer-source schools; with facilities and capacity data). Idempotent.
 
 ---
 
@@ -644,6 +644,7 @@ Variables must be set in the Vercel project dashboard:
 | `start` | `npm start` | Serve static files + API |
 | `dev` | `npm run dev` | Same as start |
 | `seed:db` | `node db/seed_neon.js` | Seed from local script (requires `PW_B64`) |
+| `seed:gen` | `node db/generate_real_seed.js <census.csv> [--merge=<new-schools.json>]` | Regenerate seed SQL/ESM from census (+ optional newer-source merge) |
 
 ### Running Locally
 
