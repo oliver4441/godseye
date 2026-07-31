@@ -1,0 +1,137 @@
+[
+ {
+  "name": "KAPNDEGE",
+  "phase": "Primary",
+  "constituency": "belgut",
+  "lat": -0.21059,
+  "lng": 35.31505,
+  "address": "KABIANGA",
+  "source": "MOE 2016"
+ },
+ {
+  "name": "KITUMBE",
+  "phase": "Primary",
+  "constituency": "belgut",
+  "lat": -0.43446,
+  "lng": 35.25937,
+  "address": "CHAIK",
+  "source": "MOE 2016"
+ },
+ {
+  "name": "CHEMUMBE",
+  "phase": "Primary",
+  "constituency": "belgut",
+  "lat": -0.41322,
+  "lng": 35.15371,
+  "address": "WALDAI",
+  "source": "MOE 2016"
+ },
+ {
+  "name": "EMMAUS",
+  "phase": "Primary",
+  "constituency": "bureti",
+  "lat": -0.44894,
+  "lng": 35.2051,
+  "address": "LITEIN",
+  "source": "MOE 2016"
+ },
+ {
+  "name": "CHEPLIL",
+  "phase": "Primary",
+  "constituency": "ainamoi",
+  "lat": -0.26167,
+  "lng": 35.29465,
+  "address": "AINAMOI",
+  "source": "MOE 2016"
+ },
+ {
+  "name": "BARSAIYAN",
+  "phase": "Primary",
+  "constituency": "ainamoi",
+  "lat": -0.26634,
+  "lng": 35.25557,
+  "address": "AINAMOI",
+  "source": "MOE 2016"
+ },
+ {
+  "name": "TABET",
+  "phase": "Primary",
+  "constituency": "ainamoi",
+  "lat": -0.31079,
+  "lng": 35.3309,
+  "address": "KAPSAOS",
+  "source": "MOE 2016"
+ },
+ {
+  "name": "TUMAINI",
+  "phase": "Primary",
+  "constituency": "ainamoi",
+  "lat": 0.00336,
+  "lng": 35.50124,
+  "address": "AINAMOI",
+  "source": "MOE 2016"
+ },
+ {
+  "name": "BRAINLAND",
+  "phase": "Primary",
+  "constituency": "kipkelion_east",
+  "lat": -0.19077,
+  "lng": 35.58689,
+  "address": "KEDOWA/KIMUGUL",
+  "source": "MOE 2016"
+ },
+ {
+  "name": "NGENO SAMTO ACADEMY",
+  "phase": "Primary",
+  "constituency": "ainamoi",
+  "lat": -0.28551,
+  "lng": 35.3872,
+  "address": "KAPSAOS",
+  "source": "MOE 2016"
+ },
+ {
+  "name": "KAPLELWO",
+  "phase": "Primary",
+  "constituency": "soin",
+  "lat": -0.40504,
+  "lng": 35.10212,
+  "address": "SIGOWET",
+  "source": "MOE 2016"
+ },
+ {
+  "name": "MONIRE PRIMARY SCHOOL",
+  "phase": "Primary",
+  "constituency": "bureti",
+  "lat": -0.61768,
+  "lng": 35.06321,
+  "address": "TEBESONIK",
+  "source": "MOE 2016"
+ },
+ {
+  "name": "BOITO PRIMARY",
+  "phase": "Primary",
+  "constituency": "bureti",
+  "lat": -0.59393,
+  "lng": 35.23606,
+  "address": "BOITO",
+  "source": "MOE 2016"
+ },
+ {
+  "name": "MARIWA PRIMARY",
+  "phase": "Primary",
+  "constituency": "kipkelion_west",
+  "lat": -0.11433,
+  "lng": 35.24097,
+  "address": "KUNYAK",
+  "source": "MOE 2016"
+ },
+ {
+  "name": "KABIANGEK PRIMARY SCHOOL",
+  "phase": "Primary",
+  "constituency": "bureti",
+  "lat": -0.57864,
+  "lng": 35.20425,
+  "address": "BOITO",
+  "source": "MOE 2016"
+ }
+]

@@ -15,12 +15,19 @@
  *   - KIPKELION census → kipkelion_east (Londiani division) else kipkelion_west.
  *   - Health score / facilities / capacity are synthetic (seeded PRNG) — real names + real GPS coords.
  *
- * Usage: node db/generate_real_seed.js [path-to-census.csv]
+ * Usage: node db/generate_real_seed.js [path-to-census.csv] [--merge=path-to-new-schools.json]
+ *
+ * --merge: optionally append genuinely-new schools from newer sources (e.g. MOE 2016
+ *          / OSM 2026) that are NOT in the 2010 census (deduped by name + coords).
+ *          Existing census schools keep their stable IDs; merged schools get new IDs.
  */
 const fs = require('fs');
 const path = require('path');
 
-const CSV_PATH = process.argv[2] || path.join(__dirname, '..', '.firecrawl', 'kenya-schools.csv');
+const args = process.argv.slice(2);
+const mergeArg = args.find(a => a.startsWith('--merge='));
+const CSV_PATH = (mergeArg ? args.filter(a => a !== mergeArg)[0] : args[0]) || path.join(__dirname, '..', '.firecrawl', 'kenya-schools.csv');
+const MERGE_PATH = mergeArg ? mergeArg.split('=')[1] : null;
 const OUT_SQL = path.join(__dirname, 'seed_kericho_real.sql');
 const OUT_JS = path.join(__dirname, '..', 'api', 'seed-real-data.js');
 
@@ -167,8 +174,65 @@ for (const f of rows) {
   schools.push({ name, phase, constId, lat, lng, address, status });
 }
 
-// Sort for stable output
+// Sort base census schools for stable output (existing IDs remain stable)
 schools.sort((a, b) => a.constId.localeCompare(b.constId) || a.name.localeCompare(b.name));
+
+/* ── Merge genuinely-new schools from newer sources (e.g. MOE 2016 / OSM 2026) ── */
+if (MERGE_PATH && fs.existsSync(MERGE_PATH)) {
+  // Normalize names for dedup: uppercase, strip punctuation AND phase suffixes
+  // (NUR/NURSERY/ECD/PRIMARY/PRI/SCHOOL/SECONDARY/SEC/ACADEMY etc.) so
+  // "KAPNDEGE" and "KAPNDEGE PRIMARY SCHOOL" are treated as the same school.
+  const normName = (n) => String(n || '').toUpperCase()
+    .replace(/\b(NUR|NURSERY|PRE[- ]?(PRIMARY)?|PREP|ECD|E\.?C\.?D(E)?|ECDE|PRIMARY|PRI|SCHOOL|SCH|SECONDARY|SEC|ACADEMY|ACA|ACAD|GIRLS|BOYS|MIXED|DAY|BOARDING|JUNIOR|HIGH)\b/g, ' ')
+    .replace(/[^A-Z0-9]/g, '');
+  // Pick the constituency whose bounds contain the point; fall back to nearest center.
+  const constForCoords = (lat, lng) => {
+    const inBounds = (c) => {
+      const [sw, ne] = c.bounds;
+      return lat >= sw[0] && lat <= ne[0] && lng >= sw[1] && lng <= ne[1];
+    };
+    const hit = CONSTITUENCIES.find(inBounds);
+    if (hit) return hit.id;
+    let best = 'ainamoi', bd = Infinity;
+    for (const c of CONSTITUENCIES) {
+      const [sw, ne] = c.bounds;
+      const d = (lat - (sw[0] + ne[0]) / 2) ** 2 + (lng - (sw[1] + ne[1]) / 2) ** 2;
+      if (d < bd) { bd = d; best = c.id; }
+    }
+    return best;
+  };
+  const baseNames = new Set(schools.map(s => normName(s.name)));
+  const mergeData = JSON.parse(fs.readFileSync(MERGE_PATH, 'utf8'));
+  let merged = 0, skipped = 0;
+  for (const m of mergeData) {
+    const lat = Number(m.lat), lng = Number(m.lng);
+    if (isNaN(lat) || isNaN(lng)) { skipped++; continue; }
+    if (lat < -1 || lat > 0.5 || lng < 34 || lng > 36) { skipped++; continue; }
+    const nm = normName(m.name);
+    if (!nm) { skipped++; continue; }
+    if (baseNames.has(nm)) { skipped++; continue; }                 // same name as a census school
+    const near = schools.some(s => s.lat && s.lng &&
+      Math.abs(s.lat - lat) < 0.005 && Math.abs(s.lng - lng) < 0.005); // ≈500m
+    if (near) { skipped++; continue; }
+    baseNames.add(nm);
+    const claimed = String(m.constituency || '');
+    const constId = CONSTITUENCIES.some(c => c.id === claimed) && constForCoords(lat, lng) === claimed
+      ? claimed               // source assignment matches geometry
+      : constForCoords(lat, lng); // override with bounds-based assignment
+    schools.push({
+      name: String(m.name || '').trim().toUpperCase(),
+      phase: m.phase || 'Primary',
+      constId,
+      lat, lng,
+      address: String(m.address || m.source || '').trim(),
+      status: 'MERGE',
+    });
+    merged++;
+  }
+  console.log(`Merged ${merged} new schools from ${MERGE_PATH} (skipped ${skipped} dup/out-of-range).`);
+} else if (MERGE_PATH) {
+  console.warn(`[warn] --merge path not found: ${MERGE_PATH}`);
+}
 
 // Generate synthetic metrics (deterministic per school)
 const seeded = schools.map((s, idx) => {
@@ -187,7 +251,8 @@ const seeded = schools.map((s, idx) => {
 const esc = (v) => String(v).replace(/'/g, "''");
 const linesOut = [];
 linesOut.push('-- KEDIS — Real Kericho County schools seed');
-linesOut.push('-- Generated from Kenya Ministry of Education school census (2010) — HDX "Kenya Schools"');
+linesOut.push('-- Base: Kenya Ministry of Education school census (2010) — HDX "Kenya Schools"');
+linesOut.push('-- Plus merged new schools from newer sources (MOE 2016 / OSM 2026) when --merge used');
 linesOut.push('-- Real school names + real GPS coordinates. Health/facilities/capacity are synthetic placeholders.');
 linesOut.push('');
 
@@ -231,8 +296,8 @@ fs.writeFileSync(OUT_SQL, linesOut.join('\n') + '\n');
 /* ── Build ESM data module (for api/seed.js) ── */
 const jsLines = [];
 jsLines.push('// GENERATED by db/generate_real_seed.js — do not edit by hand.');
-jsLines.push('// Real Kericho County schools (Kenya MOE census 2010) with real GPS coordinates.');
-jsLines.push('// Health/score/facilities/capacity are synthetic placeholders for demo purposes.');
+jsLines.push('// Real Kericho County schools (base: Kenya MOE census 2010; merged: newer sources).');
+jsLines.push('// Real names + real GPS coordinates. Health/score/facilities/capacity are synthetic placeholders.');
 jsLines.push('');
 jsLines.push('export const CONSTITUENCIES = ' + JSON.stringify(CONSTITUENCIES.map(c => ({ id: c.id, name: c.name, county: 'Kericho', bounds: c.bounds }))) + ';');
 jsLines.push('');

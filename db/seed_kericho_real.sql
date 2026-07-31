@@ -1,5 +1,6 @@
 -- KEDIS — Real Kericho County schools seed
--- Generated from Kenya Ministry of Education school census (2010) — HDX "Kenya Schools"
+-- Base: Kenya Ministry of Education school census (2010) — HDX "Kenya Schools"
+-- Plus merged new schools from newer sources (MOE 2016 / OSM 2026) when --merge used
 -- Real school names + real GPS coordinates. Health/facilities/capacity are synthetic placeholders.
 
 INSERT INTO constituencies (id, name, county, center_lat, center_lng, bounds_sw_lat, bounds_sw_lng, bounds_ne_lat, bounds_ne_lng) VALUES
@@ -1605,7 +1606,21 @@ INSERT INTO schools (id, name, phase, constituency_id, lat, lng, health, score, 
   (1591, 'TULWET ADULT EDUCATIONAL CENTRE', 'Adult Education', 'soin', -0.48667, 35.12919, 'critical', 30, 'TULWET, KELELWA', ''),
   (1592, 'TULWET ECD', 'ECDE', 'soin', -0.48667, 35.12919, 'warning', 67, 'TULWET, KELELWA', ''),
   (1593, 'TULWET PRIMARY SCHOOL', 'Primary', 'soin', -0.48667, 35.12919, 'warning', 50, 'TULWET, KELELWA', ''),
-  (1594, 'TULWET SECONDARY SCHOOL', 'Secondary', 'soin', -0.48575, 35.12912, 'good', 95, 'TULWET, MOSORE', '')
+  (1594, 'TULWET SECONDARY SCHOOL', 'Secondary', 'soin', -0.48575, 35.12912, 'good', 95, 'TULWET, MOSORE', ''),
+  (1595, 'KAPNDEGE', 'Primary', 'kipkelion_west', -0.21059, 35.31505, 'critical', 25, 'KABIANGA', ''),
+  (1596, 'KITUMBE', 'Primary', 'ainamoi', -0.43446, 35.25937, 'warning', 59, 'CHAIK', ''),
+  (1597, 'EMMAUS', 'Primary', 'soin', -0.44894, 35.20510, 'good', 79, 'LITEIN', ''),
+  (1598, 'CHEPLIL', 'Primary', 'kipkelion_west', -0.26167, 35.29465, 'good', 93, 'AINAMOI', ''),
+  (1599, 'BARSAIYAN', 'Primary', 'belgut', -0.26634, 35.25557, 'good', 90, 'AINAMOI', ''),
+  (1600, 'TABET', 'Primary', 'kipkelion_west', -0.31079, 35.33090, 'warning', 52, 'KAPSAOS', ''),
+  (1601, 'TUMAINI', 'Primary', 'kipkelion_east', 0.00336, 35.50124, 'good', 82, 'AINAMOI', ''),
+  (1602, 'BRAINLAND', 'Primary', 'kipkelion_east', -0.19077, 35.58689, 'good', 85, 'KEDOWA/KIMUGUL', ''),
+  (1603, 'NGENO SAMTO ACADEMY', 'Primary', 'kipkelion_west', -0.28551, 35.38720, 'good', 87, 'KAPSAOS', ''),
+  (1604, 'KAPLELWO', 'Primary', 'soin', -0.40504, 35.10212, 'warning', 65, 'SIGOWET', ''),
+  (1605, 'MONIRE PRIMARY SCHOOL', 'Primary', 'bureti', -0.61768, 35.06321, 'critical', 46, 'TEBESONIK', ''),
+  (1606, 'BOITO PRIMARY', 'Primary', 'bureti', -0.59393, 35.23606, 'good', 86, 'BOITO', ''),
+  (1607, 'MARIWA PRIMARY', 'Primary', 'kipkelion_west', -0.11433, 35.24097, 'critical', 30, 'KUNYAK', ''),
+  (1608, 'KABIANGEK PRIMARY SCHOOL', 'Primary', 'bureti', -0.57864, 35.20425, 'warning', 62, 'BOITO', '')
 ON CONFLICT (id) DO NOTHING;
 
 INSERT INTO facilities (school_id, type, rating, notes) VALUES
@@ -6390,7 +6405,49 @@ INSERT INTO facilities (school_id, type, rating, notes) VALUES
   (1593, 'sportsFields', 'critical', 'Land set aside but undeveloped.'),
   (1594, 'classrooms', 'critical', 'Mud walls, dirt floors. Unfit.'),
   (1594, 'washrooms', 'good', 'Separate boys/girls toilets, clean.'),
-  (1594, 'sportsFields', 'good', 'Adequate playground with equipment.')
+  (1594, 'sportsFields', 'good', 'Adequate playground with equipment.'),
+  (1595, 'classrooms', 'good', 'Recently renovated, good condition.'),
+  (1595, 'washrooms', 'warning', 'Only 2 latrines for 200 pupils. Overloaded.'),
+  (1595, 'sportsFields', 'good', 'Level playing field, basic play equipment present.'),
+  (1596, 'classrooms', 'warning', 'Adequate but windows need repairs, some desks broken.'),
+  (1596, 'washrooms', 'good', 'Separate boys/girls toilets, clean.'),
+  (1596, 'sportsFields', 'critical', 'No play area available.'),
+  (1597, 'classrooms', 'warning', 'Minor cracks in walls, functional.'),
+  (1597, 'washrooms', 'warning', 'Pit latrines functional but aging.'),
+  (1597, 'sportsFields', 'good', 'Adequate playground with equipment.'),
+  (1598, 'classrooms', 'warning', 'Minor cracks in walls, functional.'),
+  (1598, 'washrooms', 'good', 'Modern toilets, adequate ratio.'),
+  (1598, 'sportsFields', 'good', 'Level playing field, basic play equipment present.'),
+  (1599, 'classrooms', 'good', 'All classrooms in excellent condition.'),
+  (1599, 'washrooms', 'warning', 'Pit latrines functional but aging.'),
+  (1599, 'sportsFields', 'good', 'Level playing field, basic play equipment present.'),
+  (1600, 'classrooms', 'critical', 'Severe structural damage.'),
+  (1600, 'washrooms', 'good', 'Separate boys/girls toilets, clean.'),
+  (1600, 'sportsFields', 'warning', 'Uneven terrain, limited space.'),
+  (1601, 'classrooms', 'warning', 'Roof patches needed on 2 classrooms.'),
+  (1601, 'washrooms', 'warning', 'Limited toilets, some need repair.'),
+  (1601, 'sportsFields', 'good', 'Adequate playground with equipment.'),
+  (1602, 'classrooms', 'good', 'Recently renovated, good condition.'),
+  (1602, 'washrooms', 'good', 'Flush toilets, running water available.'),
+  (1602, 'sportsFields', 'good', 'Level playing field, basic play equipment present.'),
+  (1603, 'classrooms', 'good', 'Well-maintained. Repainted this term.'),
+  (1603, 'washrooms', 'good', 'Flush toilets, running water available.'),
+  (1603, 'sportsFields', 'good', 'Level playing field, basic play equipment present.'),
+  (1604, 'classrooms', 'critical', 'Severe structural damage.'),
+  (1604, 'washrooms', 'critical', 'No sanitation facility at all.'),
+  (1604, 'sportsFields', 'good', 'Level field with sports equipment.'),
+  (1605, 'classrooms', 'warning', 'Adequate but windows need repairs, some desks broken.'),
+  (1605, 'washrooms', 'warning', 'Limited toilets, some need repair.'),
+  (1605, 'sportsFields', 'critical', 'Land set aside but undeveloped.'),
+  (1606, 'classrooms', 'good', 'All classrooms in excellent condition.'),
+  (1606, 'washrooms', 'critical', 'Pit latrine collapsing. Unhygienic.'),
+  (1606, 'sportsFields', 'good', 'Adequate playground with equipment.'),
+  (1607, 'classrooms', 'warning', 'Minor cracks in walls, functional.'),
+  (1607, 'washrooms', 'critical', 'No functional latrine. Children use bush.'),
+  (1607, 'sportsFields', 'good', 'Level playing field, basic play equipment present.'),
+  (1608, 'classrooms', 'good', 'Recently renovated, good condition.'),
+  (1608, 'washrooms', 'warning', 'Only 2 latrines for 200 pupils. Overloaded.'),
+  (1608, 'sportsFields', 'warning', 'Uneven terrain, limited space.')
 ON CONFLICT DO NOTHING;
 
 INSERT INTO capacity (school_id, students, teachers) VALUES
@@ -7987,7 +8044,21 @@ INSERT INTO capacity (school_id, students, teachers) VALUES
   (1591, 359, 12),
   (1592, 88, 3),
   (1593, 154, 5),
-  (1594, 379, 19)
+  (1594, 379, 19),
+  (1595, 126, 4),
+  (1596, 299, 12),
+  (1597, 483, 18),
+  (1598, 363, 10),
+  (1599, 179, 7),
+  (1600, 141, 7),
+  (1601, 211, 10),
+  (1602, 287, 8),
+  (1603, 288, 8),
+  (1604, 212, 6),
+  (1605, 233, 9),
+  (1606, 266, 11),
+  (1607, 303, 9),
+  (1608, 83, 3)
 ON CONFLICT DO NOTHING;
 
-SELECT setval('schools_id_seq', (SELECT COALESCE(MAX(id), 1594) FROM schools));
+SELECT setval('schools_id_seq', (SELECT COALESCE(MAX(id), 1608) FROM schools));
