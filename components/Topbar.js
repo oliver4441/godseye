@@ -1,7 +1,7 @@
 const { useState, useEffect, useRef, useCallback } = React;
 const VN = { home:'Dashboard', map:'Spatial View', schools:'School Directory', analytics:'Analytics & Intelligence', crm:'CRM Dashboard', hr:'Human Resources', inspections:'Inspections', reports:'Reports', alerts:'Alerts', spatial_view:'Spatial View', directory:'School Directory', human_resources:'Human Resources', user_management:'User Management' };
 
-function Topbar({ view, stats = {}, onMenu, onSearch, onThemeToggle, theme, fetchedAt, onSettings, onSignOut }) {
+function Topbar({ view, stats = {}, onMenu, onSearch, onThemeToggle, theme, fetchedAt, vintage, onSettings, onSignOut }) {
   const [search, setSearch] = useState('');
   const [open, setOpen] = useState(false);
   const [, tick] = useState(0);
@@ -33,6 +33,14 @@ function Topbar({ view, stats = {}, onMenu, onSearch, onThemeToggle, theme, fetc
         <button onClick={onMenu} className="lg:hidden icon-btn" aria-label="Menu"><i className="icon-menu text-lg"></i></button>
         <span className="w-2 h-2 rounded-full bg-status-good pulse-dot shrink-0 hidden lg:block"></span>
         <span className="hidden lg:inline text-[11px] text-text-tertiary whitespace-nowrap">System Online &mdash; last updated {ago}</span>
+        {vintage && (
+          <span
+            title={`Data: ${vintage.baseSource} · ${vintage.mergedSchools} newer-source schools merged (${(vintage.mergedSources || []).join(', ')}) · refreshed ${vintage.lastRefresh}`}
+            className="hidden xl:inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-surface-hover/50 border border-surface-border text-[10px] text-text-tertiary whitespace-nowrap cursor-help transition-colors hover:text-text-secondary hover:border-brand-blue/30">
+            <i className="icon-database text-[10px] text-brand-gold"></i>
+            <span>Census {vintage.baseCensusYear} · {vintage.totalSchools} schools</span>
+          </span>
+        )}
         <i className="icon-chevron-right text-text-muted text-[10px] shrink-0"></i>
         <span className="text-sm text-text-primary font-medium truncate max-w-[160px]">{VN[view] || view}</span>
       </div>

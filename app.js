@@ -162,6 +162,7 @@ function App() {
         view={view}
         stats={{ schools: schools.length, students: totalStudents, critical: criticalCount }}
         fetchedAt={data?.fetchedAt}
+        vintage={data?.vintage}
         onMenu={() => setMenu(m => !m)}
         onSearch={setSearchQuery}
         onThemeToggle={toggleTheme}

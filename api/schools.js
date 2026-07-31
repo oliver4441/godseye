@@ -4,6 +4,7 @@
 
 import { neon } from '@neondatabase/serverless';
 import jwt from 'jsonwebtoken';
+import { META } from './seed-meta.js';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'kedis-dev-secret-change-in-production';
 const COOKIE_NAME = 'kedis_token';
@@ -143,6 +144,8 @@ export default async function handler(req, res) {
 
     const fetchedAt = new Date().toISOString();
     payload.fetchedAt = fetchedAt;
+    // Data vintage — base census year, merged sources, last refresh (from seed-meta.js)
+    payload.vintage = META || null;
 
     res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=60');
     res.setHeader('X-Fetched-At', fetchedAt);

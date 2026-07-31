@@ -14,3 +14,4 @@ assets/godseye-logo.jpg
 .graphify_*
 graphify-out/cost.json
 __pycache__/
+db/new_school_candidates.json
