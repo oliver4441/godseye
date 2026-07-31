@@ -620,7 +620,7 @@ Variables must be set in the Vercel project dashboard:
 
 - **Components are globals** — no imports/exports. Register in HTML in dependency order.
 - **Comment marker `// ponytail:`** — indicates future work / stubs / known limitations
-- **README lives at `trickle/notes/README.md`** — update it when architecture changes
+- **README lives at `omix-designs/notes/README.md`** — update it when architecture changes
 - **No test, lint, or build scripts exist** — CI workflow is release-gated only
 
 ### Adding a New Component

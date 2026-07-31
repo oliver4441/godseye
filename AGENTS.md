@@ -24,6 +24,6 @@ Static React 18 (CDN + Babel standalone) + Tailwind + Leaflet dashboard for Keri
 - `seed_neon.js` reads seed SQL from the **absolute** path `/root/godseye/db/seed_demo.sql` — will not run from another location.
 
 ## Conventions
-- Main README lives at `trickle/notes/README.md` (not repo root). Update it when architecture/features change (per `trickle/rules/readme_rule.md`).
+- Main README lives at `omix-designs/notes/README.md` (not repo root). Update it when architecture/features change (per `omix-designs/rules/readme_rule.md`).
 - `.vercel/` is the local Vercel project link and is gitignored (`.gitignore` lists `node_modules/` and `.vercel`).
 - No package manager lockfile scripts beyond `npx serve`.

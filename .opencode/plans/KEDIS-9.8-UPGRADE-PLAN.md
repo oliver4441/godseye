@@ -430,7 +430,7 @@ When you finish a module, re-score it against the target. If it is below target,
 
 ### 4. Document as you go
 
-Every schema change, every new env var, every architectural decision goes into `docs/`. The `trickle/notes/README.md` rule exists for a reason — keep it updated.
+Every schema change, every new env var, every architectural decision goes into `docs/`. The `omix-designs/notes/README.md` rule exists for a reason — keep it updated.
 
 ---
 
