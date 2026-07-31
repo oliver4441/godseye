@@ -20,6 +20,8 @@ const mod = await import('file://' + join(__dirname, '..', 'api', 'seed-real-dat
 const { SCHOOLS, FACILITIES, CAPACITY, CONSTITUENCIES } = mod;
 const meta = await import('file://' + join(__dirname, '..', 'api', 'seed-meta.js'));
 const BASE_COUNT = (meta.META && meta.META.baseSchools) || 1594;
+const srcMod = await import('file://' + join(__dirname, '..', 'api', 'seed-sources.js'));
+const SOURCE_MAP = srcMod.SOURCE_MAP || {};
 
 let failures = 0;
 const fail = (msg) => { failures++; console.log('  ✗', msg); };
@@ -90,6 +92,20 @@ for (const s of merged) {
   }
 }
 if (merged.length > 0) console.log(`  merged box:   all merged schools inside Kericho County bounds ✓`);
+
+// 5. Per-school source map: every non-census school must have a source entry,
+//    and the map must not reference unknown school ids.
+const knownIds = new Set(SCHOOLS.map(s => s.id));
+let srcMissing = 0, srcUnknown = 0, srcOnBase = 0;
+for (const s of merged) {
+  if (!SOURCE_MAP[s.id]) { srcMissing++; fail(`merged ${s.id} ${s.name} has no source entry in seed-sources.js`); }
+}
+for (const id of Object.keys(SOURCE_MAP)) {
+  const nid = Number(id);
+  if (!knownIds.has(nid)) { srcUnknown++; fail(`seed-sources.js references unknown school id ${id}`); }
+  if (nid <= BASE_COUNT) { srcOnBase++; fail(`seed-sources.js lists census school id ${id} as non-census`); }
+}
+if (!srcMissing && !srcUnknown && !srcOnBase) console.log(`  sources:      source map covers ${merged.length} merged school(s), no unknown/census ids ✓`);
 
 console.log('');
 if (failures) { console.log(`RESULT: ${failures} issue(s) found ✗`); process.exit(1); }

@@ -17,6 +17,12 @@ function SchoolHero({ school }) {
 
   const icon = school.health === 'critical' ? 'icon-triangle-alert' : school.health === 'warning' ? 'icon-alert-circle' : 'icon-check-circle';
 
+  const sourceStyles = {
+    'Census 2010': 'bg-slate-500/10 text-slate-300 border-slate-500/20',
+    'MOE 2016': 'bg-amber-500/10 text-amber-300 border-amber-500/25',
+    'OSM 2026': 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25',
+  };
+
   return (
     <div className="relative" data-name="SchoolHero" data-file="components/SchoolHero.js">
       <div className="h-80 w-full bg-surface-hover relative">
@@ -41,6 +47,11 @@ function SchoolHero({ school }) {
               <span className="px-3 py-1 bg-status-good-bg text-status-good rounded-full text-sm font-medium border border-status-good-border flex items-center">
                 <div className="icon-map-pin mr-1.5 text-xs"></div> GPS Verified
               </span>
+              {school.source && (
+                <span className={`px-3 py-1 ${sourceStyles[school.source] || 'bg-surface-hover text-text-tertiary border-surface-border'} rounded-full text-sm font-medium border flex items-center`} title={`Data source: ${school.source}`}>
+                  <div className="icon-database mr-1.5 text-xs"></div> {school.source}
+                </span>
+              )}
             </div>
             
             <h1 className="text-4xl md:text-5xl font-bold text-white mb-2">{school.name}</h1>

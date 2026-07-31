@@ -67,6 +67,12 @@ if [ "$SCAN" = "1" ]; then
 fi
 
 # ── 3. Regenerate seed ─────────────────────────────────────────────────
+# The generator needs the base census CSV (default .firecrawl/kenya-schools.csv).
+# Fail loudly here (not with a cryptic ENOENT) when the fetch didn't produce it.
+if [ ! -f .firecrawl/kenya-schools.csv ]; then
+  echo "::error::Base census CSV missing (.firecrawl/kenya-schools.csv). Run with --fetch, or set KEDIS_CENSUS_URL. Aborting so the seed is never regenerated from an empty source." >&2
+  exit 1
+fi
 echo "==> Regenerating seed…"
 node db/generate_real_seed.js "${MERGE_ARG}"
 

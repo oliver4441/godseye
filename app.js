@@ -201,7 +201,7 @@ function App() {
                 <SchoolList schools={schools} onSelect={handleSelectSchool} searchQuery={searchQuery} />
               )}
               {view === 'analytics' && (
-                <AnalyticsView schools={schools} constituencies={constituencies} />
+                <AnalyticsView schools={schools} constituencies={constituencies} vintage={data?.vintage} />
               )}
               {view === 'human_resources' && (
                 <HRView schools={schools} />
@@ -210,7 +210,7 @@ function App() {
                 <InspectionsView schools={schools} />
               )}
               {view === 'reports' && (
-                <ReportsView schools={schools} />
+                <ReportsView schools={schools} vintage={data?.vintage} />
               )}
               {view === 'alerts' && (
                 <AlertsView schools={schools} onSelectSchool={handleSelectSchool} />

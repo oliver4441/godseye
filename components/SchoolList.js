@@ -3,6 +3,11 @@ const { useState, useMemo } = React;
 const STATUS_COLORS = { good: '#10B981', warning: '#F59E0B', critical: '#DC2626' };
 const STATUS_LABELS = { good: 'Good', warning: 'Fair', critical: 'Critical' };
 const PAGE_SIZES = [10, 20, 50];
+const SOURCE_STYLES = {
+  'Census 2010': 'bg-slate-500/10 text-slate-400 border-slate-500/20',
+  'MOE 2016': 'bg-amber-500/10 text-amber-300 border-amber-500/25',
+  'OSM 2026': 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25',
+};
 
 function SchoolList({ schools = [], onSelect, searchQuery: externalSearch = '' }) {
   const [sortKey, setSortKey] = useState('name');
@@ -181,7 +186,15 @@ function SchoolList({ schools = [], onSelect, searchQuery: externalSearch = '' }
                   >
                     <td className="py-2.5 px-2">
                       <div className="text-xs text-text-primary group-hover:text-white transition-colors font-medium truncate max-w-[200px]">{s.name}</div>
-                      <div className="text-[10px] text-text-tertiary mt-0.5">{s.phase} &middot; {s.capacity?.students || 0} students</div>
+                      <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                        <span className="text-[10px] text-text-tertiary">{s.phase} &middot; {s.capacity?.students || 0} students</span>
+                        {s.source && (
+                          <span className={`inline-flex items-center px-1.5 py-px rounded border text-[9px] font-medium ${SOURCE_STYLES[s.source] || 'bg-surface-hover text-text-tertiary border-surface-border'}`} title={`Data source: ${s.source}`}>
+                            <i className="icon-database text-[9px] mr-1"></i>
+                            {s.source}
+                          </span>
+                        )}
+                      </div>
                     </td>
                     <td className="py-2.5 px-2 text-xs text-text-tertiary hidden lg:table-cell">{s.phase || '-'}</td>
                     <td className="py-2.5 px-2 text-xs text-text-tertiary hidden md:table-cell">{s.constituency || '-'}</td>

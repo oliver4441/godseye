@@ -1,0 +1,86 @@
+# KEDIS — Automated census refresh
+# Runs monthly (and on demand) to refresh the school census from public sources,
+# regenerate the seed, verify it, and open a PR when the data actually changed.
+#
+# Requires repo variables for the source URLs if the defaults go stale:
+#   KEDIS_CENSUS_URL   (HDX Kenya Schools census CSV)
+#   KEDIS_OSM_URL      (OSM Overpass query for Kericho schools)
+# The workflow degrades gracefully when offline/unreachable sources (skips fetch).
+
+name: Refresh Census
+
+on:
+  schedule:
+    - cron: '0 3 1 * *'   # 1st of every month, 03:00 UTC
+  workflow_dispatch:      # manual trigger: Actions → Refresh Census → Run workflow
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Fetch sources + scan + regenerate + verify
+        env:
+          KEDIS_CENSUS_URL: ${{ vars.KEDIS_CENSUS_URL }}
+          KEDIS_OSM_URL: ${{ vars.KEDIS_OSM_URL }}
+        run: |
+          bash db/refresh_census.sh --fetch --scan
+          # The generator needs the base census CSV; fail loudly (not a cryptic ENOENT)
+          # if the fetch didn't produce it (HDX can rate-limit CI runners).
+          if [ ! -f .firecrawl/kenya-schools.csv ]; then
+            echo "::error::Base census CSV missing after fetch. Set KEDIS_CENSUS_URL or check network. Aborting so the seed is never regenerated from an empty source."
+            exit 1
+          fi
+
+      - name: Check for data changes
+        id: changes
+        run: |
+          # Ignore the mtime-derived lastRefresh stamp; only care about real data diffs.
+          if ! git diff --quiet -- db/seed_kericho_real.sql api/seed-real-data.js; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "Data files changed — will open a PR."
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No data changes — seed is up to date (only the vintage stamp may have moved)."
+          fi
+
+      - name: Open refresh PR
+        if: steps.changes.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          BRANCH="census-refresh-$(date +%Y%m%d)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          # Note: db/new_school_candidates.json is gitignored (human-review artifact) —
+          # the scan step writes it but it must NOT be auto-committed.
+          git add db/seed_kericho_real.sql api/seed-real-data.js api/seed-meta.js api/seed-sources.js db/kericho_new_schools.json
+          if git diff --cached --quiet; then
+            echo "Nothing staged — aborting PR."
+            exit 0
+          fi
+          git commit -m "chore(seed): refresh school census"
+          git push origin "$BRANCH"
+          gh pr create \
+            --base main --head "$BRANCH" \
+            --title "School census refresh — $(date +%Y-%m-%d)" \
+            --body "Automated census refresh from the monthly pipeline.
+
+- Regenerated seed (\`db/seed_kericho_real.sql\` + \`api/seed-real-data.js\`)
+- Updated vintage metadata (\`api/seed-meta.js\` / \`api/seed-sources.js\`)
+- Verification ran via \`db/verify_seed.js\` (counts, coords, constituency assignment, Kericho bounds)
+
+Review the diff and merge; then run \`GET /api/seed?reset=true\` to re-seed Neon."

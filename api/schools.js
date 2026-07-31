@@ -5,6 +5,7 @@
 import { neon } from '@neondatabase/serverless';
 import jwt from 'jsonwebtoken';
 import { META } from './seed-meta.js';
+import { SOURCE_MAP } from './seed-sources.js';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'kedis-dev-secret-change-in-production';
 const COOKIE_NAME = 'kedis_token';
@@ -133,6 +134,7 @@ export default async function handler(req, res) {
         address: s.address,
         contact: s.contact,
         photos: s.photos || '',
+        source: SOURCE_MAP[String(s.id)] || (s.id > (META?.totalSchools || 1608) ? 'Newly Added' : 'Census 2010'),
         facilities: s.facilities,
         capacity: {
           students: s.students,

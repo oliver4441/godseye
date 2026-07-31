@@ -32,8 +32,9 @@ function exportToCSV(headers, rows, filename) {
   URL.revokeObjectURL(url);
 }
 
-function ReportsView({ schools = [] }) {
+function ReportsView({ schools = [], vintage = null }) {
   const [reportType, setReportType] = useState('performance');
+  const [showFreshness, setShowFreshness] = useState(true);
   const [constituencyFilter, setConstituencyFilter] = useState('');
   const [sortOrder, setSortOrder] = useState('all');
   const [isGenerating, setIsGenerating] = useState(false);
@@ -68,6 +69,8 @@ function ReportsView({ schools = [] }) {
     const warning = filtered.filter(s => s.health === 'warning').length;
     const critical = filtered.filter(s => s.health === 'critical').length;
     const avgScore = total > 0 ? Math.round(filtered.reduce((a, s) => a + (s.score || 0), 0) / total) : 0;
+    const bySource = {};
+    filtered.forEach(s => { bySource[s.source || 'Census 2010'] = (bySource[s.source || 'Census 2010'] || 0) + 1; });
 
     const schoolsByPhase = {};
     filtered.forEach(s => {
@@ -80,7 +83,7 @@ function ReportsView({ schools = [] }) {
       return Object.values(fac).some(f => f?.rating === 'critical');
     });
 
-    return { total, students, teachers, ratio, good, warning, critical, avgScore, schoolsByPhase, illHealthCount: illHealth.length };
+    return { total, students, teachers, ratio, good, warning, critical, avgScore, schoolsByPhase, bySource, illHealthCount: illHealth.length };
   }, [filtered]);
 
   // Generate table rows for current report type
@@ -180,6 +183,53 @@ function ReportsView({ schools = [] }) {
 
   return (
     <div className="h-full flex flex-col gap-4 overflow-y-auto scrollbar-thin pr-1 animate-fade-in">
+      {/* Data Freshness — census vintage, sources, refresh date */}
+      {vintage && (
+        <div className="glass-panel p-3 border-brand-gold/15 bg-brand-gold/[0.03]">
+          <button onClick={() => setShowFreshness(s => !s)} className="flex items-center justify-between w-full text-left">
+            <div className="flex items-center gap-2">
+              <i className="icon-database text-sm text-brand-gold"></i>
+              <span className="text-xs font-semibold text-text-primary uppercase tracking-wider">Data Freshness</span>
+            </div>
+            <i className={`icon-chevron-down text-xs text-text-tertiary transition-transform duration-200 ${showFreshness ? 'rotate-180' : ''}`}></i>
+          </button>
+          {showFreshness && (
+            <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div className="bg-surface-hover/50 rounded-lg px-3 py-2">
+                <div className="text-[9px] text-text-tertiary uppercase tracking-wider mb-0.5">Base Census</div>
+                <div className="text-sm font-bold text-text-primary">{vintage.baseCensusYear}</div>
+              </div>
+              <div className="bg-surface-hover/50 rounded-lg px-3 py-2">
+                <div className="text-[9px] text-text-tertiary uppercase tracking-wider mb-0.5">Last Refresh</div>
+                <div className="text-sm font-bold text-text-primary">{vintage.lastRefresh}</div>
+              </div>
+              <div className="bg-surface-hover/50 rounded-lg px-3 py-2">
+                <div className="text-[9px] text-text-tertiary uppercase tracking-wider mb-0.5">Base / Merged</div>
+                <div className="text-sm font-bold text-text-primary">{vintage.baseSchools} + {vintage.mergedSchools}</div>
+              </div>
+              <div className="bg-surface-hover/50 rounded-lg px-3 py-2">
+                <div className="text-[9px] text-text-tertiary uppercase tracking-wider mb-0.5">Sources</div>
+                <div className="flex flex-wrap gap-1 mt-0.5">
+                  {(vintage.mergedSources || []).map(s => (
+                    <span key={s} className="inline-flex items-center px-1.5 py-px rounded border border-surface-border text-[9px] text-text-tertiary">{s}</span>
+                  ))}
+                </div>
+              </div>
+            </div>
+            {Object.keys(report.bySource).length > 1 && (
+              <div className="mt-2.5 flex items-center gap-2 flex-wrap">
+                <span className="text-[9px] text-text-tertiary uppercase tracking-wider">In view:</span>
+                {Object.entries(report.bySource).sort((a, b) => b[1] - a[1]).map(([src, n]) => (
+                  <span key={src} className="inline-flex items-center gap-1 px-1.5 py-px rounded border border-surface-border text-[9px] text-text-tertiary">
+                    <i className="icon-database text-[9px]"></i> {src} × {n}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Report Type Selector */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
         {REPORT_TYPES.map(rt => (

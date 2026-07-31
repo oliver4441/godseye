@@ -1,4 +1,4 @@
-function AnalyticsView({ schools = [], constituencies = [] }) {
+function AnalyticsView({ schools = [], constituencies = [], vintage = null }) {
   const [tab, setTab] = React.useState('distribution');
 
   const total = schools.length;
@@ -62,6 +62,21 @@ function AnalyticsView({ schools = [], constituencies = [] }) {
         {tab === 'radar' && <RadarChart schools={schools} />}
         {tab === 'trends' && <TrendChart schools={schools} />}
       </div>
+
+      {/* Data vintage footer */}
+      {vintage && (
+        <div className="flex items-center justify-between gap-3 px-4 py-2 rounded-lg bg-surface-hover/40 border border-surface-border flex-wrap">
+          <div className="flex items-center gap-2 text-[10px] text-text-tertiary">
+            <i className="icon-database text-xs text-brand-gold"></i>
+            <span>Data vintage: census {vintage.baseCensusYear} &middot; {vintage.baseSchools} base + {vintage.mergedSchools} merged &middot; refreshed {vintage.lastRefresh}</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            {(vintage.mergedSources || []).map(s => (
+              <span key={s} className="inline-flex items-center px-1.5 py-px rounded border border-surface-border text-[9px] text-text-tertiary">{s}</span>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

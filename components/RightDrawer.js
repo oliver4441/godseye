@@ -12,6 +12,12 @@ const TABS = [
   { id: 'contact', label: 'Contact', icon: 'icon-phone' },
 ];
 
+const SOURCE_STYLES = {
+  'Census 2010': 'bg-slate-500/10 text-slate-400 border-slate-500/20',
+  'MOE 2016': 'bg-amber-500/10 text-amber-300 border-amber-500/25',
+  'OSM 2026': 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25',
+};
+
 function RightDrawer({ school, onClose }) {
   const [tab, setTab] = useState('overview');
   const [expanded, setExpanded] = useState(true);
@@ -112,6 +118,17 @@ function RightDrawer({ school, onClose }) {
                 <div className="flex justify-between items-center">
                   <span className="text-[10px] text-text-tertiary uppercase tracking-wider">Constituency</span>
                   <span className="text-xs text-text-primary font-medium">{school.constituency}</span>
+                </div>
+              </div>
+            )}
+            {school.source && (
+              <div className="glass-panel p-3">
+                <div className="flex justify-between items-center gap-2">
+                  <span className="text-[10px] text-text-tertiary uppercase tracking-wider">Data Source</span>
+                  <span className={`inline-flex items-center px-2 py-0.5 rounded border text-[10px] font-medium ${SOURCE_STYLES[school.source] || 'bg-surface-hover text-text-tertiary border-surface-border'}`}>
+                    <i className="icon-database text-[10px] mr-1"></i>
+                    {school.source}
+                  </span>
                 </div>
               </div>
             )}
