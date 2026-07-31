@@ -27,21 +27,30 @@ export default async function handler(req, res) {
     `;
     console.log('[auth/setup] users table ready');
 
-    // Seed admin accounts (if not exist)
-    const adminHash = await bcrypt.hash('GoDs3y3!', 10);
-    const agentHash = await bcrypt.hash('F13ldW0rk!', 10);
+    // Seed admin accounts only if DEFAULT_ADMIN_PASS and DEFAULT_AGENT_PASS are provided.
+    // For security, do not keep default passwords in source. Set the following env vars in deployment:
+    // DEFAULT_ADMIN_PASS and DEFAULT_AGENT_PASS
+    const defaultAdminPass = process.env.DEFAULT_ADMIN_PASS;
+    const defaultAgentPass = process.env.DEFAULT_AGENT_PASS;
 
-    await sql`
-      INSERT INTO users (email, password_hash, role, display_name)
-      VALUES ('admin@gov.ke', ${adminHash}, 'management', 'System Administrator')
-      ON CONFLICT (email) DO NOTHING
-    `;
-    await sql`
-      INSERT INTO users (email, password_hash, role, display_name)
-      VALUES ('agent@gov.ke', ${agentHash}, 'field-agent', 'Field Agent')
-      ON CONFLICT (email) DO NOTHING
-    `;
-    console.log('[auth/setup] admin accounts seeded');
+    if (defaultAdminPass && defaultAgentPass) {
+      const adminHash = await bcrypt.hash(defaultAdminPass, 10);
+      const agentHash = await bcrypt.hash(defaultAgentPass, 10);
+
+      await sql`
+        INSERT INTO users (email, password_hash, role, display_name)
+        VALUES ('admin@gov.ke', ${adminHash}, 'management', 'System Administrator')
+        ON CONFLICT (email) DO NOTHING
+      `;
+      await sql`
+        INSERT INTO users (email, password_hash, role, display_name)
+        VALUES ('agent@gov.ke', ${agentHash}, 'field-agent', 'Field Agent')
+        ON CONFLICT (email) DO NOTHING
+      `;
+      console.log('[auth/setup] admin accounts seeded via env vars');
+    } else {
+      console.warn('[auth/setup] DEFAULT_ADMIN_PASS or DEFAULT_AGENT_PASS not set — skipping default user seed');
+    }
 
     // Verify
     const result = await sql`SELECT COUNT(*)::int AS total FROM users`;

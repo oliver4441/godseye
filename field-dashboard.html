@@ -346,9 +346,13 @@
 </div>
 
 <script>
-(function() {
-    // Auth guard
-    if (!requireAuth(['field-agent'])) return;
+(async function() {
+    // Auth guard — use async guard if available to avoid sessionStorage/server race
+    if (typeof requireAuthAsync === 'function') {
+        if (!(await requireAuthAsync(['field-agent']))) return;
+    } else {
+        if (!requireAuth(['field-agent'])) return;
+    }
 
     const userDisplay = document.getElementById('userDisplay');
     const displayName = getUserDisplayName();

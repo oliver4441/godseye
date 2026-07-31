@@ -66,6 +66,22 @@ function getUserEmail() {
 }
 
 /**
+ * Update the sessionStorage auth record with fresh user data
+ * (e.g. after an email/password change). Merges + refreshes timestamp.
+ */
+function updateAuthUser(user) {
+  const auth = getAuth();
+  if (!auth) return;
+  setAuth({
+    ...auth,
+    email: user.email || auth.email,
+    displayName: user.displayName || auth.displayName,
+    role: user.role || auth.role,
+    timestamp: Date.now(),
+  });
+}
+
+/**
  * Verify session with the server (async — validates JWT cookie).
  * Call on page load to ensure the httpOnly cookie is still valid.
  * Falls back to sessionStorage if server is cold-starting.
@@ -150,20 +166,45 @@ async function logout() {
  * SYNCHRONOUS check — reads sessionStorage.
  * Pair with verifySession() for server-side validation on page load.
  */
-function requireAuth(allowedRoles) {
-  if (!isAuthenticated()) {
+// Async version that attempts server verification before redirecting.
+// Use requireAuthAsync in pages that need a robust guard (recommended).
+async function requireAuthAsync(allowedRoles) {
+  // Fast path: sessionStorage says we're good
+  if (isAuthenticated()) {
+    if (allowedRoles && allowedRoles.length > 0) {
+      const role = getUserRole();
+      if (!allowedRoles.includes(role)) {
+        window.location.href = '/?error=unauthorized';
+        return false;
+      }
+    }
+    return true;
+  }
+
+  // Slow path: verify server-side cookie (could be a cold-start)
+  const user = await verifySession();
+  if (!user) {
     const roleParam = (allowedRoles && allowedRoles.length > 0)
       ? '&role=' + encodeURIComponent(allowedRoles[0])
       : '';
     window.location.href = '/login.html?redirect=' + encodeURIComponent(window.location.pathname) + roleParam;
     return false;
   }
+
+  // If server verified, check role if required
   if (allowedRoles && allowedRoles.length > 0) {
-    const role = getUserRole();
-    if (!allowedRoles.includes(role)) {
+    if (!allowedRoles.includes(user.role)) {
       window.location.href = '/?error=unauthorized';
       return false;
     }
   }
   return true;
+}
+
+// Backwards-compatible synchronous wrapper. Deprecated: prefer requireAuthAsync.
+function requireAuth(allowedRoles) {
+  // Start async verification to avoid the race, but keep the old boolean return for callers
+  requireAuthAsync(allowedRoles).catch(() => {});
+  // Fall back to the synchronous check (may be a race if sessionStorage was not populated yet)
+  return isAuthenticated();
 }

@@ -22,27 +22,31 @@
     // This avoids a large refactor of many components while adopting Lucide as the icon source.
     (function(){
       try {
-        const walk = () => {
-          document.querySelectorAll('[class*="icon-"]').forEach(el => {
+        const walk = (root = document) => {
+          (root.querySelectorAll ? root.querySelectorAll('[class*="icon-"]') : []).forEach(el => {
             const classes = Array.from(el.classList || []);
-            let changed = false;
             classes.forEach(c => {
               const m = c.match(/^icon-(.+)$/);
               if (m) {
                 el.classList.remove(c);
                 el.classList.add('lucide', `lucide-${m[1]}`);
-                changed = true;
               }
             });
-            // some icons are set as text nodes (e.g., <div className="icon-menu">) — nothing to do here.
-            if (changed && el.tagName === 'I') {
-              // lucide font expects <i class="lucide lucide-name"></i>
-            }
           });
         };
         // Run once on DOMContentLoaded and again after a short delay for dynamically injected markup
-        document.addEventListener('DOMContentLoaded', walk);
-        setTimeout(walk, 250);
+        document.addEventListener('DOMContentLoaded', () => walk());
+        setTimeout(() => walk(), 250);
+        // Keep converting icons for views mounted later (Alerts, User Mgmt, Settings, etc.)
+        const mo = new MutationObserver(muts => {
+          muts.forEach(mut => {
+            if (mut.type !== 'childList') return;
+            mut.addedNodes.forEach(n => {
+              if (n.nodeType === 1) walk(n); // element or subtree
+            });
+          });
+        });
+        mo.observe(document.documentElement, { childList: true, subtree: true });
       } catch (e) { console.warn('[icon-shim] error', e); }
     })();
     </script>
@@ -343,10 +347,15 @@
 </head>
 <body>
     <script>
-    // Auth guard — redirect to login if not authenticated
-    if (typeof requireAuth === 'function') {
+    (async function(){
+      // Prefer the async guard to avoid sessionStorage/server race conditions
+      if (typeof requireAuthAsync === 'function') {
+        const ok = await requireAuthAsync(['management']);
+        if (!ok) return;
+      } else if (typeof requireAuth === 'function') {
         requireAuth(['management']);
-    }
+      }
+    })();
     </script>
     <div id="root"></div>
 

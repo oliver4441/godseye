@@ -1,13 +1,14 @@
 const { Client } = require('pg');
 const fs = require('fs');
-const pw = Buffer.from(process.env.PW_B64, 'base64').toString();
+const pw = Buffer.from(process.env.PW_B64 || '', 'base64').toString();
+const seedPath = process.env.SEED_SQL_PATH || require('path').join(__dirname, 'seed_kericho_real.sql');
 
 const client = new Client({
-  host: 'ep-broad-dawn-ai5gthcw-pooler.c-4.us-east-1.aws.neon.tech',
-  database: 'neondb',
-  user: 'neondb_owner',
+  host: process.env.NEON_HOST || 'ep-broad-dawn-ai5gthcw-pooler.c-4.us-east-1.aws.neon.tech',
+  database: process.env.NEON_DATABASE || 'neondb',
+  user: process.env.NEON_USER || 'neondb_owner',
   password: pw,
-  port: 5432,
+  port: process.env.NEON_PORT ? parseInt(process.env.NEON_PORT, 10) : 5432,
   ssl: { rejectUnauthorized: false }
 });
 
@@ -18,23 +19,19 @@ async function main() {
   // Check current state
   let r = await client.query('SELECT COUNT(*) as cnt FROM schools');
   console.log('Current schools:', r.rows[0].cnt);
-  r = await client.query('SELECT COUNT(*) as cnt FROM facilities');
-  console.log('Current facilities:', r.rows[0].cnt);
-  r = await client.query('SELECT COUNT(*) as cnt FROM capacity');
-  console.log('Current capacity:', r.rows[0].cnt);
 
-  // Delete demo schools (IDs > 6) and reseed
-  await client.query('DELETE FROM facilities WHERE school_id > 6');
-  await client.query('DELETE FROM capacity WHERE school_id > 6');
-  await client.query('DELETE FROM schools WHERE id > 6');
-  console.log('Cleared old demo data.');
+  // Clear all data tables before reseeding with real Kericho schools
+  await client.query('DELETE FROM inspection_log');
+  await client.query('DELETE FROM capacity');
+  await client.query('DELETE FROM facilities');
+  await client.query('DELETE FROM schools');
+  await client.query('DELETE FROM constituencies');
+  console.log('Cleared all data tables.');
 
-  // Read seed SQL
-  const sql = fs.readFileSync('/root/godseye/db/seed_demo.sql', 'utf8');
-  
-  // Run it - but it starts with school id 7
+  // Read real seed SQL (generated from Kenya MOE census — real names + real GPS coords)
+  const sql = fs.readFileSync(seedPath, 'utf8');
   await client.query(sql);
-  console.log('Seed applied!');
+  console.log('Real Kericho seed applied!');
 
   r = await client.query('SELECT COUNT(*) as cnt FROM schools');
   console.log('Schools now:', r.rows[0].cnt);

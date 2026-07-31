@@ -2,8 +2,12 @@
 // POST /api/upload with JSON body: { file: "data:image/jpeg;base64,...", filename: "photo.jpg" }
 // Returns { url: "https://gateway.pinata.cloud/ipfs/<hash>" }
 
-const PINATA_API_KEY = 'e189d65c0d8a251358f1';
-const PINATA_API_SECRET = '90279f935b086b3fa8c999566e0cb557d79ed7b06aa85690798e770515d578f8';
+// Use environment variables for Pinata credentials in production.
+const PINATA_API_KEY = process.env.PINATA_API_KEY;
+const PINATA_API_SECRET = process.env.PINATA_API_SECRET;
+if (!PINATA_API_KEY || !PINATA_API_SECRET) {
+  console.warn('[upload] PINATA_API_KEY or PINATA_API_SECRET not set — /api/upload will fail without configured credentials');
+}
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {

@@ -76,7 +76,13 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
 </head>
 <body>
-<script>if(typeof requireAuth==='function'){requireAuth();}</script>
+<script>(async function(){
+  if (typeof requireAuthAsync === 'function') {
+    if (!(await requireAuthAsync())) return;
+  } else if (typeof requireAuth === 'function') {
+    requireAuth();
+  }
+})();</script>
     <div id="root"></div>
     <script type="text/babel" src="components/SchoolTopbar.js"></script>
     <script type="text/babel" src="components/SchoolHero.js"></script>
