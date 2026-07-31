@@ -53,11 +53,11 @@ function KPIWidgets({ schools = [], nationalBenchmarkRatio = 25 }) {
   ];
 
   return (
-    <div className="bg-surface-base/80 backdrop-blur-md border-t border-surface-border shrink-0">
-      <div className="flex items-stretch overflow-x-auto scrollbar-thin">
+    <div className="bg-surface-base/80 backdrop-blur-md border-t border-surface-border shrink-0" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+      <div className="grid grid-cols-2 sm:flex sm:items-stretch sm:overflow-x-auto scrollbar-thin">
         {items.map((k, i) => (
           <div key={k.l}
-            className={`flex flex-col items-center justify-center gap-1 px-4 py-3 min-w-[120px] flex-1 text-center${i < items.length - 1 ? ' border-r border-surface-divider' : ''}`}>
+            className={`flex flex-col items-center justify-center gap-1 px-4 py-3 min-w-[120px] flex-1 text-center${i < items.length - 1 ? ' sm:border-r border-surface-divider' : ''}`}>
             <div className="flex items-center gap-1.5">
               {k.dot && <div className="w-2 h-2 rounded-full shrink-0" style={{ background: k.dot }} />}
               <span className="text-[10px] text-text-tertiary uppercase tracking-wider">{k.l}</span>

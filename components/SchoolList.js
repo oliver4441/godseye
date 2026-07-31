@@ -131,7 +131,7 @@ function SchoolList({ schools = [], onSelect, searchQuery: externalSearch = '' }
       </div>
 
       {/* Filters */}
-      <div className="flex items-center gap-2 px-4 py-2 border-b border-surface-divider shrink-0">
+      <div className="flex items-center gap-2 flex-wrap px-4 py-2 border-b border-surface-divider shrink-0">
         <div className="relative flex-1 max-w-xs">
           <i className="icon-search absolute left-2.5 top-1/2 -translate-y-1/2 text-text-tertiary text-xs pointer-events-none"></i>
           <input value={search} onChange={e => { setSearch(e.target.value); setPage(0); }}
@@ -156,7 +156,7 @@ function SchoolList({ schools = [], onSelect, searchQuery: externalSearch = '' }
       </div>
 
       {/* Table */}
-      <div className="flex-1 overflow-y-auto scrollbar-thin">
+      <div className="flex-1 overflow-x-auto overflow-y-auto scrollbar-thin">
         {paged.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center py-16">
             <i className="icon-search-x text-4xl text-text-muted mb-3"></i>
@@ -165,7 +165,7 @@ function SchoolList({ schools = [], onSelect, searchQuery: externalSearch = '' }
             <button onClick={clearFilters} className="px-4 py-2 bg-surface-hover/60 hover:bg-surface-elevated/60 rounded-lg text-xs text-text-tertiary transition-colors">Clear all filters</button>
           </div>
         ) : (
-          <table className="w-full text-sm">
+          <table className="w-full text-sm min-w-[540px] md:min-w-0">
             <thead className="sticky top-0 bg-surface-deepest z-10">
               <tr className="border-b border-surface-border">
                 <Th k="name" label="School Name" />

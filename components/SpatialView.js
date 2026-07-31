@@ -778,7 +778,7 @@ function SpatialView({ schools = [], constituencies = [], onSelectSchool }) {
       <div className="absolute top-3 right-3 z-[1000] flex items-center gap-2">
         <select value={filterConstituency}
           onChange={e => { setFilterConstituency(e.target.value); setSelectedConstituency(null); }}
-          className="bg-surface-base/90 backdrop-blur-md border border-surface-border-medium rounded-lg px-3 py-2 text-xs text-text-primary focus:outline-none focus:border-brand-blue/40 appearance-none cursor-pointer min-w-[140px] shadow-lg">
+          className="bg-surface-base/90 backdrop-blur-md border border-surface-border-medium rounded-lg px-3 py-2 text-xs text-text-primary focus:outline-none focus:border-brand-blue/40 appearance-none cursor-pointer min-w-[110px] sm:min-w-[140px] max-w-[42vw] shadow-lg">
           <option value="">All Constituencies</option>
           {(constituencies || []).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
@@ -807,8 +807,8 @@ function SpatialView({ schools = [], constituencies = [], onSelectSchool }) {
 
       {/* ── Measure HUD (distance / area) ──────────────────────────────── */}
       {measuring && (
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-[1000] animate-scale-in">
-          <div className="glass-panel-elevated px-3 py-2 flex items-center gap-3 shadow-2xl">
+        <div className="absolute bottom-24 sm:bottom-8 left-1/2 -translate-x-1/2 z-[1000] animate-scale-in w-max max-w-[calc(100vw-1rem)]">
+          <div className="glass-panel-elevated px-3 py-2 flex items-center gap-3 shadow-2xl overflow-x-auto scrollbar-thin">
             <div className="flex bg-surface-hover rounded-lg p-0.5">
               <button onClick={() => setMeasureMode('distance')}
                 className={`px-2.5 py-1 rounded-md text-[10px] font-semibold transition-colors ${measureMode === 'distance' ? 'bg-brand-blue text-white shadow' : 'text-text-tertiary hover:text-text-primary'}`}>
@@ -845,7 +845,7 @@ function SpatialView({ schools = [], constituencies = [], onSelectSchool }) {
 
       {/* ── Selected school popup indicator ────────────────────────────── */}
       {selectedSchool && !fullscreen && (
-        <div className="absolute top-16 right-3 z-[1000] animate-slide-right">
+        <div className="absolute top-16 right-3 z-[1000] animate-slide-right max-w-[calc(100vw-1.5rem)]">
           <div className="glass-panel-elevated px-3 py-2 flex items-center gap-3 max-w-[260px]">
             <div className={`w-2 h-2 rounded-full shrink-0 ${selectedSchool.health === 'good' ? 'bg-status-good' : selectedSchool.health === 'critical' ? 'bg-status-critical' : 'bg-status-warning'}`}></div>
             <div className="flex-1 min-w-0">
@@ -875,7 +875,7 @@ function SpatialView({ schools = [], constituencies = [], onSelectSchool }) {
       {/* ── Fullscreen close button ────────────────────────────────────── */}
       {fullscreen && (
         <button onClick={() => setFullscreen(false)}
-          className="fixed top-20 right-4 z-[2000] w-9 h-9 bg-surface-base/90 backdrop-blur-md border border-surface-border-medium rounded-lg flex items-center justify-center text-text-tertiary hover:text-text-primary hover:bg-surface-hover transition-all shadow-lg">
+          className="fixed top-20 right-4 z-[2000] w-10 h-10 bg-surface-base/90 backdrop-blur-md border border-surface-border-medium rounded-lg flex items-center justify-center text-text-tertiary hover:text-text-primary hover:bg-surface-hover transition-all shadow-lg">
           <i className="icon-x text-sm"></i>
         </button>
       )}

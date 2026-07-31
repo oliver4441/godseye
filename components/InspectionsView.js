@@ -96,6 +96,27 @@ function InspectionsView({ schools = [] }) {
     else { setSortKey(key); setSortDir('asc'); }
   };
 
+  // Export current (filtered) list to CSV
+  const exportCSV = () => {
+    const headers = ['School','Date','Inspector','Type','Status','Result','Score'];
+    const rows = filtered.map(i => [
+      i.schoolName, i.date, i.inspector, i.type,
+      (STATUS_CONFIG[i.status] || {}).label || i.status,
+      i.result || '', i.score ?? ''
+    ]);
+    const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'kedis_inspections.csv'; a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  // Open the field agent portal where a new inspection is created
+  const newInspection = () => {
+    window.open('/field-dashboard.html', '_blank');
+  };
+
   const sortIndicator = (key) => {
     if (sortKey !== key) return '';
     return sortDir === 'asc' ? ' ↑' : ' ↓';
@@ -140,17 +161,17 @@ function InspectionsView({ schools = [] }) {
             <option value="">All Status</option>
             {Object.entries(STATUS_CONFIG).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
           </select>
-          <button className="flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-medium text-text-tertiary hover:text-text-primary bg-surface-hover hover:bg-surface-elevated rounded-lg transition-colors">
+          <button onClick={exportCSV} className="flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-medium text-text-tertiary hover:text-text-primary bg-surface-hover hover:bg-surface-elevated rounded-lg transition-colors">
             <i className="icon-download text-xs"></i>
-            Export
+            Export CSV
           </button>
         </div>
       </div>
 
       {/* Table */}
       <div className="glass-panel p-0 flex-1 overflow-hidden flex flex-col">
-        <div className="flex-1 overflow-y-auto scrollbar-thin">
-          <table className="w-full text-sm">
+        <div className="flex-1 overflow-x-auto overflow-y-auto scrollbar-thin">
+          <table className="w-full text-sm min-w-[760px] md:min-w-0">
             <thead className="sticky top-0 bg-surface-deepest z-10">
               <tr className="border-b border-surface-border">
                 <th onClick={() => toggleSort('school')}
@@ -227,7 +248,7 @@ function InspectionsView({ schools = [] }) {
         {/* Footer */}
         <div className="flex items-center justify-between px-4 py-2.5 border-t border-surface-border shrink-0">
           <span className="text-[10px] text-text-tertiary">{filtered.length} inspection records</span>
-          <button className="flex items-center gap-1.5 px-3 py-1.5 bg-brand-blue hover:bg-brand-blue-deep text-white rounded-lg text-xs font-medium transition-all shadow-glow-primary">
+          <button onClick={newInspection} className="flex items-center gap-1.5 px-3 py-1.5 bg-brand-blue hover:bg-brand-blue-deep text-white rounded-lg text-xs font-medium transition-all shadow-glow-primary">
             <i className="icon-plus text-xs"></i>
             New Inspection
           </button>

@@ -170,7 +170,7 @@ function UserManagementView() {
           <span className="text-[10px] text-text-muted">{users.length} user(s)</span>
         </div>
 
-        <div className="flex-1 overflow-y-auto scrollbar-thin">
+        <div className="flex-1 overflow-x-auto overflow-y-auto scrollbar-thin">
           {loading ? (
             <div className="flex flex-col items-center justify-center py-16 text-center">
               <div className="w-8 h-8 border-2 border-brand-blue border-t-transparent rounded-full animate-spin mb-3"></div>
@@ -190,7 +190,7 @@ function UserManagementView() {
               <p className="text-xs text-text-muted mt-1">Create your first field agent account above.</p>
             </div>
           ) : (
-            <table className="w-full text-sm">
+            <table className="w-full text-sm min-w-[720px] md:min-w-0">
               <thead className="sticky top-0 bg-surface-deepest z-10">
                 <tr className="border-b border-surface-border">
                   {['Agent', 'Email', 'Role', 'Assessments', 'Last Login', 'Joined'].map(h => (

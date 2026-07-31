@@ -12,9 +12,10 @@ const VIEW_DESC = {
   user_management: 'Add or manage the people who can sign in to KEDIS.',
 };
 
-function Topbar({ view, stats = {}, onMenu, onSearch, onThemeToggle, theme, fetchedAt, vintage, onSettings, onSignOut }) {
+function Topbar({ view, stats = {}, onMenu, onSearch, onThemeToggle, theme, fetchedAt, vintage, onSettings, onSignOut, onNotifications }) {
   const [search, setSearch] = useState('');
   const [open, setOpen] = useState(false);
+  const [mobileSearch, setMobileSearch] = useState(false);
   const [, tick] = useState(0);
   const ref = useRef(null);
   // Use server-provided fetchedAt when available so "last updated" reflects API freshness
@@ -39,9 +40,11 @@ function Topbar({ view, stats = {}, onMenu, onSearch, onThemeToggle, theme, fetc
   const clearSearch = useCallback(() => { setSearch(''); onSearch?.(''); }, [onSearch]);
 
   return (
-    <header className="h-14 bg-surface-base/80 backdrop-blur-md border-b border-surface-border flex items-center justify-between px-2.5 lg:px-5 shrink-0 gap-3">
+    <header className="relative h-14 bg-surface-base/80 backdrop-blur-md border-b border-surface-border flex items-center justify-between px-2.5 lg:px-5 shrink-0 gap-2 sm:gap-3">
       <div className="flex items-center gap-2 min-w-0">
         <button onClick={onMenu} className="lg:hidden icon-btn" aria-label="Menu"><i className="icon-menu text-lg"></i></button>
+        {/* Mobile search toggle */}
+        <button onClick={() => setMobileSearch(s => !s)} className="sm:hidden icon-btn" aria-label="Search schools" aria-expanded={mobileSearch}><i className="icon-search text-lg"></i></button>
         <span className="w-2 h-2 rounded-full bg-status-good pulse-dot shrink-0 hidden lg:block"></span>
         <span className="hidden lg:inline text-[11px] text-text-tertiary whitespace-nowrap">System Online &mdash; last updated {ago}</span>
         {vintage && (
@@ -54,7 +57,7 @@ function Topbar({ view, stats = {}, onMenu, onSearch, onThemeToggle, theme, fetc
         )}
         <i className="icon-chevron-right text-text-muted text-[10px] shrink-0"></i>
         <div className="min-w-0">
-          <span className="block text-sm text-text-primary font-medium truncate max-w-[200px]">{VN[view] || view}</span>
+          <span className="block text-sm text-text-primary font-medium truncate max-w-[130px] sm:max-w-[200px]">{VN[view] || view}</span>
           <span className="hidden xl:block text-[10px] text-text-tertiary truncate max-w-[340px]">{VIEW_DESC[view] || ''}</span>
         </div>
       </div>
@@ -71,7 +74,7 @@ function Topbar({ view, stats = {}, onMenu, onSearch, onThemeToggle, theme, fetc
           <i className={`${theme === 'dark' ? 'icon-sun' : 'icon-moon'} text-lg transition-transform duration-300 ${theme === 'dark' ? 'rotate-0' : 'rotate-180'}`}></i>
         </button>
 
-        <button className="icon-btn relative" aria-label="Notifications">
+        <button onClick={onNotifications} className="icon-btn relative" aria-label="Notifications" title="View alerts">
           <i className="icon-bell text-lg"></i>
           {critical > 0 && <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 flex items-center justify-center text-[10px] font-bold text-white bg-status-critical rounded-full px-1 animate-scale-in">{critical > 99 ? '99+' : critical}</span>}
         </button>
@@ -83,8 +86,8 @@ function Topbar({ view, stats = {}, onMenu, onSearch, onThemeToggle, theme, fetc
           </button>
 
           {open && <div className="absolute right-0 top-full mt-2 w-48 glass-panel py-1.5 shadow-elevation-lg z-50 animate-scale-in">
-            <button className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-text-primary hover:bg-surface-hover transition-colors"><i className="icon-user text-sm text-text-tertiary"></i> Profile</button>
-            <button onClick={onSettings} className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-text-primary hover:bg-surface-hover transition-colors"><i className="icon-settings text-sm text-text-tertiary"></i> Settings</button>
+            <button onClick={() => { setOpen(false); onSettings?.(); }} className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-text-primary hover:bg-surface-hover transition-colors"><i className="icon-user text-sm text-text-tertiary"></i> Profile</button>
+            <button onClick={() => { setOpen(false); onSettings?.(); }} className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-text-primary hover:bg-surface-hover transition-colors"><i className="icon-settings text-sm text-text-tertiary"></i> Settings</button>
             {typeof window.kedisInstallReady === 'function' && window.kedisInstallReady() && (
               <button onClick={() => window.kedisPromptInstall && window.kedisPromptInstall()}
                 className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-text-primary hover:bg-surface-hover transition-colors">
@@ -96,6 +99,17 @@ function Topbar({ view, stats = {}, onMenu, onSearch, onThemeToggle, theme, fetc
           </div>}
         </div>
       </div>
+
+      {/* Mobile search bar — slides under the header on small screens */}
+      {mobileSearch && (
+        <div className="absolute left-0 right-0 top-full z-50 px-3 py-2.5 bg-surface-base/95 backdrop-blur-md border-b border-surface-border sm:hidden animate-slide-down">
+          <div className="relative">
+            <i className="icon-search absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary text-sm pointer-events-none"></i>
+            <input autoFocus value={search} onChange={hSearch} placeholder="Search schools..." className="w-full h-10 pl-9 pr-9 bg-surface-hover/60 border border-surface-border-medium rounded-lg text-sm text-text-primary placeholder-text-tertiary focus:outline-none focus:border-brand-blue/50 focus:ring-1 focus:ring-brand-blue/20 transition-all" />
+            {search && <button onClick={clearSearch} className="absolute right-3 top-1/2 -translate-y-1/2 text-text-tertiary hover:text-text-secondary transition-colors"><i className="icon-x text-sm"></i></button>}
+          </div>
+        </div>
+      )}
     </header>
   );
 }

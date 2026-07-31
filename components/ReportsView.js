@@ -348,7 +348,7 @@ function ReportsView({ schools = [], vintage = null }) {
             </button>
           </div>
         </div>
-        <div className="flex-1 overflow-y-auto scrollbar-thin">
+        <div className="flex-1 overflow-x-auto overflow-y-auto scrollbar-thin">
           {tableData.rows.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 text-center">
               <i className="icon-file-text text-3xl text-text-muted mb-3"></i>
@@ -356,7 +356,7 @@ function ReportsView({ schools = [], vintage = null }) {
               <p className="text-xs text-text-muted mt-1">Try changing the constituency filter</p>
             </div>
           ) : (
-            <table className="w-full text-sm">
+            <table className="w-full text-sm min-w-[820px] md:min-w-0">
               <thead className="sticky top-0 bg-surface-deepest z-10">
                 <tr className="border-b border-surface-border">
                   {tableData.headers.map((h, i) => (

@@ -47,7 +47,7 @@ function HRView({ schools = [] }) {
       </div>
 
       {/* ── Tab bar ── */}
-      <div className="flex gap-1 border-b border-surface-border pb-2">
+      <div className="flex gap-1 border-b border-surface-border pb-2 overflow-x-auto scrollbar-thin">
         {[
           { id: 'overview', label: 'Staffing Overview', icon: 'icon-user-cog' },
           { id: 'distribution', label: 'By Constituency', icon: 'icon-chart-bar' },
@@ -55,7 +55,7 @@ function HRView({ schools = [] }) {
         ].map(t => (
           <button key={t.id}
             onClick={() => setTab(t.id)}
-            className={`flex items-center gap-1.5 px-4 py-2 text-xs rounded-t-lg transition-colors ${
+            className={`flex items-center gap-1.5 px-4 py-2 text-xs rounded-t-lg transition-colors whitespace-nowrap ${
               tab === t.id
                 ? 'bg-brand-blue/10 text-brand-blue border-b-2 border-brand-gold'
                 : 'text-text-tertiary hover:text-text-secondary'
@@ -108,8 +108,8 @@ function StaffingOverview({ schools }) {
       </div>
 
       {/* Table */}
-      <div className="flex-1 overflow-y-auto scrollbar-thin">
-        <table className="w-full text-xs">
+      <div className="flex-1 overflow-x-auto overflow-y-auto scrollbar-thin">
+        <table className="w-full text-xs min-w-[560px] md:min-w-0">
           <thead>
             <tr className="text-text-tertiary border-b border-surface-border">
               <th className="text-left py-2 pr-2 font-medium">School</th>

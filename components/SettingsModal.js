@@ -96,12 +96,12 @@ function SettingsModal({ open, onClose }) {
   const labelCls = "block text-[10px] text-text-tertiary uppercase tracking-wider font-semibold mb-1.5";
 
   return (
-    <div className="fixed inset-0 z-[3000] flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-[3000] flex items-end sm:items-center justify-center p-0 sm:p-4">
       {/* Backdrop */}
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose}></div>
 
-      {/* Panel */}
-      <div className="relative w-full max-w-md glass-panel-elevated rounded-2xl overflow-hidden animate-scale-in">
+      {/* Panel — bottom sheet on mobile, centered dialog on sm+ */}
+      <div className="relative w-full max-w-md glass-panel-elevated rounded-t-2xl sm:rounded-2xl max-h-[92vh] overflow-y-auto scrollbar-thin animate-slide-up sm:animate-scale-in pb-[env(safe-area-inset-bottom)] sm:pb-0">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-surface-border">
           <div className="flex items-center gap-2.5">

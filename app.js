@@ -169,30 +169,29 @@ function App() {
         theme={theme}
         onSettings={() => setSettingsOpen(true)}
         onSignOut={handleSignOut}
+        onNotifications={() => { setView('alerts'); setMenu(false); setSelected(null); }}
       />
 
       {/* Account settings modal */}
       <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
 
       <div className="flex flex-1 overflow-hidden">
-        {/* Mobile overlay backdrop */}
-        {menu && (
-          <div className="fixed inset-0 bg-black/60 z-30 lg:hidden" onClick={() => setMenu(false)}></div>
-        )}
-
-        {/* Sidebar */}
-        {menu && (
-          <div className="fixed left-0 top-14 bottom-0 z-40 lg:hidden">
-            <Sidebar active={view} collapsed={sidebarCollapsed} onToggleCollapsed={toggleSidebar} onNav={(v) => { setView(v); setMenu(false); setSelected(null); }} onSignOut={handleSignOut} userRole="management" />
+        {/* Mobile drawer — always mounted so the slide animation plays; app.js owns open state */}
+        <div className={`fixed inset-0 z-40 lg:hidden ${menu ? '' : 'pointer-events-none'}`} aria-hidden={!menu}>
+          {/* Mobile overlay backdrop */}
+          <div className={`absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-300 ${menu ? 'opacity-100' : 'opacity-0'}`} onClick={() => setMenu(false)}></div>
+          {/* Mobile sidebar panel */}
+          <div className="absolute inset-y-0 left-0">
+            <Sidebar active={view} collapsed={sidebarCollapsed} onToggleCollapsed={toggleSidebar} onNav={(v) => { setView(v); setMenu(false); setSelected(null); }} onSignOut={handleSignOut} userRole="management" mobileOpen={menu} onMobileClose={() => setMenu(false)} />
           </div>
-        )}
+        </div>
         <div className="hidden lg:flex">
           <Sidebar active={view} collapsed={sidebarCollapsed} onToggleCollapsed={toggleSidebar} onNav={(v) => { setView(v); setSelected(null); }} onSignOut={handleSignOut} userRole="management" />
         </div>
 
         {/* Main area */}
         <div className="flex-1 flex flex-col overflow-hidden">
-          <div className="flex-1 flex flex-col lg:flex-row gap-3 p-3 overflow-hidden">
+          <div className="flex-1 flex flex-col lg:flex-row gap-3 p-2 sm:p-3 overflow-hidden">
             <div className="flex flex-col flex-1 relative min-h-0 animate-fade-in" key={view}>
               {view === 'spatial_view' && (
                 <SpatialView schools={schools} constituencies={constituencies} onSelectSchool={handleSelectSchool} />
