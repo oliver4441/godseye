@@ -165,7 +165,7 @@
 
     var dismissBtn = root.querySelector('.kedis-install-dismiss');
     dismissBtn.style.cssText = 'width:28px;height:28px;border:none;border-radius:8px;background:rgba(255,255,255,0.05);color:#94a3b8;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition-colors;';
-    dismissBtn.onmouseenter = function () { dismissBtn.style.background = 'rgba(255,255,255,0.08); dismissBtn.style.color = '#e2e8f0'; };
+    dismissBtn.onmouseenter = function () { dismissBtn.style.background = 'rgba(255,255,255,0.08)'; dismissBtn.style.color = '#e2e8f0'; };
     dismissBtn.onmouseleave = function () { dismissBtn.style.background = 'rgba(255,255,255,0.05)'; dismissBtn.style.color = '#94a3b8'; };
     dismissBtn.onclick = function () {
       markDismissed();
