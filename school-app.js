@@ -40,7 +40,7 @@ function SchoolApp() {
       return;
     }
 
-    fetch('/api/schools')
+    fetch('/api/schools', { credentials: 'same-origin' })
       .then(r => {
         if (!r.ok) throw new Error('API returned ' + r.status);
         return r.json();

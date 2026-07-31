@@ -1,12 +1,14 @@
 const { Client } = require('pg');
-const pw = Buffer.from(process.env.PW_B64, 'base64').toString();
+const pw_b64 = process.env.PW_B64;
+if (!pw_b64) { console.error('PW_B64 environment variable is not set. Aborting.'); process.exit(1); }
+const pw = Buffer.from(pw_b64, 'base64').toString();
 
 const client = new Client({
-  host: 'ep-broad-dawn-ai5gthcw-pooler.c-4.us-east-1.aws.neon.tech',
-  database: 'neondb',
-  user: 'neondb_owner',
+  host: process.env.NEON_HOST || 'ep-broad-dawn-ai5gthcw-pooler.c-4.us-east-1.aws.neon.tech',
+  database: process.env.NEON_DATABASE || 'neondb',
+  user: process.env.NEON_USER || 'neondb_owner',
   password: pw,
-  port: 5432,
+  port: process.env.NEON_PORT ? parseInt(process.env.NEON_PORT, 10) : 5432,
   ssl: { rejectUnauthorized: false }
 });
 

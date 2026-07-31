@@ -54,7 +54,7 @@ function App() {
 
   // Fetch schools data
   useEffect(() => {
-    fetch('/api/schools')
+    fetch('/api/schools', { credentials: 'same-origin' })
       .then(r => {
         if (!r.ok) throw new Error('API returned ' + r.status);
         return r.json();
@@ -88,7 +88,7 @@ function App() {
 
   // Sign out
   const handleSignOut = useCallback(() => {
-    fetch('/api/auth/logout', { method: 'POST' })
+    fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' })
       .then(() => { window.location.href = '/login.html'; })
       .catch(() => { window.location.href = '/login.html'; });
   }, []);

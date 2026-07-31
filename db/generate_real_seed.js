@@ -15,11 +15,14 @@
  *   - KIPKELION census → kipkelion_east (Londiani division) else kipkelion_west.
  *   - Health score / facilities / capacity are synthetic (seeded PRNG) — real names + real GPS coords.
  *
- * Usage: node db/generate_real_seed.js [path-to-census.csv] [--merge=path-to-new-schools.json]
+ * Usage: node db/generate_real_seed.js [path-to-census.csv] [--merge=path|none]
  *
- * --merge: optionally append genuinely-new schools from newer sources (e.g. MOE 2016
- *          / OSM 2026) that are NOT in the 2010 census (deduped by name + coords).
- *          Existing census schools keep their stable IDs; merged schools get new IDs.
+ * --merge defaults to db/kericho_new_schools.json so a bare run reproduces the
+ *          committed 1,608-school seed (census 2010 + genuinely-new schools from
+ *          newer sources — MOE 2016 / OSM 2026, deduped by name + coords).
+ *          Pass --merge=<file> to use a different list, or --merge=none to produce
+ *          the pure 2010-census set (1,594). Existing census schools keep their
+ *          stable IDs; merged schools get new IDs.
  */
 const fs = require('fs');
 const path = require('path');
@@ -27,7 +30,13 @@ const path = require('path');
 const args = process.argv.slice(2);
 const mergeArg = args.find(a => a.startsWith('--merge='));
 const CSV_PATH = (mergeArg ? args.filter(a => a !== mergeArg)[0] : args[0]) || path.join(__dirname, '..', '.firecrawl', 'kenya-schools.csv');
-const MERGE_PATH = mergeArg ? mergeArg.split('=')[1] : null;
+// Default to the repo's curated newer-source merge list so a bare regeneration
+// stays consistent with the committed seed (1,608 schools). Pass --merge= to
+// override, or --merge=none to produce the pure 2010-census set (1,594).
+const DEFAULT_MERGE = path.join(__dirname, 'kericho_new_schools.json');
+const MERGE_PATH = mergeArg
+  ? (mergeArg.split('=')[1] === 'none' ? null : mergeArg.split('=')[1])
+  : DEFAULT_MERGE;
 const OUT_SQL = path.join(__dirname, 'seed_kericho_real.sql');
 const OUT_JS = path.join(__dirname, '..', 'api', 'seed-real-data.js');
 

@@ -13,3 +13,4 @@ assets/godseye-logo.jpg
 # graphify knowledge-graph tool output (machine-specific dotfiles stay local)
 .graphify_*
 graphify-out/cost.json
+__pycache__/

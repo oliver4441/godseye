@@ -376,7 +376,7 @@
     // ── Load Schools ─────────────────────────────────────────
     async function loadSchools() {
         try {
-            const res = await fetch('/api/schools');
+            const res = await fetch('/api/schools', { credentials: 'same-origin' });
             if (!res.ok) throw new Error('API error');
             schools = await res.json();
             schools = schools.schools || schools;
@@ -542,6 +542,7 @@
         try {
             const res = await fetch('/api/upload', {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     file: photo.url,
@@ -635,6 +636,7 @@
         try {
             const res = await fetch('/api/assessment', {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload),
             });
@@ -785,6 +787,7 @@
         try {
             const res = await fetch('/api/schools', {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ name, phase, constituencyId, lat, lng, address, contact, students, teachers }),
             });
