@@ -32,14 +32,14 @@ function MapToolbar({
     <div className="absolute top-3 left-3 z-[1000] flex flex-col gap-1.5">
       {/* Search */}
       <button onClick={onSearchToggle}
-        className="w-9 h-9 bg-surface-base/90 backdrop-blur-md border border-surface-border-medium rounded-lg flex items-center justify-center text-text-tertiary hover:text-text-primary hover:bg-surface-hover transition-all shadow-lg"
+        className="w-10 h-10 bg-surface-base/90 backdrop-blur-md border border-surface-border-medium rounded-lg flex items-center justify-center text-text-tertiary hover:text-text-primary hover:bg-surface-hover transition-all shadow-lg"
         title="Search (Ctrl+K)">
         <i className="icon-search text-sm"></i>
       </button>
 
       {/* Fullscreen */}
       <button onClick={onFullscreenToggle}
-        className="w-9 h-9 bg-surface-base/90 backdrop-blur-md border border-surface-border-medium rounded-lg flex items-center justify-center text-text-tertiary hover:text-text-primary hover:bg-surface-hover transition-all shadow-lg"
+        className="w-10 h-10 bg-surface-base/90 backdrop-blur-md border border-surface-border-medium rounded-lg flex items-center justify-center text-text-tertiary hover:text-text-primary hover:bg-surface-hover transition-all shadow-lg"
         title={fullscreen ? 'Exit fullscreen' : 'Fullscreen'}>
         <i className={`text-sm ${fullscreen ? 'icon-minimize-2' : 'icon-maximize-2'}`}></i>
       </button>
@@ -47,11 +47,11 @@ function MapToolbar({
       {/* Basemap toggle */}
       <div className="relative group">
         <button
-          className="w-9 h-9 bg-surface-base/90 backdrop-blur-md border border-surface-border-medium rounded-lg flex items-center justify-center text-text-tertiary hover:text-text-primary hover:bg-surface-hover transition-all shadow-lg"
+          className="w-10 h-10 bg-surface-base/90 backdrop-blur-md border border-surface-border-medium rounded-lg flex items-center justify-center text-text-tertiary hover:text-text-primary hover:bg-surface-hover transition-all shadow-lg"
           title="Change basemap">
           <i className="icon-layers text-sm"></i>
         </button>
-        <div className="absolute left-12 top-0 hidden group-hover:block z-50">
+        <div className="absolute left-12 top-0 hidden group-hover:block group-focus-within:block z-50">
           <div className="glass-panel py-1 min-w-[130px] animate-scale-in">
             {Object.entries(basemaps || BASEMAPS_FALLBACK).map(([key, bm]) => (
               <button
@@ -71,11 +71,11 @@ function MapToolbar({
       {/* Layers toggle */}
       <div className="relative group">
         <button
-          className="w-9 h-9 bg-surface-base/90 backdrop-blur-md border border-surface-border-medium rounded-lg flex items-center justify-center text-text-tertiary hover:text-text-primary hover:bg-surface-hover transition-all shadow-lg"
+          className="w-10 h-10 bg-surface-base/90 backdrop-blur-md border border-surface-border-medium rounded-lg flex items-center justify-center text-text-tertiary hover:text-text-primary hover:bg-surface-hover transition-all shadow-lg"
           title="Toggle layers">
           <i className="icon-sliders-horizontal text-sm"></i>
         </button>
-        <div className="absolute left-12 top-0 hidden group-hover:block z-50">
+        <div className="absolute left-12 top-0 hidden group-hover:block group-focus-within:block z-50">
           <div className="glass-panel py-1 min-w-[180px] animate-scale-in">
             {layerItems.map(l => (
               <label key={l.key} className="flex items-center gap-2.5 px-3 py-2 text-xs text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer transition-colors">
@@ -94,7 +94,7 @@ function MapToolbar({
 
       {/* Measure */}
       <button onClick={onMeasureToggle}
-        className={`w-9 h-9 backdrop-blur-md border rounded-lg flex items-center justify-center transition-all shadow-lg ${
+        className={`w-10 h-10 backdrop-blur-md border rounded-lg flex items-center justify-center transition-all shadow-lg ${
           measuring
             ? 'bg-brand-blue/20 border-brand-blue/40 text-brand-blue'
             : 'bg-surface-base/90 border-surface-border-medium text-text-tertiary hover:text-text-primary hover:bg-surface-hover'
@@ -106,14 +106,14 @@ function MapToolbar({
       {/* Export */}
       <button onClick={onExport}
         disabled={exporting}
-        className="w-9 h-9 bg-surface-base/90 backdrop-blur-md border border-surface-border-medium rounded-lg flex items-center justify-center text-text-tertiary hover:text-text-primary hover:bg-surface-hover transition-all shadow-lg disabled:opacity-50"
+        className="w-10 h-10 bg-surface-base/90 backdrop-blur-md border border-surface-border-medium rounded-lg flex items-center justify-center text-text-tertiary hover:text-text-primary hover:bg-surface-hover transition-all shadow-lg disabled:opacity-50"
         title="Export as PNG">
         <i className={`text-sm ${exporting ? 'icon-loader animate-spin' : 'icon-download'}`}></i>
       </button>
 
       {/* Clear all */}
       <button onClick={onClear}
-        className="w-9 h-9 bg-surface-base/90 backdrop-blur-md border border-surface-border-medium rounded-lg flex items-center justify-center text-text-tertiary hover:text-status-critical hover:border-status-critical-border transition-all shadow-lg"
+        className="w-10 h-10 bg-surface-base/90 backdrop-blur-md border border-surface-border-medium rounded-lg flex items-center justify-center text-text-tertiary hover:text-status-critical hover:border-status-critical-border transition-all shadow-lg"
         title="Clear filters & reset view">
         <i className="icon-rotate-ccw text-sm"></i>
       </button>

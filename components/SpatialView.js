@@ -119,8 +119,6 @@ function SpatialView({ schools = [], constituencies = [], onSelectSchool }) {
   });
   const [measuring, setMeasuring] = useState(false);
   const [exporting, setExporting] = useState(false);
-  const [cursorCoords, setCursorCoords] = useState(null);
-  const [lastUpdated] = useState(() => getLastUpdated());
 
   const searchInputRef = useRef(null);
 
@@ -149,8 +147,10 @@ function SpatialView({ schools = [], constituencies = [], onSelectSchool }) {
 
     const map = L.map(mapRef.current, {
       center: [-0.38, 35.2], zoom: 10,
-      zoomControl: true, attributionControl: false, preferCanvas: true,
+      zoomControl: false, attributionControl: true, preferCanvas: true,
     });
+    // Zoom control at bottom-right (top-left is occupied by MapToolbar)
+    L.control.zoom({ position: 'bottomright' }).addTo(map);
 
     layersRef.current.basemap = L.tileLayer(BASEMAPS.dark.url, { maxZoom: 18 }).addTo(map);
     layersRef.current.boundaries = L.layerGroup().addTo(map);
@@ -190,10 +190,6 @@ function SpatialView({ schools = [], constituencies = [], onSelectSchool }) {
     }
 
     mapInstance.current = map;
-
-    map.on('mousemove', (e) => {
-      setCursorCoords({ lat: e.latlng.lat.toFixed(4), lng: e.latlng.lng.toFixed(4) });
-    });
 
     map.whenReady(() => {
       setTimeout(() => {
@@ -653,13 +649,6 @@ function SpatialView({ schools = [], constituencies = [], onSelectSchool }) {
           )}
         </div>
       </div>
-
-      {/* ── Map Footer (extracted) ─────────────────────────────────────── */}
-      <MapFooter
-        cursorCoords={cursorCoords}
-        lastUpdated={lastUpdated}
-        totalSchools={schools.length}
-      />
 
       {/* ── Selected school popup indicator ────────────────────────────── */}
       {selectedSchool && !fullscreen && (
