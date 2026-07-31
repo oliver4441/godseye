@@ -29,7 +29,6 @@
       play(name);
     }
 
-    // First user interaction unlocks the Web Audio context without making noise.
     const unlock = () => {
       if (!S.enabled()) return;
       try {
@@ -46,7 +45,6 @@
     window.addEventListener('pointerdown', unlock, true);
     window.addEventListener('keydown', unlock, true);
 
-    // Existing KEDIS map/controller events.
     window.addEventListener('kedis-map-mode', () => throttled('map', 180));
     window.addEventListener('kedis-map-select', () => throttled('select', 120));
     window.addEventListener('kedis-command', () => throttled('command', 120));
@@ -67,30 +65,59 @@
     });
     window.addEventListener('kedis-evidence-added', () => throttled('select', 180));
 
-    // VIA lifecycle hooks. These are intentionally generic so they remain compatible
-    // with the current VIA implementation without coupling the audio layer to React.
     window.addEventListener('kedis-via-activated', () => play('activate'));
     window.addEventListener('kedis-via-listening', () => play('listening'));
     window.addEventListener('kedis-via-processing', () => play('processing'));
     window.addEventListener('kedis-via-response', () => play('response'));
     window.addEventListener('kedis-via-error', () => play('error'));
 
-    // Existing DOM controls: sound should follow real interaction, not hover.
     document.addEventListener('click', e => {
       const button = e.target.closest('button');
       if (!button) return;
-      if (button.closest('.map-modes')) return; // handled by map event below
+      if (button.closest('.map-modes')) return;
       if (button.matches('.action,.exec,.iconbtn,.modebtn,.mobilebar button,.suggestions button')) {
         throttled('command', 80);
       }
     }, true);
 
-    // MapLibre emits the most reliable map-level signals for direct user actions.
     document.addEventListener('click', e => {
       if (e.target.closest('.map-modes')) throttled('map', 140);
     }, true);
 
-    // Expose a tiny control surface for the eventual sound settings UI.
+    // Wrap the existing map controller once it becomes available so VIA-driven
+    // camera changes receive the same audio feedback as direct user interaction.
+    let controller;
+    const wrapMapController = () => {
+      const c = window.kedisMapController;
+      if (!c || c === controller || c.__kedisSoundsWrapped) return;
+      controller = c;
+      ['setView', 'zoom', 'focusConstituency'].forEach(name => {
+        if (typeof c[name] !== 'function') return;
+        const original = c[name];
+        c[name] = function () {
+          const result = original.apply(this, arguments);
+          if (result?.ok !== false) throttled(name === 'zoom' ? 'map' : 'map', 180);
+          return result;
+        };
+      });
+      ['selectSchool', 'highlightSchools'].forEach(name => {
+        if (typeof c[name] !== 'function') return;
+        const original = c[name];
+        c[name] = function () {
+          const result = original.apply(this, arguments);
+          if (result?.ok !== false) throttled('select', 180);
+          return result;
+        };
+      });
+      Object.defineProperty(c, '__kedisSoundsWrapped', { value: true, configurable: false });
+    };
+    wrapMapController();
+    const mapTimer = window.setInterval(() => {
+      wrapMapController();
+      if (controller && window.kedisMapController === controller) return;
+    }, 500);
+    window.addEventListener('beforeunload', () => window.clearInterval(mapTimer), { once: true });
+
     window.KEDISSoundControl = {
       play,
       enabled: () => S.enabled(),
@@ -99,7 +126,6 @@
       setVolume: S.setVolume
     };
 
-    // Do not play automatically on page load. The first sound comes from interaction.
     window.dispatchEvent(new CustomEvent('kedis-sounds-ready'));
   });
 })();
