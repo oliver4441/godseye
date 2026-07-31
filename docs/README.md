@@ -379,7 +379,7 @@ Authenticate user and set httpOnly JWT cookie.
 ```json
 {
   "email": "admin@gov.ke",
-  "password": "GoDs3y3!"
+  "password": "<your-password>"
 }
 ```
 
