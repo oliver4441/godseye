@@ -165,8 +165,8 @@ GET https://godseye.vercel.app/api/auth/setup
 ```
 
 Creates the `users` table and seeds default accounts:
-- **Admin:** `admin@gov.ke` / `GoDs3y3!` (role: `management`)
-- **Agent:** `agent@gov.ke` / `F13ldW0rk!` (role: `field-agent`)
+- **Admin:** `admin@gov.ke` — default password provided via DEFAULT_ADMIN_PASS environment variable (do not store plaintext passwords in repo)
+- **Agent:** `agent@gov.ke` — default password provided via DEFAULT_AGENT_PASS environment variable (do not store plaintext passwords in repo)
 
 ---
 
