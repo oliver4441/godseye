@@ -3,15 +3,43 @@
 // POST /api/schools  → create a new school
 
 import { neon } from '@neondatabase/serverless';
+import jwt from 'jsonwebtoken';
+
+const JWT_SECRET = process.env.JWT_SECRET || 'kedis-dev-secret-change-in-production';
+const COOKIE_NAME = 'kedis_token';
 
 export default async function handler(req, res) {
   const sql = neon(process.env.DATABASE_URL);
+
+  function getTokenFromCookies(req) {
+    const cookies = (req.headers.cookie || '').split(';').map(c => c.trim());
+    const tokenCookie = cookies.find(c => c.startsWith(COOKIE_NAME + '='));
+    if (!tokenCookie) return null;
+    return tokenCookie.split('=')[1];
+  }
+
+  function verifySession(req) {
+    try {
+      const token = getTokenFromCookies(req);
+      if (!token) return null;
+      const decoded = jwt.verify(token, JWT_SECRET);
+      return decoded;
+    } catch (e) {
+      return null;
+    }
+  }
 
   // ── POST: Create a new school ─────────────────────────────
   if (req.method === 'POST') {
     try {
       const body = req.body || {};
       const { name, phase, constituencyId, lat, lng, address, contact, students, teachers } = body;
+
+      // Verify user role — only management may create schools
+      const decoded = verifySession(req);
+      if (!decoded || decoded.role !== 'management') {
+        return res.status(403).json({ error: 'Only management users may create schools' });
+      }
 
       if (!name || !constituencyId || lat === undefined || lng === undefined) {
         return res.status(400).json({
@@ -113,7 +141,11 @@ export default async function handler(req, res) {
       }))
     };
 
+    const fetchedAt = new Date().toISOString();
+    payload.fetchedAt = fetchedAt;
+
     res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=60');
+    res.setHeader('X-Fetched-At', fetchedAt);
     res.json(payload);
   } catch (err) {
     console.error('[schools GET] Error:', err);

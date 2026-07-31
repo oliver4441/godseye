@@ -1,12 +1,13 @@
 const { useState, useEffect, useRef, useCallback } = React;
 const VN = { home:'Dashboard', map:'Spatial View', schools:'School Directory', analytics:'Analytics & Intelligence', crm:'CRM Dashboard', hr:'Human Resources', inspections:'Inspections', reports:'Reports', alerts:'Alerts', spatial_view:'Spatial View', directory:'School Directory', human_resources:'Human Resources', user_management:'User Management' };
 
-function Topbar({ view, stats = {}, onMenu, onSearch, onThemeToggle, theme }) {
+function Topbar({ view, stats = {}, onMenu, onSearch, onThemeToggle, theme, fetchedAt, onSettings }) {
   const [search, setSearch] = useState('');
   const [open, setOpen] = useState(false);
   const [, tick] = useState(0);
   const ref = useRef(null);
-  const t0 = useRef(Date.now());
+  // Use server-provided fetchedAt when available so "last updated" reflects API freshness
+  const t0 = useRef(fetchedAt ? new Date(fetchedAt).getTime() : Date.now());
   const critical = stats.critical || 0;
   const secs = Math.floor((Date.now() - t0.current) / 1000);
   const ago = secs < 5 ? 'just now' : secs < 60 ? `${secs}s ago` : `${Math.floor(secs / 60)}m ago`;
@@ -61,7 +62,13 @@ function Topbar({ view, stats = {}, onMenu, onSearch, onThemeToggle, theme }) {
 
           {open && <div className="absolute right-0 top-full mt-2 w-48 glass-panel py-1.5 shadow-elevation-lg z-50 animate-scale-in">
             <button className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-text-primary hover:bg-surface-hover transition-colors"><i className="icon-user text-sm text-text-tertiary"></i> Profile</button>
-            <button className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-text-primary hover:bg-surface-hover transition-colors"><i className="icon-settings text-sm text-text-tertiary"></i> Settings</button>
+            <button onClick={onSettings} className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-text-primary hover:bg-surface-hover transition-colors"><i className="icon-settings text-sm text-text-tertiary"></i> Settings</button>
+            {typeof window.kedisInstallReady === 'function' && window.kedisInstallReady() && (
+              <button onClick={() => window.kedisPromptInstall && window.kedisPromptInstall()}
+                className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-text-primary hover:bg-surface-hover transition-colors">
+                <i className="icon-download text-sm text-text-tertiary"></i> Install App
+              </button>
+            )}
             <div className="border-t border-surface-border my-1"></div>
             <button className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-text-tertiary hover:text-status-critical hover:bg-status-critical-bg transition-colors"><i className="icon-log-out text-sm"></i> Sign Out</button>
           </div>}

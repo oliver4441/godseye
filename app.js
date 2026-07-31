@@ -17,6 +17,10 @@ function App() {
   const [error, setError] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [notification, setNotification] = useState(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    try { return localStorage.getItem('kedis-sidebar-collapsed') === '1'; } catch { return false; }
+  });
 
   // Theme toggle
   const getInitialTheme = () => {
@@ -34,6 +38,14 @@ function App() {
 
   const toggleTheme = useCallback(() => {
     setTheme(t => t === 'dark' ? 'light' : 'dark');
+  }, []);
+
+  const toggleSidebar = useCallback(() => {
+    setSidebarCollapsed(c => {
+      const next = !c;
+      try { localStorage.setItem('kedis-sidebar-collapsed', next ? '1' : '0'); } catch {}
+      return next;
+    });
   }, []);
 
   // Stable callback — avoids re-running SpatialView's map redraw effect
@@ -149,11 +161,16 @@ function App() {
       <Topbar
         view={view}
         stats={{ schools: schools.length, students: totalStudents, critical: criticalCount }}
+        fetchedAt={data?.fetchedAt}
         onMenu={() => setMenu(m => !m)}
         onSearch={setSearchQuery}
         onThemeToggle={toggleTheme}
         theme={theme}
+        onSettings={() => setSettingsOpen(true)}
       />
+
+      {/* Account settings modal */}
+      <SettingsModal open={settingsOpen} onClose={() => setSettingsOpen(false)} />
 
       <div className="flex flex-1 overflow-hidden">
         {/* Mobile overlay backdrop */}
@@ -164,11 +181,11 @@ function App() {
         {/* Sidebar */}
         {menu && (
           <div className="fixed left-0 top-14 bottom-0 z-40 lg:hidden">
-            <Sidebar active={view} onNav={(v) => { setView(v); setMenu(false); setSelected(null); }} onSignOut={handleSignOut} userRole="management" />
+            <Sidebar active={view} collapsed={sidebarCollapsed} onToggleCollapsed={toggleSidebar} onNav={(v) => { setView(v); setMenu(false); setSelected(null); }} onSignOut={handleSignOut} userRole="management" />
           </div>
         )}
         <div className="hidden lg:flex">
-          <Sidebar active={view} onNav={(v) => { setView(v); setSelected(null); }} onSignOut={handleSignOut} userRole="management" />
+          <Sidebar active={view} collapsed={sidebarCollapsed} onToggleCollapsed={toggleSidebar} onNav={(v) => { setView(v); setSelected(null); }} onSignOut={handleSignOut} userRole="management" />
         </div>
 
         {/* Main area */}
@@ -193,8 +210,11 @@ function App() {
               {view === 'reports' && (
                 <ReportsView schools={schools} />
               )}
-              {(view === 'alerts' || view === 'user_management') && (
-                <PlaceholderView view={view} />
+              {view === 'alerts' && (
+                <AlertsView schools={schools} onSelectSchool={handleSelectSchool} />
+              )}
+              {view === 'user_management' && (
+                <UserManagementView />
               )}
             </div>
             {selected && (
