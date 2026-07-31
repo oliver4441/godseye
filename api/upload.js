@@ -14,6 +14,10 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'POST only' });
   }
 
+  if (!PINATA_API_KEY || !PINATA_API_SECRET) {
+    return res.status(500).json({ error: 'Pinata API keys not configured on server. Set PINATA_API_KEY and PINATA_API_SECRET.' });
+  }
+
   try {
     const { file, filename } = req.body || {};
     if (!file) {
