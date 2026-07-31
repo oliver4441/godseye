@@ -1,43 +1,37 @@
-/* Runtime loader for the heavier 3D spatial/voice modules.
- * dashboard.html already loads this file before app.js. Babel transforms the
- * fetched JSX modules here so the legacy no-bundler architecture can adopt
- * them without introducing a build step.
+/* Runtime loader for KEDIS spatial intelligence and VIA.
+ * The legacy no-bundler architecture uses Babel to load JSX modules dynamically.
  */
 (function () {
-  if (window.godseyeComponentsReady) return;
+  if (window.kedisComponentsReady) return;
 
   window.SpatialView = function SpatialViewBridge(props) {
     const [loaded, setLoaded] = React.useState(Boolean(window.SpatialView3D));
-    React.useEffect(() => {
-      window.godseyeComponentsReady?.then(() => setLoaded(true)).catch(() => {});
-    }, []);
+    React.useEffect(() => { window.kedisComponentsReady?.then(() => setLoaded(true)).catch(() => {}); }, []);
     return loaded && window.SpatialView3D
       ? React.createElement(window.SpatialView3D, props)
       : React.createElement('div', { className: 'flex-1 min-h-0 flex items-center justify-center text-xs text-slate-500 bg-slate-950/30 rounded-xl' }, 'Initializing 3D spatial intelligence…');
   };
 
-  window.GodseyeVoice = function GodseyeVoiceBridge(props) {
-    const [loaded, setLoaded] = React.useState(Boolean(window.GodseyeVoiceImpl));
-    React.useEffect(() => {
-      window.godseyeComponentsReady?.then(() => setLoaded(true)).catch(() => {});
-    }, []);
-    return loaded && window.GodseyeVoiceImpl ? React.createElement(window.GodseyeVoiceImpl, props) : null;
+  window.VIA = function VIABridge(props) {
+    const [loaded, setLoaded] = React.useState(Boolean(window.VIAImpl));
+    React.useEffect(() => { window.kedisComponentsReady?.then(() => setLoaded(true)).catch(() => {}); }, []);
+    return loaded && window.VIAImpl ? React.createElement(window.VIAImpl, props) : null;
   };
 
   const loadScript = src => new Promise((resolve, reject) => {
-    if (document.querySelector(`script[data-godseye-src="${src}"]`)) return resolve();
+    if (document.querySelector(`script[data-kedis-src="${src}"]`)) return resolve();
     const script = document.createElement('script');
-    script.src = src; script.async = true; script.dataset.godseyeSrc = src;
+    script.src = src; script.async = true; script.dataset.kedisSrc = src;
     script.onload = resolve; script.onerror = () => reject(new Error(`Failed to load ${src}`));
     document.head.appendChild(script);
   });
 
   const loadMapLibre = async () => {
-    if (!document.querySelector('link[data-godseye-maplibre-css]')) {
+    if (!document.querySelector('link[data-kedis-maplibre-css]')) {
       const link = document.createElement('link');
       link.rel = 'stylesheet';
       link.href = 'https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css';
-      link.dataset.godseyeMaplibreCss = '1';
+      link.dataset.kedisMaplibreCss = '1';
       document.head.appendChild(link);
     }
     if (window.maplibregl) return;
@@ -53,14 +47,14 @@
     new Function(`${transformed}\n${suffix}`)();
   };
 
-  window.godseyeComponentsReady = (async () => {
+  window.kedisComponentsReady = (async () => {
     await loadMapLibre();
     await loadBabelModule('/components/SpatialView3D.js', ['SpatialView3D']);
-    await loadBabelModule('/components/GodseyeVoice.js', ['GodseyeVoiceImpl']);
+    await loadBabelModule('/components/VIA.js', ['VIAImpl']);
     return true;
   })().catch(error => {
-    console.error('[Godseye modules] failed to initialize', error);
-    window.godseyeComponentsError = error;
+    console.error('[KEDIS modules] failed to initialize', error);
+    window.kedisComponentsError = error;
     throw error;
   });
 })();
