@@ -1,12 +1,12 @@
 /**
- * KEDIS — Service Worker v20260730
+ * KEDIS — Service Worker v20260731
  *
  * Cache-first for static assets, network-first for API.
  * On update: immediately takes over all clients (skipWaiting + claim).
  * The page checks for SW updates on load and auto-reloads on takeover.
  */
 
-const CACHE_NAME = 'kedis-v20260730a';
+const CACHE_NAME = 'kedis-v20260731';
 
 // ── Static assets to pre-cache on install ─────────────────────
 const PRECACHE_URLS = [
@@ -27,7 +27,10 @@ const PRECACHE_URLS = [
   // Dashboard components
   '/components/Sidebar.js',
   '/components/Topbar.js',
-  '/components/MapArea.js',
+  '/components/SpatialView.js',
+  '/components/Legend.js',
+  '/components/MapToolbar.js',
+  '/components/MapFooter.js',
   '/components/SchoolList.js',
   '/components/RightDrawer.js',
   '/components/KPIWidgets.js',
