@@ -53,6 +53,38 @@ function escapeHtml(str) {
   })[ch]);
 }
 
+/* ── Measure helpers ───────────────────────────────────────────────────── */
+function formatDistance(m) {
+  if (m >= 1000) return `${(m / 1000).toFixed(2)} km`;
+  if (m >= 1) return `${m.toFixed(0)} m`;
+  return `${Math.max(1, Math.round(m))} m`;
+}
+
+function formatArea(m2) {
+  if (m2 >= 1e6) return `${(m2 / 1e6).toFixed(2)} km²`;
+  if (m2 >= 1e4) return `${(m2 / 1e4).toFixed(2)} ha`;
+  return `${Math.round(m2).toLocaleString()} m²`;
+}
+
+// Polygon area (m²) via equirectangular shoelace — accurate for county-scale shapes.
+function polygonAreaM2(pts) {
+  if (pts.length < 3) return 0;
+  const R = 6378137; // WGS84 semi-major axis
+  const midLat = (pts.reduce((a, p) => a + p[0], 0) / pts.length) * Math.PI / 180;
+  const cosLat = Math.cos(midLat);
+  let area = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const [lat1, lng1] = pts[i];
+    const [lat2, lng2] = pts[(i + 1) % pts.length];
+    const x1 = (lng1 * Math.PI / 180) * R * cosLat;
+    const y1 = (lat1 * Math.PI / 180) * R;
+    const x2 = (lng2 * Math.PI / 180) * R * cosLat;
+    const y2 = (lat2 * Math.PI / 180) * R;
+    area += x1 * y2 - x2 * y1;
+  }
+  return Math.abs(area) / 2;
+}
+
 function generatePolygonFromBounds(c) {
   const [[swLat, swLng], [neLat, neLng]] = c.bounds;
   const midLat = (swLat + neLat) / 2, midLng = (swLng + neLng) / 2;
@@ -125,6 +157,8 @@ function SpatialView({ schools = [], constituencies = [], onSelectSchool }) {
     heatmap: false, buffers: false,
   });
   const [measuring, setMeasuring] = useState(false);
+  const [measureMode, setMeasureMode] = useState('distance'); // 'distance' | 'area'
+  const [measureStats, setMeasureStats] = useState({ points: 0, total: 0, area: 0 });
   const [exporting, setExporting] = useState(false);
 
   const searchInputRef = useRef(null);
@@ -173,6 +207,8 @@ function SpatialView({ schools = [], constituencies = [], onSelectSchool }) {
     });
     // Zoom control at bottom-right (top-left is occupied by MapToolbar)
     L.control.zoom({ position: 'bottomright' }).addTo(map);
+    // Scale bar (metric) at bottom-left
+    L.control.scale({ position: 'bottomleft', imperial: false, maxWidth: 120 }).addTo(map);
 
     layersRef.current.basemap = L.tileLayer(BASEMAPS.dark.url, { maxZoom: MAP_MAX_ZOOM, maxNativeZoom: BASEMAPS.dark.maxNativeZoom, attribution: BASEMAPS.dark.attribution }).addTo(map);
     layersRef.current.boundaries = L.layerGroup().addTo(map);
@@ -193,8 +229,10 @@ function SpatialView({ schools = [], constituencies = [], onSelectSchool }) {
         chunkedLoading: true, maxClusterRadius: 50,
         // At street level (zoom ≥ 19) show co-located schools (NUR/PRI/SEC variants
         // sharing GPS coords) as individual markers instead of clusters.
+        // (spiderfyOnMaxZoom removed: clustering is disabled at zoom ≥ 19, so no
+        // clusters exist at maxZoom to spiderfy — it was dead config.)
         disableClusteringAtZoom: 19,
-        spiderfyOnMaxZoom: true, showCoverageOnHover: false, zoomToBoundsOnClick: true,
+        showCoverageOnHover: false, zoomToBoundsOnClick: true,
         iconCreateFunction: (cluster) => {
           const markers = cluster.getAllChildMarkers();
           const healths = markers.map(m => m.options.health || 'warning');
@@ -355,7 +393,12 @@ function SpatialView({ schools = [], constituencies = [], onSelectSchool }) {
               <div>${escapeHtml(s.phase || '')} · ${escapeHtml(s.constituency || '')} Constituency</div>
               <div>${s.capacity?.students || 0} students · ${s.capacity?.teachers || 0} teachers</div>
             </div>
-            <div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.06);">
+            <div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;justify-content:space-between;">
+              ${s.lat && s.lng
+                ? `<a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${s.lat},${s.lng}" target="_blank" rel="noopener"
+                style="color:#10B981;font-size:11px;text-decoration:none;display:flex;align-items:center;gap:4px;">
+                <span style="font-size:9px;">●</span> Street View</a>`
+                : '<span style="font-size:11px;color:#475569;">No coords</span>'}
               <button onclick="window.dispatchEvent(new CustomEvent('kedis-select-school',{detail:{id:${Number(s.id)}}}))"
                 style="background:transparent;border:none;color:#3B82F6;font-size:11px;cursor:pointer;font-family:Inter;padding:0;">View full profile →</button>
             </div>
@@ -479,6 +522,14 @@ function SpatialView({ schools = [], constituencies = [], onSelectSchool }) {
   }, []);
 
   const clearAll = useCallback(() => {
+    // Exit any active measurement (points, layer, HUD)
+    measurePoints.current = [];
+    if (layersRef.current.measure) {
+      mapInstance.current?.removeLayer(layersRef.current.measure);
+      layersRef.current.measure = null;
+    }
+    setMeasureStats({ points: 0, total: 0, area: 0 });
+    setMeasuring(false);
     setFilterConstituency(''); setFilterHealth({ good: true, warning: true, critical: true });
     setSelectedConstituency(null); setSelectedSchool(null); setPhase('READY');
     // Re-fit to the full county (all schools + constituency bounds)
@@ -494,9 +545,16 @@ function SpatialView({ schools = [], constituencies = [], onSelectSchool }) {
 
   /* ── Measure tool ──────────────────────────────────────────────────── */
   const measurePoints = useRef([]);
+  const measureRedrawRef = useRef(null);
   const toggleMeasure = useCallback(() => {
     setMeasuring(m => {
-      if (m) {
+      if (!m) {
+        // Turning ON — fresh start
+        measurePoints.current = [];
+        if (layersRef.current.measure) layersRef.current.measure.clearLayers();
+        setMeasureStats({ points: 0, total: 0, area: 0 });
+      } else {
+        // Turning OFF — remove the measure layer entirely
         if (layersRef.current.measure) {
           mapInstance.current?.removeLayer(layersRef.current.measure);
           layersRef.current.measure = null;
@@ -505,6 +563,17 @@ function SpatialView({ schools = [], constituencies = [], onSelectSchool }) {
       }
       return !m;
     });
+  }, []);
+
+  const measureUndo = useCallback(() => {
+    if (!measurePoints.current.length) return;
+    measurePoints.current.pop();
+    measureRedrawRef.current?.();
+  }, []);
+
+  const measureClear = useCallback(() => {
+    measurePoints.current = [];
+    measureRedrawRef.current?.();
   }, []);
 
   // Layer visibility effects for boundaries/markers/labels
@@ -529,33 +598,98 @@ function SpatialView({ schools = [], constituencies = [], onSelectSchool }) {
     const map = mapInstance.current;
     if (!map || !measuring) return;
     if (!layersRef.current.measure) layersRef.current.measure = L.layerGroup().addTo(map);
+    const layer = layersRef.current.measure;
+    const preview = L.layerGroup().addTo(map);
+
+    const acc = measureMode === 'area' ? '#8B5CF6' : '#3B82F6';
+
+    const drawMeasurement = () => {
+      layer.clearLayers();
+      const pts = measurePoints.current;
+      if (!pts.length) { setMeasureStats({ points: 0, total: 0, area: 0 }); return; }
+
+      // Vertices + sequence numbers
+      pts.forEach((p, i) => {
+        L.circleMarker(p, { radius: 5, color: acc, fillColor: '#fff', fillOpacity: 1, weight: 2 }).addTo(layer);
+        L.marker(p, { icon: L.divIcon({ className: '', html: `<div style="color:${acc};font-size:10px;font-weight:600;font-family:Inter;text-shadow:0 1px 4px rgba(0,0,0,0.8);">${i + 1}</div>`, iconSize: [0, 0], iconAnchor: [0, -12] }) }).addTo(layer);
+      });
+
+      // Path (closed for area mode) + segment distance labels
+      let total = 0;
+      if (pts.length > 1) {
+        const closed = measureMode === 'area' ? [...pts, pts[0]] : pts;
+        L.polyline(closed, { color: acc, weight: 2, dashArray: measureMode === 'area' ? '' : '4,6', opacity: 0.85 }).addTo(layer);
+        for (let i = 0; i < pts.length - (measureMode === 'area' ? 0 : 1); i++) {
+          const next = pts[(i + 1) % pts.length];
+          const d = L.latLng(pts[i]).distanceTo(L.latLng(next));
+          total += d;
+          const mid = L.latLng((pts[i][0] + next[0]) / 2, (pts[i][1] + next[1]) / 2);
+          L.marker(mid, { icon: L.divIcon({ className: '', html: `<div style="background:rgba(15,23,42,0.9);border:1px solid ${acc}55;border-radius:4px;padding:1px 6px;font-size:9px;color:#fff;font-weight:600;font-family:Inter;white-space:nowrap;">${formatDistance(d)}</div>`, iconSize: [0, 0], iconAnchor: [0, 0] }) }).addTo(layer);
+        }
+      }
+
+      // Summary chip (total distance, or area + perimeter in area mode)
+      const last = pts[pts.length - 1];
+      let summary = `Total: ${formatDistance(total)}`;
+      let area = 0;
+      if (measureMode === 'area' && pts.length >= 3) {
+        area = polygonAreaM2(pts);
+        summary = `Area: ${formatArea(area)} · Perimeter: ${formatDistance(total)}`;
+      }
+      L.marker([last[0] + 0.005, last[1]], { icon: L.divIcon({ className: '', html: `<div style="background:rgba(139,92,246,0.18);border:1px solid rgba(139,92,246,0.45);border-radius:6px;padding:3px 9px;font-size:10px;color:#C4B5FD;font-weight:700;font-family:Inter;white-space:nowrap;">${summary}</div>`, iconSize: [0, 0], iconAnchor: [0, 0] }) }).addTo(layer);
+
+      setMeasureStats({ points: pts.length, total, area });
+    };
+    measureRedrawRef.current = drawMeasurement;
+    drawMeasurement();
 
     const onClick = (e) => {
       measurePoints.current.push([e.latlng.lat, e.latlng.lng]);
-      const pts = measurePoints.current;
-      layersRef.current.measure.clearLayers();
-
-      pts.forEach((p, i) => {
-        L.circleMarker(p, { radius: 5, color: '#3B82F6', fillColor: '#fff', fillOpacity: 1, weight: 2 }).addTo(layersRef.current.measure);
-        L.marker(p, { icon: L.divIcon({ className: '', html: `<div style="color:#3B82F6;font-size:10px;font-weight:600;font-family:Inter;text-shadow:0 1px 4px rgba(0,0,0,0.8);">${i + 1}</div>`, iconSize: [0, 0], iconAnchor: [0, -12] }), }).addTo(layersRef.current.measure);
-      });
-      if (pts.length > 1) {
-        L.polyline(pts, { color: '#3B82F6', weight: 2, dashArray: '4,6', opacity: 0.8 }).addTo(layersRef.current.measure);
-        let total = 0;
-        for (let i = 0; i < pts.length - 1; i++) {
-          const d = L.latLng(pts[i]).distanceTo(L.latLng(pts[i + 1]));
-          total += d;
-          const mid = L.latLng((pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2);
-          L.marker(mid, { icon: L.divIcon({ className: '', html: `<div style="background:rgba(15,23,42,0.9);border:1px solid rgba(59,130,246,0.3);border-radius:4px;padding:1px 6px;font-size:9px;color:#60A5FA;font-weight:600;font-family:Inter;">${(d / 1000).toFixed(2)} km</div>`, iconSize: [0, 0], iconAnchor: [0, 0] }), }).addTo(layersRef.current.measure);
-        }
-        const last = pts[pts.length - 1];
-        L.marker([last[0] + 0.005, last[1]], { icon: L.divIcon({ className: '', html: `<div style="background:rgba(59,130,246,0.15);border:1px solid rgba(59,130,246,0.4);border-radius:6px;padding:2px 8px;font-size:10px;color:#93C5FD;font-weight:700;font-family:Inter;white-space:nowrap;">Total: ${(total / 1000).toFixed(2)} km</div>`, iconSize: [0, 0], iconAnchor: [0, 0] }), }).addTo(layersRef.current.measure);
-      }
+      drawMeasurement();
     };
+
+    // Live preview: dashed line + distance chip from last point to cursor
+    const onMouseMove = (e) => {
+      const pts = measurePoints.current;
+      if (!pts.length) return;
+      preview.clearLayers();
+      const last = pts[pts.length - 1];
+      const d = L.latLng(last).distanceTo(e.latlng);
+      L.polyline([last, [e.latlng.lat, e.latlng.lng]], { color: acc, weight: 1.5, dashArray: '2,6', opacity: 0.55 }).addTo(preview);
+      L.marker([e.latlng.lat, e.latlng.lng], { icon: L.divIcon({ className: '', html: `<div style="background:rgba(15,23,42,0.92);border:1px solid rgba(59,130,246,0.35);border-radius:4px;padding:1px 6px;font-size:9px;color:#93C5FD;font-weight:600;font-family:Inter;white-space:nowrap;">${formatDistance(d)}</div>`, iconSize: [0, 0], iconAnchor: [0, 0] }) }).addTo(preview);
+    };
+
+    // Right-click: undo last point
+    const onContextMenu = (e) => {
+      e.originalEvent.preventDefault();
+      measureUndo();
+    };
+
+    // Double-click: finish (dblclick fires after 2 clicks — drop the 2nd vertex)
+    const onDblClick = (e) => {
+      if (e.originalEvent) { e.originalEvent.preventDefault(); e.originalEvent.stopPropagation(); }
+      if (measurePoints.current.length) measurePoints.current.pop();
+      drawMeasurement();
+      setMeasuring(false); // keep the drawn measurement on the map
+    };
+
     map.getContainer().style.cursor = 'crosshair';
+    map.doubleClickZoom.disable();
     map.on('click', onClick);
-    return () => { map.getContainer().style.cursor = ''; map.off('click', onClick); };
-  }, [measuring]);
+    map.on('mousemove', onMouseMove);
+    map.on('contextmenu', onContextMenu);
+    map.on('dblclick', onDblClick);
+    return () => {
+      measureRedrawRef.current = null;
+      map.getContainer().style.cursor = '';
+      map.doubleClickZoom.enable();
+      map.off('click', onClick);
+      map.off('mousemove', onMouseMove);
+      map.off('contextmenu', onContextMenu);
+      map.off('dblclick', onDblClick);
+      map.removeLayer(preview);
+    };
+  }, [measuring, measureMode]);
 
   /* ── Render ────────────────────────────────────────────────────────── */
   const totalStudents = schools.reduce((a, s) => a + (s.capacity?.students || 0), 0);
@@ -665,11 +799,49 @@ function SpatialView({ schools = [], constituencies = [], onSelectSchool }) {
           {measuring && (
             <span className="text-[10px] text-brand-blue font-medium flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-brand-blue pulse-dot"></span>
-              Measuring — click points, Esc to finish
+              Measuring — click to add · right-click undo · double-click finish
             </span>
           )}
         </div>
       </div>
+
+      {/* ── Measure HUD (distance / area) ──────────────────────────────── */}
+      {measuring && (
+        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-[1000] animate-scale-in">
+          <div className="glass-panel-elevated px-3 py-2 flex items-center gap-3 shadow-2xl">
+            <div className="flex bg-surface-hover rounded-lg p-0.5">
+              <button onClick={() => setMeasureMode('distance')}
+                className={`px-2.5 py-1 rounded-md text-[10px] font-semibold transition-colors ${measureMode === 'distance' ? 'bg-brand-blue text-white shadow' : 'text-text-tertiary hover:text-text-primary'}`}>
+                <i className="icon-ruler text-xs mr-1"></i>Distance
+              </button>
+              <button onClick={() => setMeasureMode('area')}
+                className={`px-2.5 py-1 rounded-md text-[10px] font-semibold transition-colors ${measureMode === 'area' ? 'bg-purple-500 text-white shadow' : 'text-text-tertiary hover:text-text-primary'}`}>
+                <i className="icon-hexagon text-xs mr-1"></i>Area
+              </button>
+            </div>
+            <div className="min-w-[96px] text-right">
+              <div className="text-[9px] text-text-tertiary uppercase tracking-wider">{measureStats.points} pts</div>
+              <div className="text-[11px] font-bold text-brand-blue leading-tight">
+                {measureMode === 'area' && measureStats.points >= 3
+                  ? `Area ${formatArea(measureStats.area)}`
+                  : `Total ${formatDistance(measureStats.total)}`}
+              </div>
+            </div>
+            <button onClick={measureUndo} title="Undo last point (right-click)"
+              className="w-8 h-8 flex items-center justify-center rounded-lg bg-surface-hover/60 border border-surface-border text-text-tertiary hover:text-text-primary hover:bg-surface-elevated transition-colors">
+              <i className="icon-undo-2 text-xs"></i>
+            </button>
+            <button onClick={measureClear} title="Clear points"
+              className="w-8 h-8 flex items-center justify-center rounded-lg bg-surface-hover/60 border border-surface-border text-text-tertiary hover:text-status-critical hover:bg-surface-elevated transition-colors">
+              <i className="icon-trash-2 text-xs"></i>
+            </button>
+            <button onClick={() => setMeasuring(false)} title="Finish (double-click)"
+              className="px-3 h-8 rounded-lg bg-brand-blue/15 border border-brand-blue/40 text-brand-blue text-[11px] font-semibold hover:bg-brand-blue/25 transition-colors flex items-center gap-1">
+              <i className="icon-check text-xs"></i>Done
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* ── Selected school popup indicator ────────────────────────────── */}
       {selectedSchool && !fullscreen && (

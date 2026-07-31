@@ -689,7 +689,10 @@
             attributionControl: false,
         });
 
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 20, maxNativeZoom: 20 }).addTo(mapInstance);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 20 }).addTo(mapInstance);
+
+        // Metric scale bar (bottom-left)
+        L.control.scale({ position: 'bottomleft', imperial: false, maxWidth: 120 }).addTo(mapInstance);
 
         // Fix leaflet sizing after render
         setTimeout(() => mapInstance.invalidateSize(), 200);
@@ -715,7 +718,12 @@
                 <b style="color:#fff">${escHtml(s.name)}</b><br/>
                 <span style="color:#94a3b8;font-size:11px">${s.phase} \u00b7 ${s.capacity.students} students</span><br/>
                 <span style="color:${hc.color};font-size:11px">\u25cf ${s.health.toUpperCase()} (${s.score}%)</span><br/>
-                <button onclick="selectSchoolFromMap(${s.id})" style="margin-top:6px;padding:4px 14px;background:rgba(16,185,129,0.25);border:1px solid rgba(16,185,129,0.3);border-radius:8px;color:#6ee7b7;font-size:11px;cursor:pointer;">Assess</button>
+                <div style="margin-top:6px;display:flex;gap:6px;align-items:center;">
+                    ${s.lat && s.lng
+                        ? `<a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${s.lat},${s.lng}" target="_blank" rel="noopener" style="padding:4px 12px;background:rgba(59,130,246,0.2);border:1px solid rgba(59,130,246,0.3);border-radius:8px;color:#93c5fd;font-size:11px;text-decoration:none;">Street View</a>`
+                        : ''}
+                    <button onclick="selectSchoolFromMap(${s.id})" style="padding:4px 14px;background:rgba(16,185,129,0.25);border:1px solid rgba(16,185,129,0.3);border-radius:8px;color:#6ee7b7;font-size:11px;cursor:pointer;">Assess</button>
+                </div>
             `);
             mapMarkers.push(marker);
 
