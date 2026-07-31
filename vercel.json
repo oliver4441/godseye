@@ -3,6 +3,7 @@
   "buildCommand": "npm run build:css",
   "outputDirectory": ".",
   "routes": [
+    { "src": "/api/constituencies/geo", "dest": "/api/constituencies" },
     { "src": "/api/(.*)", "dest": "/api/$1" },
     { "src": "/dist/(.*)", "dest": "/dist/$1" },
     { "src": "/assets/(.*)", "dest": "/assets/$1" },
