@@ -150,6 +150,16 @@ function ReportsView({ schools = [] }) {
     exportToCSV(tableData.headers, tableData.rows, tableData.filename);
   }, [tableData]);
 
+  const handleExportPDF = useCallback(() => {
+    exportToPDF({
+      title: `${REPORT_TYPES.find(rt => rt.id === reportType)?.label || 'KEDIS'} Report — Kericho County`,
+      subtitle: `${tableData.rows.length} records · ${report.avgScore}% avg score`,
+      headers: tableData.headers,
+      rows: tableData.rows,
+      filename: tableData.filename,
+    });
+  }, [tableData, reportType, report]);
+
   const handleGenerateReport = useCallback(() => {
     setIsGenerating(true);
     // Simulate report generation
@@ -266,6 +276,11 @@ function ReportsView({ schools = [] }) {
               className="flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-medium text-text-tertiary hover:text-text-primary bg-surface-hover hover:bg-surface-elevated rounded-lg transition-colors">
               <i className="icon-download text-xs"></i>
               Export CSV
+            </button>
+            <button onClick={handleExportPDF}
+              className="flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-medium text-text-tertiary hover:text-text-primary bg-surface-hover hover:bg-surface-elevated rounded-lg transition-colors">
+              <i className="icon-file-text text-xs"></i>
+              Export PDF
             </button>
             <button onClick={handleGenerateReport} disabled={isGenerating || tableData.rows.length === 0}
               className={`flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold transition-all ${

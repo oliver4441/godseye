@@ -12,11 +12,12 @@ const NAV = [
   { id:'user_management', icon:'icon-shield', label:'User Management' },
 ];
 
-function Sidebar({ active, onNav, onSignOut, userRole }) {
+function Sidebar({ active, onNav, onSignOut, userRole, collapsed, onToggleCollapsed }) {
   const [open, setOpen] = useState(false);
   const [focusIdx, setFocusIdx] = useState(-1);
   const listRef = useRef(null);
   const isMgmt = userRole !== 'field_agent';
+  const isCollapsed = !!collapsed;
 
   useEffect(() => {
     if (!open) return;
@@ -64,10 +65,11 @@ function Sidebar({ active, onNav, onSignOut, userRole }) {
       {/* Sidebar */}
       <aside
         className={`
-          fixed lg:sticky top-0 left-0 h-full w-64 min-w-[16rem]
+          fixed lg:sticky top-0 left-0 h-full
+          ${isCollapsed ? 'w-64 lg:w-16 min-w-[16rem] lg:min-w-[4rem]' : 'w-64 min-w-[16rem]'}
           bg-surface-base/95 backdrop-blur-md border-r border-surface-border
           flex flex-col z-50 lg:z-auto
-          transition-transform duration-300 ease-out-expo
+          transition-all duration-300 ease-out-expo
           shadow-2xl lg:shadow-none
           ${open ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
         `}
@@ -84,11 +86,11 @@ function Sidebar({ active, onNav, onSignOut, userRole }) {
         </button>
 
         {/* Brand — gold accent for Kericho */}
-        <div className="flex items-center gap-3 px-5 pt-6 pb-4 border-b border-surface-border shrink-0">
+        <div className={`flex items-center gap-3 border-b border-surface-border shrink-0 ${isCollapsed ? 'px-5 lg:px-2 pt-6 lg:pt-5 pb-4' : 'px-5 pt-6 pb-4'}`}>
           <div className="w-9 h-9 rounded-lg overflow-hidden flex items-center justify-center shrink-0" style={{ boxShadow: '0 0 12px rgba(212,168,83,0.2)' }}>
             <img src="/assets/kericho-coat-of-arms.png" alt="Kericho County" className="w-full h-full object-contain" />
           </div>
-          <div>
+          <div className={isCollapsed ? 'lg:hidden' : ''}>
             <h1 className="text-base font-bold text-text-primary tracking-tight">KEDIS</h1>
             <p className="text-[9px] text-text-tertiary uppercase tracking-widest leading-tight">Kericho County</p>
           </div>
@@ -109,8 +111,9 @@ function Sidebar({ active, onNav, onSignOut, userRole }) {
               role="menuitem"
               tabIndex={-1}
               aria-current={active === n.id ? 'page' : undefined}
+              title={isCollapsed ? n.label : undefined}
               className={`
-                w-full flex items-center gap-3 px-3 py-2.5 text-sm font-medium rounded-lg
+                w-full flex items-center gap-3 ${isCollapsed ? 'px-3 lg:px-2 lg:justify-center' : 'px-3'} py-2.5 text-sm font-medium rounded-lg
                 border-l-2 outline-none transition-all duration-150
                 ${active === n.id
                   ? 'border-brand-gold bg-brand-gold/10 text-text-primary shadow-glow-gold'
@@ -119,18 +122,18 @@ function Sidebar({ active, onNav, onSignOut, userRole }) {
               `}
             >
               <i className={`${n.icon} text-base shrink-0 ${active === n.id ? 'text-brand-gold' : ''}`}></i>
-              <span className="truncate">{n.label}</span>
+              <span className={`truncate ${isCollapsed ? 'lg:hidden' : 'inline'}`}>{n.label}</span>
             </button>
           ))}
         </nav>
 
         {/* User area */}
-        <div className="border-t border-surface-border px-4 py-4 shrink-0 space-y-3">
-          <div className="flex items-center gap-3">
+        <div className={`border-t border-surface-border py-4 shrink-0 space-y-3 ${isCollapsed ? 'px-4 lg:px-2' : 'px-4'}`}>
+          <div className={`flex items-center gap-3 ${isCollapsed ? 'lg:justify-center' : ''}`}>
             <div className="w-9 h-9 rounded-full bg-gradient-to-br from-brand-gold to-brand-gold-dark flex items-center justify-center text-surface-deepest text-xs font-bold ring-2 ring-brand-gold/30 shrink-0">
               A
             </div>
-            <div className="flex-1 min-w-0">
+            <div className={`flex-1 min-w-0 ${isCollapsed ? 'lg:hidden' : ''}`}>
               <p className="text-sm text-text-primary font-medium truncate">Administrator</p>
               <span className={`inline-block mt-0.5 text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded ring-1 ${
                 isMgmt
@@ -143,10 +146,21 @@ function Sidebar({ active, onNav, onSignOut, userRole }) {
           </div>
           <button
             onClick={onSignOut}
-            className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm text-text-tertiary hover:text-status-critical hover:bg-status-critical-bg rounded-lg transition-colors"
+            title={isCollapsed ? 'Sign out' : undefined}
+            className={`w-full flex items-center gap-2.5 py-2.5 text-sm text-text-tertiary hover:text-status-critical hover:bg-status-critical-bg rounded-lg transition-colors ${isCollapsed ? 'px-3 lg:px-0 lg:justify-center' : 'px-3'}`}
           >
             <i className="icon-log-out text-sm shrink-0"></i>
-            <span className="font-medium">Sign out</span>
+            <span className={`font-medium ${isCollapsed ? 'lg:hidden' : 'inline'}`}>Sign out</span>
+          </button>
+
+          {/* Collapse toggle — desktop only */}
+          <button
+            onClick={onToggleCollapsed}
+            title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            className={`hidden lg:flex w-full items-center gap-2.5 py-2.5 text-sm text-text-tertiary hover:text-text-primary hover:bg-surface-hover rounded-lg transition-colors ${isCollapsed ? 'px-3 lg:px-0 lg:justify-center' : 'px-3'}`}
+          >
+            <i className={`icon-chevron-left text-sm shrink-0 transition-transform duration-300 ${isCollapsed ? 'rotate-180' : ''}`}></i>
+            <span className={`font-medium ${isCollapsed ? 'lg:hidden' : 'inline'}`}>Collapse</span>
           </button>
         </div>
       </aside>

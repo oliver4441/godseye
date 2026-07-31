@@ -3,4 +3,13 @@ dist/
 .vercel/
 *.mp4
 assets/godseye-logo.jpg
+.env
+.env.*
 .env*.local
+
+# Firecrawl QA cache
+.firecrawl/
+
+# graphify knowledge-graph tool output (machine-specific dotfiles stay local)
+.graphify_*
+graphify-out/cost.json

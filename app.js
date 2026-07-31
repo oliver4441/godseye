@@ -167,6 +167,7 @@ function App() {
         onThemeToggle={toggleTheme}
         theme={theme}
         onSettings={() => setSettingsOpen(true)}
+        onSignOut={handleSignOut}
       />
 
       {/* Account settings modal */}
@@ -226,29 +227,6 @@ function App() {
 
       {/* Bottom KPI bar */}
       <KPIWidgets schools={schools} nationalBenchmarkRatio={nationalBenchmarkRatio} />
-    </div>
-  );
-}
-
-// Placeholder for unimplemented views
-function PlaceholderView({ view }) {
-  const config = {
-    alerts: { icon: 'icon-bell', label: 'Notifications & Alerts', desc: 'System-wide alerts and notifications' },
-    user_management: { icon: 'icon-shield', label: 'User Management', desc: 'Manage system users and permissions' },
-  };
-  const c = config[view] || { icon: 'icon-package', label: view, desc: 'Module coming soon' };
-
-  return (
-    <div className="h-full flex flex-col items-center justify-center text-gray-500 animate-fade-in">
-      <div className="w-16 h-16 rounded-xl bg-gray-800/30 border border-gray-700/30 flex items-center justify-center mb-4">
-        <i className={`${c.icon} text-3xl text-gray-600`}></i>
-      </div>
-      <h3 className="text-sm font-semibold text-gray-400 mb-1">{c.label}</h3>
-      <p className="text-xs text-gray-600 mb-6 max-w-xs text-center">{c.desc}</p>
-      <div className="flex items-center gap-2 text-[10px] text-gray-600">
-        <div className="w-1.5 h-1.5 rounded-full bg-blue-500/40 pulse-dot"></div>
-        Module under development
-      </div>
     </div>
   );
 }

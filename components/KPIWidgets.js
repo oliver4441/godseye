@@ -42,10 +42,6 @@ function KPIWidgets({ schools = [], nationalBenchmarkRatio = 25 }) {
   const students = schools.reduce((a, s) => a + (s.capacity?.students || 0), 0);
   const teachers = schools.reduce((a, s) => a + (s.capacity?.teachers || 0), 0);
   const ratio = teachers > 0 ? +(students / teachers).toFixed(1) : 0;
-  const good = schools.filter(s => s.health === 'good').length;
-  const warning = schools.filter(s => s.health === 'warning').length;
-  const critical = schools.filter(s => s.health === 'critical').length;
-  const ht = good + warning + critical || 1;
 
   const items = [
     { l: 'Schools', v: total, tip: `Total: ${total}` },
@@ -54,9 +50,6 @@ function KPIWidgets({ schools = [], nationalBenchmarkRatio = 25 }) {
     { l: 'Avg Ratio', v: ratio, dec: 1,
       tip: `County ${ratio.toFixed(1)}:1 · National ${nationalBenchmarkRatio}:1`,
       fmt: v => `${v.toFixed(1)}:1`, bench: `${nationalBenchmarkRatio}:1` },
-    { l: 'Good', v: good, dot: '#22c55e', tip: `${good} schools (${total ? (good / total * 100).toFixed(1) : 0}%)` },
-    { l: 'Fair', v: warning, dot: '#eab308', tip: `${warning} schools (${total ? (warning / total * 100).toFixed(1) : 0}%)` },
-    { l: 'Critical', v: critical, dot: '#ef4444', tip: `${critical} schools (${total ? (critical / total * 100).toFixed(1) : 0}%)` },
   ];
 
   return (
@@ -64,7 +57,7 @@ function KPIWidgets({ schools = [], nationalBenchmarkRatio = 25 }) {
       <div className="flex items-stretch overflow-x-auto scrollbar-thin">
         {items.map((k, i) => (
           <div key={k.l}
-            className={`flex flex-col items-center justify-center gap-1 px-4 py-3 min-w-[120px] flex-1 text-center${i < 6 ? ' border-r border-surface-divider' : ''}`}>
+            className={`flex flex-col items-center justify-center gap-1 px-4 py-3 min-w-[120px] flex-1 text-center${i < items.length - 1 ? ' border-r border-surface-divider' : ''}`}>
             <div className="flex items-center gap-1.5">
               {k.dot && <div className="w-2 h-2 rounded-full shrink-0" style={{ background: k.dot }} />}
               <span className="text-[10px] text-text-tertiary uppercase tracking-wider">{k.l}</span>
@@ -81,18 +74,6 @@ function KPIWidgets({ schools = [], nationalBenchmarkRatio = 25 }) {
           </div>
         ))}
       </div>
-      {total > 0 && <div className="px-4 pb-3">
-        <div className="flex h-1.5 rounded-full overflow-hidden gap-0.5 bg-surface-border">
-          <div style={{ flex: good / ht, background: '#22c55e', borderRadius: 2 }} />
-          <div style={{ flex: warning / ht, background: '#eab308', borderRadius: 2 }} />
-          <div style={{ flex: critical / ht, background: '#ef4444', borderRadius: 2 }} />
-        </div>
-        <div className="flex justify-between text-[10px] text-text-tertiary mt-1">
-          <span>⬤ Good {good}</span>
-          <span>⬤ Fair {warning}</span>
-          <span>⬤ Critical {critical}</span>
-        </div>
-      </div>}
     </div>
   );
 }

@@ -227,7 +227,7 @@ h2('1.2 System Overview')
 para(
     'KEDIS is a GIS-powered school monitoring and intelligence dashboard built for the Kericho County Government, '
     'Ministry of Education in Kenya. The system provides a centralized platform for tracking school performance, '
-    'infrastructure conditions, field inspections, and education analytics across the county\'s four constituencies: '
+    'infrastructure conditions, field inspections, and education analytics across the county\'s six constituencies: '
     'Ainamoi, Soin/Sigowet, Bureti, and Belgut.'
 )
 para(
@@ -588,7 +588,7 @@ add_styled_table(doc,
 h2('8.2 Table Definitions')
 
 h3('constituencies')
-para('Stores Kericho County\'s four constituencies with geospatial bounding box data.')
+para('Stores Kericho County\'s six constituencies with geospatial bounding box data.')
 bullet('id (TEXT PK) — slug identifier: ainamoi, soin, bureti, belgut')
 bullet('name (TEXT) — display name, e.g. "Soin/Sigowet"')
 bullet('county (TEXT, default "Kericho")')
@@ -658,7 +658,7 @@ info_box(
 )
 
 h2('8.4 Seed Data')
-para('The system ships with 28 seeded schools across all four constituencies:')
+para('The system ships with 1,594 real Kericho schools (Kenya MOE census names + GPS coords) across all six constituencies:')
 bullet('6 core schools (IDs 1-6) defined in schema.sql')
 bullet('22 demo schools (IDs 7-28) defined in seed_demo.sql')
 bullet('Facility and capacity records created for each school')
@@ -917,7 +917,7 @@ h2('A. Database Schema (SQL)')
 para('The full database schema is defined in db/schema.sql and includes:')
 bullet('CREATE TABLE IF NOT EXISTS for all 6 tables')
 bullet('school_overview view with JOIN aggregations')
-bullet('Seed data for 6 core schools, 4 constituencies, facilities, and capacity')
+bullet('Seed data for 1,594 real schools, 6 constituencies, facilities, and capacity')
 bullet('setval() for sequence initialization')
 info_box(
     'Full schema SQL is available in the repository at: db/schema.sql\n'

@@ -75,6 +75,20 @@ function SchoolList({ schools = [], onSelect, searchQuery: externalSearch = '' }
     URL.revokeObjectURL(url);
   };
 
+  const exportPDF = () => {
+    const headers = ['Name','Phase','Constituency','Students','Teachers','Ratio','Score','Health'];
+    const rows = filtered.map(s => [
+      s.name, s.phase || '', s.constituency || '',
+      s.capacity?.students || 0, s.capacity?.teachers || 0,
+      s.capacity?.ratio || '', s.score || 0, STATUS_LABELS[s.health] || s.health || ''
+    ]);
+    exportToPDF({
+      title: 'School Directory — Kericho County',
+      subtitle: `${filtered.length} schools`, headers, rows,
+      filename: 'kedis_school_directory',
+    });
+  };
+
   const clearFilters = () => { setSearch(''); setFilterConst(''); setFilterHealth(''); setPage(0); };
 
   // Header cell component
@@ -99,6 +113,10 @@ function SchoolList({ schools = [], onSelect, searchQuery: externalSearch = '' }
           <button onClick={exportCSV} className="flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-medium text-text-tertiary hover:text-text-primary bg-surface-hover hover:bg-surface-elevated rounded-lg transition-colors">
             <i className="icon-download text-xs"></i>
             Export CSV
+          </button>
+          <button onClick={exportPDF} className="flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-medium text-text-tertiary hover:text-text-primary bg-surface-hover hover:bg-surface-elevated rounded-lg transition-colors">
+            <i className="icon-file-text text-xs"></i>
+            Export PDF
           </button>
           <select value={pageSize} onChange={e => { setPageSize(Number(e.target.value)); setPage(0); }}
             className="bg-surface-hover/40 border border-surface-border rounded-lg px-2 py-1.5 text-[11px] text-text-tertiary focus:outline-none focus:border-brand-blue/40 w-16">

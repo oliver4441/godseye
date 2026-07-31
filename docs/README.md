@@ -35,22 +35,22 @@ KEDIS centralizes school performance data, field intelligence, infrastructure da
 
 ### Core Capabilities
 
-- **School Management** — Complete profiles, enrollment data, contact records for all 28+ schools
+- **School Management** — Complete profiles, enrollment data, contact records for all 1,594 schools
 - **GIS & Mapping** — Interactive Leaflet map with constituency boundaries and color-coded health markers
 - **Performance Analytics** — Academic performance trends, KPI dashboards, health score distribution
 - **Field Inspections** — Mobile-ready assessment forms for field officers to evaluate school conditions
 - **Infrastructure Monitoring** — Track classrooms, washrooms, sports facilities with alert-driven dashboards
 - **Reports & Data** — Centralized repository with exportable reports and historical analytics
-- **Constituency Management** — Filter and compare data across Ainamoi, Belgut, Bureti, and Soin/Sigowet
+- **Constituency Management** — Filter and compare data across Ainamoi, Belgut, Bureti, Soin/Sigowet, and Kipkelion East/West
 
 ### Key Numbers
 
 | Metric | Value |
 |---------|-------|
-| Schools Tracked | 28 |
-| Constituencies | 4 |
-| Students | ~6,130 |
-| Teachers | ~230 |
+| Schools Tracked | 1,594 |
+| Constituencies | 6 |
+| Students | ~304,080 |
+| Teachers | ~11,090 |
 | Avg Student–Teacher Ratio | 27:1 |
 
 ---
@@ -154,7 +154,7 @@ After deploying to Vercel, hit the seed endpoint once to populate the database:
 GET https://godseye.vercel.app/api/seed
 ```
 
-This creates all tables (`constituencies`, `schools`, `facilities`, `capacity`, `inspection_log`, `users`) and seeds 6 core schools + 22 demo schools (28 total) with facility assessments and capacity data.
+This creates all tables (`constituencies`, `schools`, `facilities`, `capacity`, `inspection_log`, `users`) and seeds 1,594 real Kericho County schools (names + GPS coords from the Kenya MOE census) with synthetic facility assessments and capacity data.
 
 ### Auth Setup
 
@@ -240,7 +240,7 @@ React deep-dive page for individual schools:
 #### `constituencies`
 | Column | Type | Description |
 |--------|------|-------------|
-| `id` | `TEXT PK` | Slug identifier (`ainamoi`, `soin`, `bureti`, `belgut`) |
+| `id` | `TEXT PK` | Slug identifier (`ainamoi`, `soin`, `bureti`, `belgut`, `kipkelion_west`, `kipkelion_east`) |
 | `name` | `TEXT NOT NULL` | Display name |
 | `county` | `TEXT DEFAULT 'Kericho'` | County jurisdiction |
 | `center_lat` | `DOUBLE PRECISION` | Map center latitude |
@@ -464,7 +464,7 @@ Upload an image to Pinata IPFS.
 
 ### `GET /api/seed`
 
-One-time database seeder. Creates all tables and seeds 28 schools with facilities and capacity data. Idempotent.
+One-time database seeder. Creates all tables and seeds 1,594 real Kericho schools (with facilities and capacity data). Idempotent.
 
 ---
 

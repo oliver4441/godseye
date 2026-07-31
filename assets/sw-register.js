@@ -163,6 +163,33 @@
     document.head.appendChild(style);
   }
 
+  // ── Install prompt (PWA) ──────────────────────────────────
+  // Capture the beforeinstallprompt event so the app can offer
+  // an "Install App" button (shown via window.kedisInstallPrompt).
+  let deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    window.dispatchEvent(new CustomEvent('kedis-install-ready'));
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredPrompt = null;
+    window.dispatchEvent(new CustomEvent('kedis-installed'));
+  });
+
+  window.kedisPromptInstall = async function () {
+    if (!deferredPrompt) return false;
+    deferredPrompt.prompt();
+    const choice = await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    return choice && choice.outcome === 'accepted';
+  };
+
+  window.kedisInstallReady = function () {
+    return !!deferredPrompt;
+  };
+
   // ── Boot ─────────────────────────────────────────────────
   // Wait for page to be fully loaded before registering
   if (document.readyState === 'complete') {

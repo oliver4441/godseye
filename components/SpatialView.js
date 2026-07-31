@@ -25,10 +25,12 @@ const HEALTH_COLORS = {
 };
 
 const CONSTITUENCY_STYLES = {
-  ainamoi: { fill: 'rgba(59,130,246,0.06)', border: '#3B82F6', accent: '#3B82F6' },
-  soin:    { fill: 'rgba(16,185,129,0.06)', border: '#10B981', accent: '#10B981' },
-  bureti:  { fill: 'rgba(212,168,83,0.06)', border: '#D4A853', accent: '#D4A853' },
-  belgut:  { fill: 'rgba(139,92,246,0.06)', border: '#8B5CF6', accent: '#8B5CF6' },
+  ainamoi:        { fill: 'rgba(59,130,246,0.06)', border: '#3B82F6', accent: '#3B82F6' },
+  soin:           { fill: 'rgba(16,185,129,0.06)', border: '#10B981', accent: '#10B981' },
+  bureti:         { fill: 'rgba(212,168,83,0.06)', border: '#D4A853', accent: '#D4A853' },
+  belgut:         { fill: 'rgba(139,92,246,0.06)', border: '#8B5CF6', accent: '#8B5CF6' },
+  kipkelion_west: { fill: 'rgba(236,72,153,0.06)', border: '#EC4899', accent: '#EC4899' },
+  kipkelion_east: { fill: 'rgba(34,211,238,0.06)', border: '#22D3EE', accent: '#22D3EE' },
 };
 
 const BASEMAPS = {
@@ -123,6 +125,21 @@ function SpatialView({ schools = [], constituencies = [], onSelectSchool }) {
   const searchInputRef = useRef(null);
 
   /* ── Memoized data ────────────────────────────────────────────────── */
+  const fittedOnce = useRef(false);
+
+  // Auto-fit map to full county (all schools + constituency bounds) on first load
+  useEffect(() => {
+    if (fittedOnce.current || !mapInstance.current || !schools.length) return;
+    const pts = [];
+    (schools || []).forEach(s => { if (s.lat && s.lng) pts.push([s.lat, s.lng]); });
+    (constituencies || []).forEach(c => c.bounds?.forEach(b => pts.push(b)));
+    if (!pts.length) return;
+    fittedOnce.current = true;
+    setTimeout(() => {
+      mapInstance.current?.fitBounds(L.latLngBounds(pts), { padding: [40, 40], maxZoom: 10 });
+    }, 400);
+  }, [schools, constituencies]);
+
   const constituencyStats = useMemo(() => {
     const map = {};
     (constituencies || []).forEach(c => {
@@ -420,7 +437,7 @@ function SpatialView({ schools = [], constituencies = [], onSelectSchool }) {
   useEffect(() => {
     const handler = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 'k') { e.preventDefault(); setSearchOpen(s => !s); }
-      if (e.key === 'Escape') { setSearchOpen(false); setMeasuring(false); }
+      if (e.key === 'Escape') { setSearchOpen(false); setMeasuring(false); setFullscreen(false); }
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
@@ -454,8 +471,16 @@ function SpatialView({ schools = [], constituencies = [], onSelectSchool }) {
   const clearAll = useCallback(() => {
     setFilterConstituency(''); setFilterHealth({ good: true, warning: true, critical: true });
     setSelectedConstituency(null); setSelectedSchool(null); setPhase('READY');
-    mapInstance.current?.flyTo([-0.38, 35.2], 10, { duration: 0.8 });
-  }, []);
+    // Re-fit to the full county (all schools + constituency bounds)
+    const pts = [];
+    (schools || []).forEach(s => { if (s.lat && s.lng) pts.push([s.lat, s.lng]); });
+    (constituencies || []).forEach(c => c.bounds?.forEach(b => pts.push(b)));
+    if (pts.length) {
+      mapInstance.current?.fitBounds(L.latLngBounds(pts), { padding: [40, 40], maxZoom: 10 });
+    } else {
+      mapInstance.current?.flyTo([-0.38, 35.2], 10, { duration: 0.8 });
+    }
+  }, [schools, constituencies]);
 
   /* ── Measure tool ──────────────────────────────────────────────────── */
   const measurePoints = useRef([]);
@@ -524,11 +549,9 @@ function SpatialView({ schools = [], constituencies = [], onSelectSchool }) {
 
   /* ── Render ────────────────────────────────────────────────────────── */
   const totalStudents = schools.reduce((a, s) => a + (s.capacity?.students || 0), 0);
-  const criticalCount = schools.filter(s => s.health === 'critical').length;
-  const goodCount = schools.filter(s => s.health === 'good').length;
 
   return (
-    <div ref={containerRef} className="relative flex-1 rounded-xl overflow-hidden bg-surface-deepest">
+    <div ref={containerRef} className={`relative flex-1 rounded-xl overflow-hidden bg-surface-deepest transition-all duration-300 ${fullscreen ? 'fixed inset-0 z-50 rounded-none' : ''}`}>
       {/* Loading overlay */}
       {phase === 'LOADING' && (
         <div className="absolute inset-0 z-[2000] bg-surface-deepest/90 backdrop-blur-sm flex flex-col items-center justify-center">
@@ -541,7 +564,7 @@ function SpatialView({ schools = [], constituencies = [], onSelectSchool }) {
       )}
 
       {/* Map container */}
-      <div ref={mapRef} className={`absolute inset-0 transition-all duration-300 ${fullscreen ? 'fixed inset-0 z-50 rounded-none' : ''}`}></div>
+      <div ref={mapRef} className="absolute inset-0"></div>
 
       {/* ── Search Overlay ─────────────────────────────────────────────── */}
       {searchOpen && (
@@ -629,18 +652,6 @@ function SpatialView({ schools = [], constituencies = [], onSelectSchool }) {
           <span className="text-[10px] text-text-secondary font-medium">{schools.length} schools</span>
           <span className="text-[10px] text-text-muted">·</span>
           <span className="text-[10px] text-text-secondary">{totalStudents} students</span>
-          <span className="text-[10px] text-text-muted">·</span>
-          <span className="flex items-center gap-1">
-            <span className="w-1.5 h-1.5 rounded-full bg-status-good" style={{ boxShadow: '0 0 4px #10B98166' }}></span>
-            <span className="text-[10px] text-text-secondary">{goodCount} good</span>
-          </span>
-          {criticalCount > 0 && (
-            <><span className="text-[10px] text-text-muted">·</span>
-            <span className="flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-status-critical" style={{ boxShadow: '0 0 4px #DC262666' }}></span>
-              <span className="text-[10px] text-status-critical font-medium">{criticalCount} critical</span>
-            </span></>
-          )}
           {measuring && (
             <span className="text-[10px] text-brand-blue font-medium flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-brand-blue pulse-dot"></span>

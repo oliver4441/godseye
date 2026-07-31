@@ -8,6 +8,10 @@ function SchoolHero({ school }) {
     ECDE: { bg: 'bg-brand-blue/20', text: 'text-brand-blue', border: 'border-brand-blue/30' },
     Primary: { bg: 'bg-purple-500/20', text: 'text-purple-400', border: 'border-purple-500/30' },
     Secondary: { bg: 'bg-status-good/20', text: 'text-status-good', border: 'border-status-good/30' },
+    'Adult Education': { bg: 'bg-cyan-500/20', text: 'text-cyan-400', border: 'border-cyan-500/30' },
+    Polytechnic: { bg: 'bg-orange-500/20', text: 'text-orange-400', border: 'border-orange-500/30' },
+    College: { bg: 'bg-rose-500/20', text: 'text-rose-400', border: 'border-rose-500/30' },
+    'Non-Formal': { bg: 'bg-slate-500/20', text: 'text-slate-400', border: 'border-slate-500/30' },
   };
   const pc = phaseColors[school.phase] || phaseColors.ECDE;
 
