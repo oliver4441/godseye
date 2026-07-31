@@ -684,11 +684,12 @@
         mapInstance = L.map(container, {
             center: [-0.38, 35.2],
             zoom: 10,
+            maxZoom: 20, // street level (~100 m) so a school compound is clearly visible
             zoomControl: true,
             attributionControl: false,
         });
 
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 18 }).addTo(mapInstance);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 20, maxNativeZoom: 20 }).addTo(mapInstance);
 
         // Fix leaflet sizing after render
         setTimeout(() => mapInstance.invalidateSize(), 200);

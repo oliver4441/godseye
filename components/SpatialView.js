@@ -33,11 +33,16 @@ const CONSTITUENCY_STYLES = {
   kipkelion_east: { fill: 'rgba(34,211,238,0.06)', border: '#22D3EE', accent: '#22D3EE' },
 };
 
+// Max zoom the app may use (≈100 m / street level — enough to see a school compound).
+// Each provider has its own native tile ceiling; beyond it Leaflet scales tiles up
+// (maxNativeZoom) so the zoom wheel stays smooth without blank tiles.
+const MAP_MAX_ZOOM = 20;
+
 const BASEMAPS = {
-  dark:      { url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',        label: 'Dark',      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>' },
-  satellite: { url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', label: 'Satellite', attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics' },
-  light:     { url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',       label: 'Light',     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>' },
-  terrain:   { url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',                  label: 'Terrain',   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' },
+  dark:      { url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',        label: 'Dark',      maxNativeZoom: 20, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>' },
+  satellite: { url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', label: 'Satellite', maxNativeZoom: 19, attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics' },
+  light:     { url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',       label: 'Light',     maxNativeZoom: 20, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>' },
+  terrain:   { url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',                  label: 'Terrain',   maxNativeZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' },
 };
 
 /* ── Helpers ────────────────────────────────────────────────────────────── */
@@ -163,13 +168,13 @@ function SpatialView({ schools = [], constituencies = [], onSelectSchool }) {
     setPhase('LOADING');
 
     const map = L.map(mapRef.current, {
-      center: [-0.38, 35.2], zoom: 10,
+      center: [-0.38, 35.2], zoom: 10, maxZoom: MAP_MAX_ZOOM,
       zoomControl: false, attributionControl: true, preferCanvas: true,
     });
     // Zoom control at bottom-right (top-left is occupied by MapToolbar)
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-    layersRef.current.basemap = L.tileLayer(BASEMAPS.dark.url, { maxZoom: 18, attribution: BASEMAPS.dark.attribution }).addTo(map);
+    layersRef.current.basemap = L.tileLayer(BASEMAPS.dark.url, { maxZoom: MAP_MAX_ZOOM, maxNativeZoom: BASEMAPS.dark.maxNativeZoom, attribution: BASEMAPS.dark.attribution }).addTo(map);
     layersRef.current.boundaries = L.layerGroup().addTo(map);
     layersRef.current.labels = L.layerGroup().addTo(map);
     layersRef.current.tooltip = L.layerGroup().addTo(map);
@@ -186,6 +191,9 @@ function SpatialView({ schools = [], constituencies = [], onSelectSchool }) {
     if (L.markerClusterGroup) {
       layersRef.current.markers = L.markerClusterGroup({
         chunkedLoading: true, maxClusterRadius: 50,
+        // At street level (zoom ≥ 19) show co-located schools (NUR/PRI/SEC variants
+        // sharing GPS coords) as individual markers instead of clusters.
+        disableClusteringAtZoom: 19,
         spiderfyOnMaxZoom: true, showCoverageOnHover: false, zoomToBoundsOnClick: true,
         iconCreateFunction: (cluster) => {
           const markers = cluster.getAllChildMarkers();
@@ -240,7 +248,7 @@ function SpatialView({ schools = [], constituencies = [], onSelectSchool }) {
     const map = mapInstance.current;
     if (!map || !layersRef.current.basemap) return;
     map.removeLayer(layersRef.current.basemap);
-    layersRef.current.basemap = L.tileLayer(BASEMAPS[basemap].url, { maxZoom: 18, attribution: BASEMAPS[basemap].attribution }).addTo(map);
+    layersRef.current.basemap = L.tileLayer(BASEMAPS[basemap].url, { maxZoom: MAP_MAX_ZOOM, maxNativeZoom: BASEMAPS[basemap].maxNativeZoom, attribution: BASEMAPS[basemap].attribution }).addTo(map);
   }, [basemap]);
 
   /* ── Draw constituency boundaries + choropleth + labels + markers ──── */
@@ -445,7 +453,9 @@ function SpatialView({ schools = [], constituencies = [], onSelectSchool }) {
 
   /* ── Handlers ──────────────────────────────────────────────────────── */
   const handleSearchSelect = useCallback((school) => {
-    mapInstance.current?.flyTo([school.lat, school.lng], 15, { duration: 0.8 });
+    // Street-level zoom (≈200 m pane) so the school compound is clearly visible;
+    // user can keep zooming to MAP_MAX_ZOOM (≈100 m) for maximum detail
+    mapInstance.current?.flyTo([school.lat, school.lng], 19, { duration: 0.8 });
     setSelectedSchool(school); setSelectedConstituency(null);
     onSelectSchool(school); setSearchOpen(false); setSearchQuery('');
   }, [onSelectSchool]);
@@ -684,7 +694,7 @@ function SpatialView({ schools = [], constituencies = [], onSelectSchool }) {
           onClose={() => setSelectedConstituency(null)}
           onSelectSchool={(s) => {
             setSelectedSchool(s); setSelectedConstituency(null); onSelectSchool(s);
-            mapInstance.current?.flyTo([s.lat, s.lng], 14, { duration: 0.6 });
+            mapInstance.current?.flyTo([s.lat, s.lng], 19, { duration: 0.6 });
           }}
           onFilterConstituency={() => { setFilterConstituency(selectedConstituency.id); setSelectedConstituency(null); }}
         />
