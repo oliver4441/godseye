@@ -331,8 +331,8 @@ add_styled_table(doc,
 
 h2('3.2 Default Accounts')
 para('The system seeds two default accounts (created via /api/auth/setup):')
-bullet('Administrator: admin@gov.ke / GoDs3y3! (role: management)')
-bullet('Field Agent: agent@gov.ke / F13ldW0rk! (role: field-agent)')
+bullet('Administrator: admin@gov.ke (password via DEFAULT_ADMIN_PASS env var) (role: management)')
+bullet('Field Agent: agent@gov.ke (password via DEFAULT_AGENT_PASS env var) (role: field-agent)')
 
 h2('3.3 Stakeholder Map')
 add_styled_table(doc,
