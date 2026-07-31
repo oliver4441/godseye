@@ -1,12 +1,12 @@
 /**
- * KEDIS — Service Worker v20260731
+ * KEDIS — Service Worker v20260731b
  *
  * Cache-first for static assets, network-first for API.
  * On update: immediately takes over all clients (skipWaiting + claim).
  * The page checks for SW updates on load and auto-reloads on takeover.
  */
 
-const CACHE_NAME = 'kedis-v20260731';
+const CACHE_NAME = 'kedis-v20260731b';
 
 // ── Static assets to pre-cache on install ─────────────────────
 const PRECACHE_URLS = [

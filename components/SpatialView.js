@@ -40,6 +40,12 @@ const BASEMAPS = {
 
 /* ── Helpers ────────────────────────────────────────────────────────────── */
 
+function escapeHtml(str) {
+  return String(str ?? '').replace(/[&<>"']/g, (ch) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  })[ch]);
+}
+
 function generatePolygonFromBounds(c) {
   const [[swLat, swLng], [neLat, neLng]] = c.bounds;
   const midLat = (swLat + neLat) / 2, midLng = (swLng + neLng) / 2;
@@ -256,7 +262,7 @@ function SpatialView({ schools = [], constituencies = [], onSelectSchool }) {
         poly.setStyle({ weight: 2.5, fillOpacity: 0.35 });
         const tip = L.tooltip({ permanent: false, direction: 'center' }).setContent(`
           <div style="font-family:Inter;min-width:180px;">
-            <div style="font-weight:600;color:#fff;font-size:13px;margin-bottom:4px;">${c.name} Constituency</div>
+            <div style="font-weight:600;color:#fff;font-size:13px;margin-bottom:4px;">${escapeHtml(c.name)} Constituency</div>
             <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px;">
               <div style="font-size:18px;font-weight:700;color:#fff;">${stats.avgScore}</div>
               <div style="font-size:10px;color:#94a3b8;">avg score</div>
@@ -290,7 +296,7 @@ function SpatialView({ schools = [], constituencies = [], onSelectSchool }) {
           icon: L.divIcon({
             className: '', html: `
               <div style="background:rgba(15,23,42,0.88);border:1px solid ${(cc.accent || '#fff')}44;border-radius:8px;padding:5px 10px;font-size:11px;color:#fff;font-weight:600;white-space:nowrap;backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(0,0,0,0.4);display:flex;align-items:center;gap:8px;pointer-events:none;user-select:none;">
-              <span>${c.name}</span>
+              <span>${escapeHtml(c.name)}</span>
               ${stats.total > 0 ? `<span style="font-size:9px;color:#94a3b8;font-weight:400;">${stats.total} schools</span>` : ''}
             </div>`,
             iconSize: [0, 0], iconAnchor: [0, 0],
@@ -318,18 +324,18 @@ function SpatialView({ schools = [], constituencies = [], onSelectSchool }) {
 
         marker.bindPopup(`
           <div style="min-width:200px;font-family:Inter;">
-            <div style="font-weight:600;color:#fff;font-size:14px;margin-bottom:4px;">${s.name}</div>
+            <div style="font-weight:600;color:#fff;font-size:14px;margin-bottom:4px;">${escapeHtml(s.name)}</div>
             <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
               <span style="color:${hc.color};font-size:10px;">●</span>
-              <span style="font-size:11px;font-weight:500;color:#fff;">${(s.health || '').toUpperCase()}</span>
+              <span style="font-size:11px;font-weight:500;color:#fff;">${escapeHtml(s.health || '').toUpperCase()}</span>
               <span style="font-size:11px;color:#94a3b8;">Score: ${s.score || 0}%</span>
             </div>
             <div style="font-size:10px;color:#64748b;line-height:1.6;">
-              <div>${s.phase || ''} · ${s.constituency || ''} Constituency</div>
+              <div>${escapeHtml(s.phase || '')} · ${escapeHtml(s.constituency || '')} Constituency</div>
               <div>${s.capacity?.students || 0} students · ${s.capacity?.teachers || 0} teachers</div>
             </div>
             <div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.06);">
-              <button onclick="window.dispatchEvent(new CustomEvent('kedis-select-school',{detail:{id:${s.id}}}))"
+              <button onclick="window.dispatchEvent(new CustomEvent('kedis-select-school',{detail:{id:${Number(s.id)}}}))"
                 style="background:transparent;border:none;color:#3B82F6;font-size:11px;cursor:pointer;font-family:Inter;padding:0;">View full profile →</button>
             </div>
           </div>`, { closeButton: true, className: '', maxWidth: 300 });
@@ -572,7 +578,7 @@ function SpatialView({ schools = [], constituencies = [], onSelectSchool }) {
                 </div>
               )}
               {searchQuery.length >= 2 && searchResults.length === 0 && (
-                <div className="px-3 py-4 text-center text-xs text-text-muted">No schools found matching &ldquo;{searchQuery}&rdquo;</div>
+                <div className="px-3 py-4 text-center text-xs text-text-muted">No schools found matching &ldquo;{escapeHtml(searchQuery)}&rdquo;</div>
               )}
             </div>
           </div>
