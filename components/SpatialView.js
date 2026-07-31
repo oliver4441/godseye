@@ -32,10 +32,10 @@ const CONSTITUENCY_STYLES = {
 };
 
 const BASEMAPS = {
-  dark:      { url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',        label: 'Dark' },
-  satellite: { url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', label: 'Satellite' },
-  light:     { url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',       label: 'Light' },
-  terrain:   { url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',                  label: 'Terrain' },
+  dark:      { url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',        label: 'Dark',      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>' },
+  satellite: { url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', label: 'Satellite', attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics' },
+  light:     { url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',       label: 'Light',     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>' },
+  terrain:   { url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',                  label: 'Terrain',   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' },
 };
 
 /* ── Helpers ────────────────────────────────────────────────────────────── */
@@ -152,7 +152,7 @@ function SpatialView({ schools = [], constituencies = [], onSelectSchool }) {
     // Zoom control at bottom-right (top-left is occupied by MapToolbar)
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-    layersRef.current.basemap = L.tileLayer(BASEMAPS.dark.url, { maxZoom: 18 }).addTo(map);
+    layersRef.current.basemap = L.tileLayer(BASEMAPS.dark.url, { maxZoom: 18, attribution: BASEMAPS.dark.attribution }).addTo(map);
     layersRef.current.boundaries = L.layerGroup().addTo(map);
     layersRef.current.labels = L.layerGroup().addTo(map);
     layersRef.current.tooltip = L.layerGroup().addTo(map);
@@ -223,7 +223,7 @@ function SpatialView({ schools = [], constituencies = [], onSelectSchool }) {
     const map = mapInstance.current;
     if (!map || !layersRef.current.basemap) return;
     map.removeLayer(layersRef.current.basemap);
-    layersRef.current.basemap = L.tileLayer(BASEMAPS[basemap].url, { maxZoom: 18 }).addTo(map);
+    layersRef.current.basemap = L.tileLayer(BASEMAPS[basemap].url, { maxZoom: 18, attribution: BASEMAPS[basemap].attribution }).addTo(map);
   }, [basemap]);
 
   /* ── Draw constituency boundaries + choropleth + labels + markers ──── */
