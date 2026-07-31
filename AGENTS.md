@@ -40,3 +40,4 @@ Rules:
 - If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
 - Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
 - After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
+- The graph also lives in the Obsidian vault at `~/Documents/ObsidianVault/wiki/graphs/KEDIS/` (401 notes: node notes + community hubs + home). After `graphify update .`, re-export it: `python3 ~/.hermes/skills/graphify/scripts/obsidian_export.py --graph graphify-out/graph.json --out ~/Documents/ObsidianVault/wiki/graphs/KEDIS --project KEDIS --labels graphify-out/.graphify_labels.json --html $PWD/graphify-out/graph.html --date $(date +%F)` — then update wiki/index.md and append to wiki/log.md. Open the vault in Obsidian and enable Graph View for the visual map.
