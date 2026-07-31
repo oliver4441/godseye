@@ -35,13 +35,9 @@ jobs:
           KEDIS_CENSUS_URL: ${{ vars.KEDIS_CENSUS_URL }}
           KEDIS_OSM_URL: ${{ vars.KEDIS_OSM_URL }}
         run: |
+          # The script self-checks the base census CSV before regenerating and fails
+          # loudly with an actionable message if --fetch couldn't produce it.
           bash db/refresh_census.sh --fetch --scan
-          # The generator needs the base census CSV; fail loudly (not a cryptic ENOENT)
-          # if the fetch didn't produce it (HDX can rate-limit CI runners).
-          if [ ! -f .firecrawl/kenya-schools.csv ]; then
-            echo "::error::Base census CSV missing after fetch. Set KEDIS_CENSUS_URL or check network. Aborting so the seed is never regenerated from an empty source."
-            exit 1
-          fi
 
       - name: Check for data changes
         id: changes
