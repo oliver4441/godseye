@@ -260,7 +260,7 @@ function SpatialView3D({
             'circle-opacity': 0.95
           }
         });
-        map.addLayer({ id: 'kedis-labels', type: 'symbol', source: 'kedis-schools', filter: ['!', ['has','point_count']], minzoom: deviceProfile.mobile ? 13 : 12, layout: { 'text-field': ['get','name'], 'text-size': 10, 'text-offset': [0, 1.2], 'text-anchor': 'top', 'text-max-width': 12 }, paint: { 'text-color': '#E2E8F0', 'text-halo-color': '#080C14', 'text-halo-width': 1.2 } });
+        map.addLayer({ id: 'kedis-labels', type: 'symbol', source: 'kedis-schools', filter: ['!', ['has','point_count']], minzoom: deviceProfile.mobile ? 12 : 11, layout: { 'text-field': ['get','name'], 'text-size': 10, 'text-offset': [0, 1.2], 'text-anchor': 'top', 'text-max-width': 12 }, paint: { 'text-color': '#E2E8F0', 'text-halo-color': '#080C14', 'text-halo-width': 1.2 } });
 
         map.on('click', 'kedis-clusters', e => {
           const features = map.queryRenderedFeatures(e.point, { layers: ['kedis-clusters'] });
