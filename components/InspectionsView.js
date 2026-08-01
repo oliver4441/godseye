@@ -137,7 +137,7 @@ function InspectionsView({ schools = [] }) {
       {/* Stats Row */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
         <StatCard label="Total Inspections" value={stats.total} color="text-brand-blue" icon="icon-clipboard-check" />
-        <StatCard label="Completed" value={stats.completed} color="text-status-good" icon="icon-check-circle" />
+        <StatCard label="Completed" value={stats.completed} color="text-status-good" icon="icon-circle-check" />
         <StatCard label="Pending / Scheduled" value={stats.pending} color="text-status-warning" icon="icon-clock" />
         <StatCard label="Overdue" value={stats.overdue} color="text-status-critical" icon="icon-triangle-alert" />
         <StatCard label="Pass Rate" value={`${stats.passRate}%`} color="text-brand-gold" icon="icon-trending-up" />

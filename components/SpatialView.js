@@ -22,7 +22,9 @@
     if (document.querySelector(`script[data-kedis-src="${src}"]`)) return resolve();
     const script = document.createElement('script');
     script.src = src; script.async = true; script.dataset.kedisSrc = src;
-    script.onload = resolve; script.onerror = () => reject(new Error(`Failed to load ${src}`));
+    const timer = setTimeout(() => { script.onload = script.onerror = null; reject(new Error(`Timeout loading ${src}`)); }, 20000);
+    script.onload = () => { clearTimeout(timer); resolve(); };
+    script.onerror = () => { clearTimeout(timer); reject(new Error(`Failed to load ${src}`)); };
     document.head.appendChild(script);
   });
 
@@ -35,7 +37,12 @@
       document.head.appendChild(link);
     }
     if (window.maplibregl) return;
-    await loadScript('https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js');
+    try {
+      await loadScript('https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js');
+    } catch (err) {
+      // Fall back to jsDelivr if unpkg is slow or blocked (ISP throttling etc.)
+      await loadScript('https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/maplibre-gl.js');
+    }
   };
 
   const loadBabelModule = async (path, exports) => {

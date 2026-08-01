@@ -20,47 +20,47 @@ function ImmersiveHeader({ stats = {}, theme, onThemeToggle, onSignOut, onSettin
         <div className="flex items-center gap-2.5">
           <button
             onClick={onToggleSidebar}
-            className="w-9 h-9 rounded-xl bg-slate-950/70 backdrop-blur-xl border border-white/10 flex items-center justify-center text-slate-400 hover:text-white hover:border-white/20 transition-all lg:hidden"
+            className="w-9 h-9 rounded-xl glass-panel flex items-center justify-center text-text-secondary hover:text-text-primary hover:border-surface-border-strong transition-all lg:hidden"
             aria-label="Toggle menu"
           >
             <i className={`text-sm ${sidebarOpen ? 'icon-x' : 'icon-menu'}`}></i>
           </button>
-          <div className="flex items-center gap-2.5 bg-slate-950/70 backdrop-blur-xl border border-white/10 rounded-2xl px-3.5 py-2 shadow-xl">
+          <div className="flex items-center gap-2.5 glass-panel rounded-2xl px-3.5 py-2 shadow-xl">
             <div className="w-7 h-7 rounded-lg overflow-hidden flex items-center justify-center shrink-0" style={{ boxShadow: '0 0 10px rgba(212,168,83,0.2)' }}>
               <img src="/assets/kericho-coat-of-arms.png" alt="Kericho County" className="w-full h-full object-contain" />
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-white tracking-wide">KEDIS</span>
+              <span className="text-xs font-bold text-text-primary tracking-wide">KEDIS</span>
               <span className="text-[8px] font-bold tracking-[0.2em] text-blue-300 px-1.5 py-0.5 bg-blue-500/15 border border-blue-400/20 rounded-md uppercase">Spatial</span>
             </div>
           </div>
         </div>
 
         {/* Center: System Status */}
-        <div className="hidden sm:flex items-center gap-3 bg-slate-950/70 backdrop-blur-xl border border-white/10 rounded-2xl px-4 py-2 shadow-xl">
+        <div className="hidden sm:flex items-center gap-3 glass-panel rounded-2xl px-4 py-2 shadow-xl">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
             <span className="text-[10px] font-semibold text-emerald-300">SYSTEM ONLINE</span>
           </div>
-          <div className="w-px h-4 bg-white/10"></div>
-          <div className="text-[10px] text-slate-400 font-mono">{timeStr}</div>
-          <div className="w-px h-4 bg-white/10"></div>
-          <div className="text-[10px] text-slate-500">{dateStr}</div>
+          <div className="w-px h-4 bg-surface-border-medium"></div>
+          <div className="text-[10px] text-text-secondary font-mono">{timeStr}</div>
+          <div className="w-px h-4 bg-surface-border-medium"></div>
+          <div className="text-[10px] text-text-tertiary">{dateStr}</div>
         </div>
 
         {/* Right: Quick Stats + Controls */}
         <div className="flex items-center gap-2">
           {/* Quick stat pills */}
-          <div className="hidden md:flex items-center gap-1.5 bg-slate-950/70 backdrop-blur-xl border border-white/10 rounded-2xl px-3 py-1.5 shadow-xl">
-            <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white/[0.03]">
+          <div className="hidden md:flex items-center gap-1.5 glass-panel rounded-2xl px-3 py-1.5 shadow-xl">
+            <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-surface-elevated">
               <div className="w-1.5 h-1.5 rounded-full bg-blue-400"></div>
-              <span className="text-[9px] font-semibold text-slate-300">{stats.schools || 0}</span>
-              <span className="text-[8px] text-slate-500">schools</span>
+              <span className="text-[9px] font-semibold text-text-secondary">{stats.schools || 0}</span>
+              <span className="text-[8px] text-text-tertiary">schools</span>
             </div>
-            <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white/[0.03]">
+            <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-surface-elevated">
               <div className="w-1.5 h-1.5 rounded-full bg-emerald-400"></div>
-              <span className="text-[9px] font-semibold text-slate-300">{(stats.students || 0).toLocaleString()}</span>
-              <span className="text-[8px] text-slate-500">students</span>
+              <span className="text-[9px] font-semibold text-text-secondary">{(stats.students || 0).toLocaleString()}</span>
+              <span className="text-[8px] text-text-tertiary">students</span>
             </div>
             {stats.critical > 0 && (
               <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-red-500/10 border border-red-500/20">
@@ -72,10 +72,10 @@ function ImmersiveHeader({ stats = {}, theme, onThemeToggle, onSignOut, onSettin
           </div>
 
           {/* Controls */}
-          <div className="flex items-center gap-1 bg-slate-950/70 backdrop-blur-xl border border-white/10 rounded-2xl p-1 shadow-xl">
+          <div className="flex items-center gap-1 glass-panel rounded-2xl p-1 shadow-xl">
             <button
               onClick={() => window.dispatchEvent(new CustomEvent('kedis-open-command'))}
-              className="w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/5 transition-all"
+              className="w-8 h-8 rounded-xl flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-surface-hover transition-all"
               title="Command Center (Ctrl+K)"
               aria-label="Open command center"
             >
@@ -83,7 +83,7 @@ function ImmersiveHeader({ stats = {}, theme, onThemeToggle, onSignOut, onSettin
             </button>
             <button
               onClick={onThemeToggle}
-              className="w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/5 transition-all"
+              className="w-8 h-8 rounded-xl flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-surface-hover transition-all"
               title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
               aria-label="Toggle theme"
             >
@@ -91,7 +91,7 @@ function ImmersiveHeader({ stats = {}, theme, onThemeToggle, onSignOut, onSettin
             </button>
             <button
               onClick={onSettings}
-              className="w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/5 transition-all"
+              className="w-8 h-8 rounded-xl flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-surface-hover transition-all"
               title="Settings"
               aria-label="Settings"
             >
@@ -99,7 +99,7 @@ function ImmersiveHeader({ stats = {}, theme, onThemeToggle, onSignOut, onSettin
             </button>
             <button
               onClick={onSignOut}
-              className="w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition-all"
+              className="w-8 h-8 rounded-xl flex items-center justify-center text-text-secondary hover:text-red-400 hover:bg-red-500/10 transition-all"
               title="Sign out"
               aria-label="Sign out"
             >

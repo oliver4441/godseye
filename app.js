@@ -12,7 +12,7 @@ const { createRoot } = ReactDOM;
   style.id = 'kedis-runtime-ux';
   style.textContent = `
     html,body,#root{min-height:100%;width:100%;margin:0;padding:0;}
-    body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;background:#07101c;}
+    body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;background:var(--surface-deepest);}
     .kedis-scroll{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
     @keyframes shimmer {
       0% { transform: translateX(-100%); }
@@ -141,7 +141,7 @@ function App() {
   /* ── Loading State ─────────────────────────────────────────────── */
   if (loading) {
     return (
-      <div className="h-screen w-screen flex flex-col items-center justify-center bg-[#07101c] text-white overflow-hidden">
+      <div className="h-screen w-screen flex flex-col items-center justify-center bg-surface-deepest text-text-primary overflow-hidden">
         <div className="relative w-16 h-16 mb-6">
           <div className="absolute inset-0 rounded-full border-2 border-blue-500/20"></div>
           <div className="absolute inset-0 rounded-full border-2 border-blue-500 border-t-transparent animate-spin"></div>
@@ -149,8 +149,8 @@ function App() {
             <span className="text-[10px] font-bold text-blue-400 tracking-[0.2em]">3D</span>
           </div>
         </div>
-        <div className="text-sm text-slate-300 font-medium">Initializing spatial intelligence</div>
-        <div className="text-[10px] text-slate-600 mt-2 font-mono">KEDIS · Kericho County</div>
+        <div className="text-sm text-text-secondary font-medium">Initializing spatial intelligence</div>
+        <div className="text-[10px] text-text-muted mt-2 font-mono">KEDIS · Kericho County</div>
       </div>
     );
   }
@@ -158,19 +158,19 @@ function App() {
   /* ── Error State ───────────────────────────────────────────────── */
   if (error) {
     return (
-      <div className="h-screen w-screen flex flex-col items-center justify-center bg-[#07101c] text-white p-8 overflow-hidden">
+      <div className="h-screen w-screen flex flex-col items-center justify-center bg-surface-deepest text-text-primary p-8 overflow-hidden">
         <div className="w-16 h-16 rounded-full bg-red-500/10 border border-red-500/20 flex items-center justify-center mb-4">
-          <i className="icon-alert-triangle text-2xl text-red-400"></i>
+          <i className="icon-triangle-alert text-2xl text-red-400"></i>
         </div>
         <h2 className="text-lg font-bold mb-2">Connection Error</h2>
-        <p className="text-sm text-slate-400 mb-4 text-center max-w-md">{error}</p>
+        <p className="text-sm text-text-secondary mb-4 text-center max-w-md">{error}</p>
         <div className="flex gap-3">
           <button onClick={() => window.location.reload()}
             className="px-5 py-2.5 bg-blue-500/20 hover:bg-blue-500/30 border border-blue-500/30 text-blue-300 rounded-xl text-xs font-semibold transition-all">
             <i className="icon-refresh-cw mr-1.5 inline-block text-[10px]"></i>Retry
           </button>
           <a href="/login.html"
-            className="px-5 py-2.5 bg-white/5 hover:bg-white/10 border border-white/10 text-slate-400 rounded-xl text-xs font-semibold transition-all">
+            className="px-5 py-2.5 bg-surface-elevated hover:bg-surface-hover border border-surface-border-medium text-text-secondary rounded-xl text-xs font-semibold transition-all">
             Back to Login
           </a>
         </div>
@@ -180,7 +180,7 @@ function App() {
 
   /* ── Immersive Spatial View ────────────────────────────────────── */
   return (
-    <div className="h-screen w-screen relative overflow-hidden bg-[#07101c]">
+    <div className="h-screen w-screen relative overflow-hidden bg-surface-deepest">
       {/* Full-screen 3D map */}
       <div className="absolute inset-0 z-0">
         <SpatialView3D
@@ -198,7 +198,7 @@ function App() {
 
       {/* Vignette overlay */}
       <div className="absolute inset-0 z-[5] pointer-events-none"
-           style={{ background: 'radial-gradient(ellipse at center, transparent 40%, rgba(7,16,28,0.4) 100%)' }}></div>
+           style={{ background: 'radial-gradient(ellipse at center, transparent 40%, var(--map-vignette) 100%)' }}></div>
 
       {/* ── Desktop Floating Panels ──────────────────────────────── */}
 
@@ -241,7 +241,7 @@ n      {/* School Search */}
       />
 
       {/* ── Mobile Drawers ──────────────────────────────────────── */}
-      <MobileDrawer title="System Metrics" icon="icon-bar-chart-3" defaultOpen={false}>
+      <MobileDrawer title="System Metrics" icon="icon-chart-column" defaultOpen={false}>
         <FloatingMetricsInline schools={schools} nationalBenchmarkRatio={nationalBenchmarkRatio} mode={mode} onModeChange={setMode} />
       </MobileDrawer>
       <MobileDrawer title="Intelligence Feed" icon="icon-bell" badge={criticalCount} badgeColor="bg-red-400" defaultOpen={false}>
@@ -284,55 +284,55 @@ n      {/* School Search */}
       {settingsOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm"
              onClick={() => setSettingsOpen(false)}>
-          <div className="bg-slate-950/95 backdrop-blur-2xl border border-white/10 rounded-2xl shadow-2xl w-[min(400px,calc(100vw-2rem))] p-6 animate-scale-in"
+          <div className="bg-surface-base border border-surface-border-medium rounded-2xl shadow-2xl w-[min(400px,calc(100vw-2rem))] p-6 animate-scale-in"
                onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-sm font-bold text-white">Settings</h3>
+              <h3 className="text-sm font-bold text-text-primary">Settings</h3>
               <button onClick={() => setSettingsOpen(false)}
-                className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-500 hover:text-white hover:bg-white/5 transition-all">
+                className="w-7 h-7 rounded-lg flex items-center justify-center text-text-tertiary hover:text-text-primary hover:bg-surface-hover transition-all">
                 <i className="icon-x text-sm"></i>
               </button>
             </div>
             <div className="space-y-3">
-              <div className="flex items-center justify-between p-3 rounded-xl bg-white/[0.02] border border-white/[0.04]">
+              <div className="flex items-center justify-between p-3 rounded-xl bg-surface-elevated border border-surface-border-divider">
                 <div>
-                  <div className="text-xs text-white font-medium">Theme</div>
-                  <div className="text-[10px] text-slate-500">Switch between dark and light mode</div>
+                  <div className="text-xs text-text-primary font-medium">Theme</div>
+                  <div className="text-[10px] text-text-tertiary">Switch between dark and light mode</div>
                 </div>
                 <button onClick={toggleTheme}
                   className={`px-3 py-1.5 rounded-lg text-[10px] font-semibold transition-all ${
-                    theme === 'dark' ? 'bg-blue-500/20 text-blue-300 border border-blue-500/30' : 'bg-white/5 text-slate-400 border border-white/10'
+                    theme === 'dark' ? 'bg-blue-500/20 text-blue-300 border border-blue-500/30' : 'bg-surface-elevated text-text-secondary border border-surface-border-medium'
                   }`}>
                   {theme === 'dark' ? 'Dark' : 'Light'}
                 </button>
               </div>
-              <div className="flex items-center justify-between p-3 rounded-xl bg-white/[0.02] border border-white/[0.04]">
+              <div className="flex items-center justify-between p-3 rounded-xl bg-surface-elevated border border-surface-border-divider">
                 <div>
-                  <div className="text-xs text-white font-medium">Terrain</div>
-                  <div className="text-[10px] text-slate-500">3D terrain elevation on the map</div>
+                  <div className="text-xs text-text-primary font-medium">Terrain</div>
+                  <div className="text-[10px] text-text-tertiary">3D terrain elevation on the map</div>
                 </div>
                 <button onClick={() => setTerrain(v => !v)}
                   className={`px-3 py-1.5 rounded-lg text-[10px] font-semibold transition-all ${
-                    terrain ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30' : 'bg-white/5 text-slate-400 border border-white/10'
+                    terrain ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30' : 'bg-surface-elevated text-text-secondary border border-surface-border-medium'
                   }`}>
                   {terrain ? 'ON' : 'OFF'}
                 </button>
               </div>
-              <div className="flex items-center justify-between p-3 rounded-xl bg-white/[0.02] border border-white/[0.04]">
+              <div className="flex items-center justify-between p-3 rounded-xl bg-surface-elevated border border-surface-border-divider">
                 <div>
-                  <div className="text-xs text-white font-medium">Compare</div>
-                  <div className="text-[10px] text-slate-500">Constituency comparison panel</div>
+                  <div className="text-xs text-text-primary font-medium">Compare</div>
+                  <div className="text-[10px] text-text-tertiary">Constituency comparison panel</div>
                 </div>
                 <button onClick={() => { setCompareOpen(o => !o); setSettingsOpen(false); }}
                   className={`px-3 py-1.5 rounded-lg text-[10px] font-semibold transition-all ${
-                    compareOpen ? 'bg-purple-500/20 text-purple-300 border border-purple-500/30' : 'bg-white/5 text-slate-400 border border-white/10'
+                    compareOpen ? 'bg-purple-500/20 text-purple-300 border border-purple-500/30' : 'bg-surface-elevated text-text-secondary border border-surface-border-medium'
                   }`}>
                   {compareOpen ? 'ON' : 'OFF'}
                 </button>
               </div>
-              <div className="pt-2 border-t border-white/[0.04]">
+              <div className="pt-2 border-t border-surface-border-divider">
                 <a href="/school.html"
-                  className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.06] text-[10px] font-semibold text-slate-400 hover:text-white hover:bg-white/8 transition-all">
+                  className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-surface-elevated border border-surface-border-medium text-[10px] font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover transition-all">
                   <i className="icon-external-link text-[10px]"></i>
                   School Directory
                 </a>
@@ -360,9 +360,9 @@ const FloatingMetricsInline = React.memo(function FloatingMetricsInline({ school
   return (
     <div className="grid grid-cols-3 gap-2 mb-3">
       {kpiCards.map(kpi => (
-        <div key={kpi.label} className={`text-center py-2 rounded-xl ${kpi.bg} border border-white/[0.04]`}>
+        <div key={kpi.label} className={`text-center py-2 rounded-xl ${kpi.bg} border border-surface-border-divider`}>
           <div className={`text-sm font-bold ${kpi.color}`}>{kpi.value}</div>
-          <div className="text-[8px] text-slate-500">{kpi.label}</div>
+          <div className="text-[8px] text-text-tertiary">{kpi.label}</div>
         </div>
       )      )}
     </div>
@@ -378,30 +378,30 @@ const ActivityFeedInline = React.memo(function ActivityFeedInline({ schools = []
     <div className="space-y-1.5">
       {critical.map(item => (
         <button key={item.id} onClick={() => item.schoolId && onSelectSchool?.(schools.find(s => String(s.id) === String(item.schoolId)))}
-          className="w-full text-left px-3 py-2 rounded-xl bg-red-500/10 border border-red-500/20 hover:bg-white/[0.04] transition-all">
+          className="w-full text-left px-3 py-2 rounded-xl bg-red-500/10 border border-red-500/20 hover:bg-surface-hover transition-all">
           <div className="flex items-center gap-2">
             <div className="w-1.5 h-1.5 rounded-full bg-red-400 shrink-0"></div>
             <div className="min-w-0 flex-1">
               <div className="text-[10px] font-semibold text-red-300 truncate">{item.title}</div>
-              <div className="text-[9px] text-slate-500">{item.message}</div>
+              <div className="text-[9px] text-text-tertiary">{item.message}</div>
             </div>
           </div>
         </button>
       ))}
       {warnings.map(item => (
         <button key={item.id} onClick={() => item.schoolId && onSelectSchool?.(schools.find(s => String(s.id) === String(item.schoolId)))}
-          className="w-full text-left px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/20 hover:bg-white/[0.04] transition-all">
+          className="w-full text-left px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/20 hover:bg-surface-hover transition-all">
           <div className="flex items-center gap-2">
             <div className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></div>
             <div className="min-w-0 flex-1">
               <div className="text-[10px] font-semibold text-amber-300 truncate">{item.title}</div>
-              <div className="text-[9px] text-slate-500">{item.message}</div>
+              <div className="text-[9px] text-text-tertiary">{item.message}</div>
             </div>
           </div>
         </button>
       ))}
       {critical.length === 0 && warnings.length === 0 && (
-        <div className="py-4 text-center text-[10px] text-slate-600">No alerts</div>
+        <div className="py-4 text-center text-[10px] text-text-muted">No alerts</div>
       )}
     </div>
   );

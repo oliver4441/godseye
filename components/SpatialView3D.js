@@ -49,6 +49,8 @@ function SpatialView3D({
   const mapEl = useRef(null);
   const mapRef = useRef(null);
   const [ready, setReady] = useState(false);
+  const [mapError, setMapError] = useState(null);
+  const [retryKey, setRetryKey] = useState(0);
   const [internalMode, setInternalMode] = useState('health');
   const [internalTerrain, setInternalTerrain] = useState(true);
   const [internalPitch, setInternalPitch] = useState(58);
@@ -164,6 +166,10 @@ function SpatialView3D({
     });
 
     let active = true;
+    // If the map hasn't loaded within 15s, surface an error state instead of an infinite skeleton
+    const loadTimer = setTimeout(() => {
+      if (active && !mapRef.current?.loaded()) setMapError('The map is taking too long to load. Check your connection and try again.');
+    }, 15000);
     const initMap = style => {
       if (!active || mapRef.current) return;
       const map = new maplibregl.Map({
@@ -178,14 +184,6 @@ function SpatialView3D({
         attributionControl: true,
         antialias: false,
         cooperativeGestures: false,
-        transformRequest: url => {
-          // Reroute OpenFreeMap font PBF requests to MapTiler (which serves them)
-          if (url.includes('tiles.openfreemap.org/fonts/')) {
-            const path = url.split('/fonts/')[1];
-            return { url: `https://fonts.openmaptiles.org/${path}` };
-          }
-          return { url };
-        },
         fadeDuration: deviceProfile.lowPower ? 0 : 300,
       });
       map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
@@ -201,7 +199,9 @@ function SpatialView3D({
       mapRef.current = map;
 
       const onLoad = () => {
-        try { map.setProjection({ type: deviceProfile.mobile ? 'mercator' : 'globe' }); } catch (_) {}
+        // Default to mercator — the OpenFreeMap style is mercator-designed and renders
+        // reliably; globe/terrain/aerial are opt-in via setView('globe'|'terrain'|'aerial').
+        try { map.setProjection({ type: 'mercator' }); } catch (_) {}
         try { map.setFog(null); } catch (_) {}
 
         try {
@@ -300,8 +300,8 @@ function SpatialView3D({
       .then(initMap)
       .catch(() => initMap(styleUrl));
 
-    return () => { active = false; const m = mapRef.current; if (m) { delete window.kedisMapController; delete window.godseyeMapController; m.remove(); } mapRef.current = null; };
-  }, []);
+    return () => { active = false; clearTimeout(loadTimer); const m = mapRef.current; if (m) { delete window.kedisMapController; delete window.godseyeMapController; m.remove(); } mapRef.current = null; };
+  }, [retryKey]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -468,10 +468,24 @@ function SpatialView3D({
     return () => { if (window.kedisMapController === controller) delete window.kedisMapController; if (window.godseyeMapController === controller) delete window.godseyeMapController; };
   }, [ready, schools, constituencies, validSchools, mode, onSelectSchool, setMode]);
 
-  return <div className="relative w-full h-full overflow-hidden bg-[#07101c]">
+  return <div className="relative w-full h-full overflow-hidden bg-surface-deepest">
     <div ref={mapEl} className="absolute inset-0" />
     {!ready && (
-      <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-[#07101c]">
+      <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-surface-deepest">
+        {mapError ? (
+          <div className="flex flex-col items-center max-w-[280px] text-center px-6">
+            <div className="w-12 h-12 rounded-full border border-red-500/30 bg-red-500/10 flex items-center justify-center mb-4">
+              <i className="icon-triangle-alert text-red-400"></i>
+            </div>
+            <div className="text-sm font-semibold text-text-primary mb-1.5">Map failed to load</div>
+            <div className="text-[11px] text-text-tertiary leading-relaxed mb-5">{mapError}</div>
+            <button
+              onClick={() => { setMapError(null); setRetryKey(k => k + 1); }}
+              className="touch-target px-4 py-2 rounded-xl bg-blue-500 hover:bg-blue-400 text-white text-xs font-semibold transition-colors">
+              Retry
+            </button>
+          </div>
+        ) : (<>
         {/* Animated map skeleton grid */}
         <div className="relative w-48 h-48 mb-6">
           {/* Glow ring */}
@@ -484,46 +498,3 @@ function SpatialView3D({
           </div>
           {/* Floating dots representing schools */}
           {[0, 60, 120, 180, 240, 300].map((deg, i) => (
-            <div key={i} className="absolute w-1.5 h-1.5 rounded-full bg-blue-400/60"
-                 style={{
-                   left: `${50 + 38 * Math.cos((deg * Math.PI) / 180)}%`,
-                   top: `${50 + 38 * Math.sin((deg * Math.PI) / 180)}%`,
-                   animation: `pulse 1.5s ease-in-out ${i * 0.25}s infinite`,
-                 }}></div>
-          ))}
-        </div>
-        {/* Text */}
-        <div className="text-sm font-semibold text-slate-200 mb-1.5">Initializing Spatial Intelligence</div>
-        <div className="text-[10px] text-slate-500 font-mono tracking-wider">KEDIS · Kericho County</div>
-        {/* Shimmer bar */}
-        <div className="mt-4 w-40 h-1 rounded-full bg-white/[0.04] overflow-hidden">
-          <div className="h-full w-1/3 rounded-full bg-gradient-to-r from-transparent via-blue-500/40 to-transparent animate-[shimmer_1.5s_ease-in-out_infinite]"></div>
-        </div>
-      </div>
-    )}
-    {/* Internal UI controls — only shown when NOT controlled externally (standalone use: field dashboard, school page) */}
-    {!hasExternalControls && <>
-      <div className="absolute top-3 left-3 z-10 flex flex-wrap gap-2 max-w-[calc(100%-1.5rem)]">
-        <div className="bg-slate-950/80 backdrop-blur-xl border border-white/10 rounded-xl px-3 py-2 shadow-xl max-w-[230px]">
-          <div className="text-[9px] uppercase tracking-[0.18em] text-slate-500">KEDIS Spatial</div>
-          <div className="text-xs text-slate-200 font-semibold">3D intelligence terrain</div>
-        </div>
-        <div className="bg-slate-950/80 backdrop-blur-xl border border-white/10 rounded-xl p-1 flex gap-1 overflow-x-auto max-w-full">
-          {['health','risk','capacity','off'].map(m => <button key={m} onClick={() => setMode(m)} className={`touch-target px-2 py-1.5 rounded-lg text-[10px] font-semibold capitalize ${mode===m ? 'bg-blue-500 text-white' : 'text-slate-400 hover:text-white hover:bg-white/5'}`}>{m}</button>)}
-        </div>
-      </div>
-      <div className="absolute top-3 right-3 z-10 flex flex-col gap-2">
-        <button onClick={() => setTerrainFn()} className={`touch-target bg-slate-950/80 backdrop-blur-xl border rounded-xl px-3 py-2 text-[10px] font-semibold ${terrain ? 'border-blue-400/40 text-blue-300' : 'border-white/10 text-slate-400'}`}>Terrain {terrain ? 'ON' : 'OFF'}</button>
-        <div className="bg-slate-950/80 backdrop-blur-xl border border-white/10 rounded-xl p-1 flex flex-col">
-          <button onClick={() => setPitch(p => Math.min(78,p+8))} className="touch-target w-10 h-10 text-slate-300 hover:text-white">+</button>
-          <div className="text-[8px] text-slate-500 text-center">{Math.round(pitch)}°</div>
-          <button onClick={() => setPitch(p => Math.max(0,p-8))} className="touch-target w-10 h-10 text-slate-300 hover:text-white">−</button>
-        </div>
-      </div>
-    </>}
-    {/* Attribution — subtle, bottom-right */}
-    <div className="absolute bottom-3 right-3 z-10 bg-slate-950/75 backdrop-blur-xl border border-white/10 rounded-lg px-2.5 py-1.5 text-[9px] text-slate-500 hidden sm:block pointer-events-auto">OpenFreeMap · OpenStreetMap · MapLibre</div>
-  </div>;
-}
-
-window.SpatialView3D = SpatialView3D;

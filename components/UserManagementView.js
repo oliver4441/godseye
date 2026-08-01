@@ -131,7 +131,7 @@ function UserManagementView() {
                   ? 'bg-status-good/10 border border-status-good/20 text-status-good'
                   : 'bg-status-critical/10 border border-status-critical/20 text-status-critical'
               }`}>
-                <i className={`${status.type === 'success' ? 'icon-check-circle' : 'icon-triangle-alert'} text-xs`}></i>
+                <i className={`${status.type === 'success' ? 'icon-circle-check' : 'icon-triangle-alert'} text-xs`}></i>
                 {status.text}
               </div>
             )}
@@ -216,7 +216,7 @@ function UserManagementView() {
                         (u.assessments || 0) > 0 ? 'text-status-good' : 'text-text-muted'
                       }`}>
                         {u.assessments || 0}
-                        {(u.assessments || 0) > 0 && <i className="icon-check-circle text-[10px]"></i>}
+                        {(u.assessments || 0) > 0 && <i className="icon-circle-check text-[10px]"></i>}
                       </span>
                     </td>
                     <td className="py-2.5 px-3 text-xs text-text-tertiary whitespace-nowrap">

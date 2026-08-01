@@ -50,7 +50,7 @@ function AlertsView({ schools = [], onSelectSchool }) {
       if (s.health === 'warning') {
         list.push({
           id: `warn-${s.id}`, urgency: 'info', schoolId: s.id, schoolName: s.name,
-          icon: 'icon-alert-circle', title: 'Fair health status',
+          icon: 'icon-circle-alert', title: 'Fair health status',
           body: `${s.name} scored ${s.score}% — scheduled for follow-up review.`,
           time: s.updatedAt || null,
         });

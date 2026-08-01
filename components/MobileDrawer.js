@@ -36,25 +36,25 @@ function MobileDrawer({ title, icon, badge, badgeColor = 'bg-blue-400', children
       {/* Handle bar */}
       <button
         onClick={() => setOpen(o => !o)}
-        className="w-full flex items-center justify-center gap-2 py-2 bg-slate-950/90 backdrop-blur-2xl border-t border-white/[0.08] rounded-t-2xl touch-manipulation"
+        className="w-full flex items-center justify-center gap-2 py-2 bg-surface-base border-t border-surface-border-medium rounded-t-2xl touch-manipulation"
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
         aria-expanded={open}
         aria-label={`${open ? 'Collapse' : 'Expand'} ${title}`}
       >
-        <div className="w-8 h-1 rounded-full bg-white/10"></div>
+        <div className="w-8 h-1 rounded-full bg-surface-border-medium"></div>
       </button>
 
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-2.5 bg-slate-950/90 backdrop-blur-2xl border-t border-white/[0.06]">
+      <div className="flex items-center justify-between px-4 py-2.5 bg-surface-base border-t border-surface-border-divider">
         <div className="flex items-center gap-2">
           {badge ? (
             <div className={`w-2 h-2 rounded-full ${badgeColor} animate-pulse`}></div>
           ) : (
             <i className={`${icon} text-xs text-slate-500`}></i>
           )}
-          <span className="text-[10px] font-bold tracking-[0.15em] text-slate-400 uppercase">{title}</span>
+          <span className="text-[10px] font-bold tracking-[0.15em] text-text-secondary uppercase">{title}</span>
           {badge > 0 && (
             <span className="px-1.5 py-0.5 rounded text-[8px] font-bold bg-red-500/20 text-red-300 border border-red-500/30">{badge}</span>
           )}
@@ -65,7 +65,7 @@ function MobileDrawer({ title, icon, badge, badgeColor = 'bg-blue-400', children
       {/* Content */}
       <div
         ref={contentRef}
-        className="bg-slate-950/90 backdrop-blur-2xl border-t border-white/[0.04] overflow-y-auto transition-all duration-300 ease-out"
+        className="bg-surface-base border-t border-surface-border-divider overflow-y-auto transition-all duration-300 ease-out"
         style={{
           maxHeight: open ? '50vh' : '0px',
           opacity: open ? 1 : 0,

@@ -6,6 +6,27 @@
 <meta name="theme-color" content="#03060a">
 <meta name="color-scheme" content="dark">
 <title>KEDIS // Intelligence Command</title>
+  <!-- Device detection: phones get the lightweight mobile dashboard instead of this full 3D app -->
+  <script>
+  (function(){
+    try{
+      var path = window.location.pathname;
+      if (/mobile\.html$/i.test(path)) return;
+      if (new URLSearchParams(window.location.search).get('full') === '1') {
+        try { localStorage.setItem('kedis-device', 'desktop'); } catch(e) {}
+        return;
+      }
+      try { if (localStorage.getItem('kedis-device') === 'desktop') return; } catch(e) {}
+      // Never bounce a page again when it is deliberately showing an auth error
+      // (prevents an infinite /mobile.html <-> /?error=unauthorized loop for wrong-role users).
+      if (new URLSearchParams(window.location.search).get('error')) return;
+      var mq = function(q){ return window.matchMedia && window.matchMedia(q).matches; };
+      var isPhone = mq('(max-width: 767px)') &&
+        (mq('(pointer: coarse)') || /Mobi|Android|iPhone|iPod|Opera Mini|IEMobile/i.test(navigator.userAgent));
+      if (isPhone) window.location.replace('/mobile.html');
+    }catch(e){}
+  })();
+  </script>
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.7.0/dist/maplibre-gl.css">
   <script src="assets/install-banner.js"></script>
   <script src="assets/production-guard.js"></script>

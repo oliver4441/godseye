@@ -163,7 +163,7 @@ function SettingsModal({ open, onClose }) {
               <div>
                 <label className={labelCls}>Confirm New Password</label>
                 <div className="relative">
-                  <i className="icon-check-circle absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary text-xs pointer-events-none"></i>
+                  <i className="icon-circle-check absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary text-xs pointer-events-none"></i>
                   <input type="password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)}
                     placeholder="Repeat new password" className={inputCls + " pl-8"} />
                 </div>
@@ -187,7 +187,7 @@ function SettingsModal({ open, onClose }) {
                 ? 'bg-status-good/10 border border-status-good/20 text-status-good'
                 : 'bg-status-critical/10 border border-status-critical/20 text-status-critical'
             }`}>
-              <i className={`${status.type === 'success' ? 'icon-check-circle' : 'icon-triangle-alert'} text-xs`}></i>
+              <i className={`${status.type === 'success' ? 'icon-circle-check' : 'icon-triangle-alert'} text-xs`}></i>
               {status.text}
             </div>
           )}

@@ -28,20 +28,20 @@ function ActivityFeed({ schools = [], onSelectSchool }) {
 
   return (
     <div className="hidden sm:block fixed right-3 sm:right-4 top-16 sm:top-20 z-[50] w-[260px] sm:w-[280px] pointer-events-auto">
-      <div className="bg-slate-950/75 backdrop-blur-2xl border border-white/[0.08] rounded-2xl shadow-2xl overflow-hidden transition-all duration-300"
+      <div className="glass-panel rounded-2xl shadow-2xl overflow-hidden transition-all duration-300"
            style={{ boxShadow: '0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.02)' }}>
 
         {/* Header */}
-        <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-white/[0.06]">
+        <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-surface-border-divider">
           <div className="flex items-center gap-2">
             <div className={`w-1.5 h-1.5 rounded-full ${counts.critical > 0 ? 'bg-red-400 animate-pulse' : 'bg-emerald-400'}`}></div>
-            <span className="text-[9px] font-bold tracking-[0.18em] text-slate-400 uppercase">Intelligence Feed</span>
+            <span className="text-[9px] font-bold tracking-[0.18em] text-text-secondary uppercase">Intelligence Feed</span>
           </div>
           <div className="flex items-center gap-1">
-            <span className="text-[9px] text-slate-500 font-mono">{counts.all}</span>
+            <span className="text-[9px] text-text-tertiary font-mono">{counts.all}</span>
             <button
               onClick={() => setExpanded(e => !e)}
-              className="w-5 h-5 rounded-md flex items-center justify-center text-slate-500 hover:text-white hover:bg-white/5 transition-all"
+              className="w-5 h-5 rounded-md flex items-center justify-center text-text-tertiary hover:text-text-primary hover:bg-surface-hover transition-all"
               aria-label={expanded ? 'Collapse feed' : 'Expand feed'}
             >
               <i className={`icon-chevron-down text-[10px] transition-transform duration-200 ${expanded ? '' : 'rotate-180'}`}></i>
@@ -52,7 +52,7 @@ function ActivityFeed({ schools = [], onSelectSchool }) {
         {expanded && (
           <>
             {/* Filter Tabs */}
-            <div className="flex items-center gap-1 px-2.5 py-2 border-b border-white/[0.04] overflow-x-auto">
+            <div className="flex items-center gap-1 px-2.5 py-2 border-b border-surface-border-divider overflow-x-auto">
               {[
                 { key: 'all', label: 'All' },
                 { key: 'critical', label: 'Critical' },
@@ -76,7 +76,7 @@ function ActivityFeed({ schools = [], onSelectSchool }) {
             {/* Feed Items */}
             <div className="max-h-[340px] overflow-y-auto p-2 space-y-1 scrollbar-thin">
               {filtered.length === 0 ? (
-                <div className="py-6 text-center text-[10px] text-slate-600">No alerts in this category</div>
+                <div className="py-6 text-center text-[10px] text-text-muted">No alerts in this category</div>
               ) : (
                 filtered.slice(0, 12).map((item, i) => {
                   const tc = typeColors[item.type] || typeColors.info;
@@ -92,11 +92,11 @@ function ActivityFeed({ schools = [], onSelectSchool }) {
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between gap-1">
                             <span className={`text-[10px] font-semibold ${tc.text} truncate`}>{item.title}</span>
-                            <span className="text-[8px] text-slate-600 shrink-0">{item.time}</span>
+                            <span className="text-[8px] text-text-muted shrink-0">{item.time}</span>
                           </div>
-                          <div className="text-[9px] text-slate-500 truncate">{item.message}</div>
+                          <div className="text-[9px] text-text-tertiary truncate">{item.message}</div>
                           {item.constituency && (
-                            <div className="text-[8px] text-slate-600 mt-0.5">{item.constituency}</div>
+                            <div className="text-[8px] text-text-muted mt-0.5">{item.constituency}</div>
                           )}
                         </div>
                       </div>

@@ -15,7 +15,7 @@ function SchoolHero({ school }) {
   };
   const pc = phaseColors[school.phase] || phaseColors.ECDE;
 
-  const icon = school.health === 'critical' ? 'icon-triangle-alert' : school.health === 'warning' ? 'icon-alert-circle' : 'icon-check-circle';
+  const icon = school.health === 'critical' ? 'icon-triangle-alert' : school.health === 'warning' ? 'icon-circle-alert' : 'icon-circle-check';
 
   const sourceStyles = {
     'Census 2010': 'bg-slate-500/10 text-slate-300 border-slate-500/20',

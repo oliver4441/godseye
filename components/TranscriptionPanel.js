@@ -54,20 +54,20 @@ function TranscriptionPanel() {
   return (
     <div className="hidden sm:block fixed right-3 sm:right-4 z-[50] w-[260px] sm:w-[280px] pointer-events-auto"
          style={{ bottom: '90px' }}>
-      <div className="bg-slate-950/75 backdrop-blur-2xl border border-white/[0.08] rounded-2xl shadow-2xl overflow-hidden transition-all duration-300"
+      <div className="glass-panel rounded-2xl shadow-2xl overflow-hidden transition-all duration-300"
            style={{ boxShadow: '0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.02)' }}>
 
         {/* Header */}
-        <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-white/[0.06]">
+        <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-surface-border-divider">
           <div className="flex items-center gap-2">
             <div className={`w-2 h-2 rounded-full ${st.color}`}></div>
-            <span className="text-[9px] font-bold tracking-[0.18em] text-slate-400 uppercase">VIA Transcription</span>
+            <span className="text-[9px] font-bold tracking-[0.18em] text-text-secondary uppercase">VIA Transcription</span>
           </div>
           <div className="flex items-center gap-2">
             <span className={`text-[8px] font-semibold ${st.textColor}`}>{st.label}</span>
             <button
               onClick={() => setExpanded(e => !e)}
-              className="w-5 h-5 rounded-md flex items-center justify-center text-slate-500 hover:text-white hover:bg-white/5 transition-all"
+              className="w-5 h-5 rounded-md flex items-center justify-center text-text-tertiary hover:text-text-primary hover:bg-surface-hover transition-all"
               aria-label={expanded ? 'Collapse transcription' : 'Expand transcription'}
             >
               <i className={`text-[10px] transition-transform duration-200 ${expanded ? '' : 'rotate-180'}`}>icon-chevron-down</i>
@@ -82,7 +82,7 @@ function TranscriptionPanel() {
                 <div className="w-10 h-10 rounded-full bg-blue-500/10 border border-blue-500/20 flex items-center justify-center mx-auto mb-2">
                   <i className="icon-mic text-sm text-blue-400"></i>
                 </div>
-                <div className="text-[10px] text-slate-500 leading-relaxed">
+                <div className="text-[10px] text-text-tertiary leading-relaxed">
                   Activate VIA to start<br />live transcription
                 </div>
               </div>
@@ -95,7 +95,7 @@ function TranscriptionPanel() {
                     }`}>
                       {t.role === 'user' ? 'You' : 'VIA'}
                     </span>
-                    <span className="text-[7px] text-slate-700 font-mono">{formatTime(t.time)}</span>
+                    <span className="text-[7px] text-text-tertiary font-mono">{formatTime(t.time)}</span>
                   </div>
                   <div className={`text-[11px] leading-relaxed pl-0 ${
                     t.role === 'user' ? 'text-slate-400' : 'text-slate-200'

@@ -7,6 +7,25 @@
     <meta name="description" content="Immersive 3D spatial intelligence dashboard for Kericho County school monitoring">
     <meta name="theme-color" content="#07101c">
     <meta name="color-scheme" content="dark">
+
+    <!-- Device detection: phones get the lightweight mobile dashboard instead of the 3D app -->
+    <script>
+    (function(){
+      try{
+        var path = window.location.pathname;
+        if (/mobile\.html$/i.test(path)) return;
+        if (new URLSearchParams(window.location.search).get('full') === '1') {
+          try { localStorage.setItem('kedis-device', 'desktop'); } catch(e) {}
+          return;
+        }
+        try { if (localStorage.getItem('kedis-device') === 'desktop') return; } catch(e) {}
+        var mq = function(q){ return window.matchMedia && window.matchMedia(q).matches; };
+        var isPhone = mq('(max-width: 767px)') &&
+          (mq('(pointer: coarse)') || /Mobi|Android|iPhone|iPod|Opera Mini|IEMobile/i.test(navigator.userAgent));
+        if (isPhone) window.location.replace('/mobile.html');
+      }catch(e){}
+    })();
+    </script>
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" href="/assets/192.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/assets/192.png">
@@ -17,7 +36,25 @@
     <script src="https://unpkg.com/@babel/standalone@7/babel.min.js"></script>
 
     <!-- Lucide Icons -->
-    <link href="https://unpkg.com/lucide-static@0.516.0/font/lucide.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/lucide-static@0.516.0/font/lucide.css" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/lucide-static@0.516.0/font/lucide.css';">
+    <script>
+    // Font self-heal: if the glyph font fails to load (throttled CDN), retry via jsdelivr.
+    (function () {
+      var done = false;
+      function heal() {
+        if (done || !document.fonts || !document.fonts.check) return;
+        try {
+          if (!document.fonts.check('12px lucide')) {
+            done = true;
+            var link = document.querySelector('link[href*="lucide-static"]');
+            if (link) link.href = 'https://cdn.jsdelivr.net/npm/lucide-static@0.516.0/font/lucide.css';
+          }
+        } catch (e) {}
+      }
+      document.fonts.ready.then(heal);
+      setTimeout(heal, 3000);
+    })();
+    </script>
 
     <!-- Tailwind (compiled) -->
     <link href="/dist/style.css" rel="stylesheet">
@@ -26,37 +63,6 @@
     <script src="/assets/sw-register.js"></script>
     <script src="assets/auth.js"></script>
     <script src="assets/kedis-sound-runtime.js"></script>
-
-    <!-- Icon shim: convert legacy `icon-foo` class names to Lucide -->
-    <script>
-    (function(){
-      try {
-        const walk = (root = document) => {
-          (root.querySelectorAll ? root.querySelectorAll('[class*="icon-"]') : []).forEach(el => {
-            const classes = Array.from(el.classList || []);
-            classes.forEach(c => {
-              const m = c.match(/^icon-(.+)$/);
-              if (m) {
-                el.classList.remove(c);
-                el.classList.add('lucide', `lucide-${m[1]}`);
-              }
-            });
-          });
-        };
-        document.addEventListener('DOMContentLoaded', () => walk());
-        setTimeout(() => walk(), 250);
-        const mo = new MutationObserver(muts => {
-          muts.forEach(mut => {
-            if (mut.type !== 'childList') return;
-            mut.addedNodes.forEach(n => {
-              if (n.nodeType === 1) walk(n);
-            });
-          });
-        });
-        mo.observe(document.documentElement, { childList: true, subtree: true });
-      } catch (e) { console.warn('[icon-shim] error', e); }
-    })();
-    </script>
 
     <!-- Babel noise filter -->
     <script>
@@ -113,6 +119,7 @@
             --shadow-color: rgba(0,0,0,0.5);
             --glass-bg: rgba(13,17,28,0.75);
             --glass-border: rgba(255,255,255,0.05);
+            --map-vignette: rgba(7,16,28,0.45);
         }
         [data-theme="light"] {
             --surface-deepest: #F1F5F9;
@@ -131,6 +138,7 @@
             --shadow-color: rgba(0,0,0,0.10);
             --glass-bg: rgba(255,255,255,0.80);
             --glass-border: rgba(0,0,0,0.06);
+            --map-vignette: rgba(15,23,42,0.12);
         }
         :root {
             --color-primary: #3B82F6;
@@ -162,6 +170,20 @@
         }
     }
     @layer components {
+        .icon-btn {
+            padding: 8px;
+            border-radius: 8px;
+            color: var(--text-tertiary);
+            transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .icon-btn:hover {
+            background: rgba(255,255,255,0.04);
+            color: var(--text-primary);
+        }
         .glass-panel {
             background: var(--glass-bg);
             backdrop-filter: blur(20px);
@@ -208,8 +230,10 @@
     <script>
     (async function(){
       if (typeof requireAuthAsync === 'function') {
-        const ok = await requireAuthAsync(['management']);
-        if (!ok) return;
+        // Field agents belong in the field portal — send them there instead of
+        // the management "unauthorized" banner if they land here on a desktop.
+        const ok = await requireAuthAsync(['management'], { wrongRoleRedirect: '/field-dashboard.html' });
+        if (!ok) return; // guard already redirected
       } else if (typeof requireAuth === 'function') {
         requireAuth(['management']);
       }

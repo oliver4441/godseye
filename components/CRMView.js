@@ -20,7 +20,7 @@ function CRMView({ schools = [] }) {
     if (!contact) { notify('Select a contact first'); return; }
     const now = new Date().toLocaleTimeString('en-KE', { hour: '2-digit', minute: '2-digit' });
     const entry = kind === 'task'
-      ? { icon: 'icon-check-square', text: `Task created for ${contact.name}`, time: now }
+      ? { icon: 'icon-square-check', text: `Task created for ${contact.name}`, time: now }
       : { icon: 'icon-message-square', text: `Activity logged for ${contact.name}`, time: now };
     setActivity(a => [entry, ...a]);
     notify(kind === 'task' ? 'Task created' : 'Activity logged');

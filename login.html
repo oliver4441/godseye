@@ -327,6 +327,16 @@
 
     let selectedRole = 'management';
 
+    // ── Device detection: phones get the lightweight mobile dashboard ──
+    function isMobileDevice() {
+        try {
+            if (localStorage.getItem('kedis-device') === 'desktop') return false;
+            const mq = q => window.matchMedia && window.matchMedia(q).matches;
+            return mq('(max-width: 767px)') &&
+                (mq('(pointer: coarse)') || /Mobi|Android|iPhone|iPod|Opera Mini|IEMobile/i.test(navigator.userAgent));
+        } catch (e) { return false; }
+    }
+
     // ── Role toggle ──
     roleBtns.forEach(btn => {
         btn.addEventListener('click', function() {
@@ -340,7 +350,7 @@
     // ── Already authenticated? ──
     if (isAuthenticated()) {
         const role = getUserRole();
-        if (role === 'management') window.location.href = '/dashboard.html';
+        if (role === 'management') window.location.href = isMobileDevice() ? '/mobile.html' : '/dashboard.html';
         else if (role === 'field-agent') window.location.href = '/field-dashboard.html';
         else clearAuth();
     }
@@ -388,7 +398,7 @@
                     btnSpinner.classList.add('hidden');
                     return;
                 }
-                const dest = result.role === 'management' ? '/dashboard.html' : '/field-dashboard.html';
+                const dest = result.role === 'management' ? (isMobileDevice() ? '/mobile.html' : '/dashboard.html') : '/field-dashboard.html';
                 window.location.href = redirect || dest;
             } else {
                 showError(result.error || 'Login failed. Please try again.');

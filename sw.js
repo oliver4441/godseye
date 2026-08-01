@@ -1,18 +1,40 @@
 /**
- * KEDIS — Service Worker v20260801e
+ * KEDIS — Service Worker v20260801t
  *
  * Cache-first for static assets, network-first for API/navigation.
  * The management shell receives the lightweight sound runtime without
  * changing its large inline dashboard bundle.
  */
 
-const CACHE_NAME = 'kedis-v20260801o';
+const CACHE_NAME = 'kedis-v20260801t';
+
+// Map CDN assets for the mobile dashboard's 2D map (Leaflet + markercluster)
+// — precached so the map works offline after first install (unpkg primary,
+// jsDelivr fallback).
+const LEAFLET_CDN_URLS = [
+  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
+  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
+  'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css',
+  'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js',
+  'https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css',
+  'https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js',
+  'https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.css',
+  'https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js',
+];
+
+// Basemap tiles (CartoDB dark) are runtime-cached in their own bounded cache so
+// previously viewed areas render offline. Tiles are immutable per URL, so a
+// cache-first read is safe. The cap keeps storage in check on phones.
+const TILE_CACHE_NAME = 'kedis-tiles-v1';
+const TILE_MAX = 1500;
 
 const PRECACHE_URLS = [
   '/',
   '/index.html',
   '/login.html',
   '/dashboard.html',
+  '/mobile.html',
+  ...LEAFLET_CDN_URLS,
   '/school.html',
   '/field-dashboard.html',
   '/privacy.html',
@@ -85,7 +107,8 @@ self.addEventListener('activate', event => {
   event.waitUntil(
     (async () => {
       const names = await caches.keys();
-      await Promise.all(names.filter(n => n !== CACHE_NAME).map(n => caches.delete(n)));
+      // Keep the bounded tile cache across SW upgrades — only drop stale app caches.
+      await Promise.all(names.filter(n => n !== CACHE_NAME && n !== TILE_CACHE_NAME).map(n => caches.delete(n)));
       await self.clients.claim();
       const clients = await self.clients.matchAll();
       clients.forEach(client => client.postMessage({ type: 'SW_ACTIVATED', cache: CACHE_NAME }));
@@ -111,9 +134,22 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  if (url.origin === self.location.origin) {
-    event.respondWith(cacheFirst(event.request));
+  // Cross-origin CDN assets (Leaflet for the mobile map) are precached and served
+  // cache-first so the map loads offline. Basemap tiles are runtime-cached in a
+  // bounded cache so previously viewed areas work offline too. Everything else
+  // third-party passes through untouched.
+  if (url.origin !== self.location.origin) {
+    if (LEAFLET_CDN_URLS.includes(url.href)) {
+      event.respondWith(cacheFirst(event.request));
+    } else if (url.hostname.endsWith('.basemaps.cartocdn.com')) {
+      // Leaflet requests tiles from {s}.basemaps.cartocdn.com (subdomains a-d)
+      event.respondWith(tileFirst(event.request));
+    }
+    return;
   }
+
+  // Same-origin requests (all remaining) — cache-first
+  event.respondWith(cacheFirst(event.request));
 });
 
 async function managementWithSounds(request) {
@@ -174,6 +210,26 @@ async function cacheFirst(request) {
     }
     throw err;
   }
+}
+
+async function tileFirst(request) {
+  const cache = await caches.open(TILE_CACHE_NAME);
+  const cached = await cache.match(request);
+  if (cached) return cached;
+
+  const response = await fetch(request);
+  // Accept CORS and opaque responses (status 0) — CartoDB may serve either.
+  if (response && (response.ok || response.type === 'opaque')) {
+    const keys = await cache.keys();
+    if (keys.length >= TILE_MAX) {
+      // Evict the oldest entries to keep the cache under the cap.
+      const excess = keys.length - TILE_MAX + 1;
+      await Promise.all(keys.slice(0, excess).map(k => cache.delete(k)));
+    }
+    // Never let a cache failure (e.g. storage quota) break an already-fetched tile.
+    cache.put(request, response.clone()).catch(() => {});
+  }
+  return response;
 }
 
 async function networkFirstWithCache(request, fallbackUrl) {

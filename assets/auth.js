@@ -187,13 +187,16 @@ async function logout() {
  */
 // Async version that attempts server verification before redirecting.
 // Use requireAuthAsync in pages that need a robust guard (recommended).
-async function requireAuthAsync(allowedRoles) {
+async function requireAuthAsync(allowedRoles, options) {
+  // options.wrongRoleRedirect — where to send an authenticated user whose role
+  // isn't in allowedRoles (default: the landing page's unauthorized banner).
+  const wrongRoleRedirect = (options && options.wrongRoleRedirect) || '/?error=unauthorized';
   // Fast path: sessionStorage says we're good
   if (isAuthenticated()) {
     if (allowedRoles && allowedRoles.length > 0) {
       const role = getUserRole();
       if (!allowedRoles.includes(role)) {
-        window.location.href = '/?error=unauthorized';
+        window.location.href = wrongRoleRedirect;
         return false;
       }
     }
@@ -213,7 +216,7 @@ async function requireAuthAsync(allowedRoles) {
   // If server verified, check role if required
   if (allowedRoles && allowedRoles.length > 0) {
     if (!allowedRoles.includes(user.role)) {
-      window.location.href = '/?error=unauthorized';
+      window.location.href = wrongRoleRedirect;
       return false;
     }
   }

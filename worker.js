@@ -15,6 +15,8 @@ import authMeHandler from './api/auth/me.js';
 import authSetupHandler from './api/auth/setup.js';
 import authUsersHandler from './api/auth/users.js';
 import geminiTokenHandler from './api/gemini-token.js';
+import viaTextHandler from './api/via-text.js';
+import schoolWebInfoHandler from './api/school-web-info.js';
 
 const ROUTES = [
   { path: '/api/schools', handler: schoolsHandler },
@@ -31,6 +33,8 @@ const ROUTES = [
   { path: '/api/auth/setup', handler: authSetupHandler },
   { path: '/api/auth/users', handler: authUsersHandler },
   { path: '/api/gemini-token', handler: geminiTokenHandler },
+  { path: '/api/via-text', handler: viaTextHandler },
+  { path: '/api/school-web-info', handler: schoolWebInfoHandler },
 ];
 
 function createReqAdapter(request, urlObj) {

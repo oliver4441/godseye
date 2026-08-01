@@ -191,9 +191,9 @@ function CommandCenter({ schools = [], constituencies = [] }) {
       <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px]" onClick={() => setOpen(false)}></div>
 
       {/* Palette — centered on desktop, bottom sheet on mobile */}
-      <div className="absolute left-1/2 -translate-x-1/2 bottom-0 sm:bottom-auto sm:top-[12%] w-full sm:w-[min(600px,calc(100vw-2rem))] sm:rounded-2xl rounded-t-2xl border border-white/10 bg-slate-950/95 backdrop-blur-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh] sm:max-h-[70vh]">
+      <div className="absolute left-1/2 -translate-x-1/2 bottom-0 sm:bottom-auto sm:top-[12%] w-full sm:w-[min(600px,calc(100vw-2rem))] sm:rounded-2xl rounded-t-2xl bg-surface-base border border-surface-border-medium shadow-2xl overflow-hidden flex flex-col max-h-[85vh] sm:max-h-[70vh]">
         {/* Input row */}
-        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-white/[0.06]">
+        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-surface-border-divider">
           <span className="text-blue-400 font-mono text-sm shrink-0">❯</span>
           <input
             ref={inputRef}
@@ -204,9 +204,9 @@ function CommandCenter({ schools = [], constituencies = [] }) {
             aria-label="Command input"
             autoComplete="off"
             spellCheck="false"
-            className="flex-1 bg-transparent text-sm text-white placeholder-slate-600 font-mono outline-none"
+            className="flex-1 bg-transparent text-sm text-text-primary placeholder-text-tertiary font-mono outline-none"
           />
-          <kbd className="hidden sm:inline-block text-[9px] text-slate-600 border border-white/10 rounded px-1.5 py-0.5 font-mono">ESC</kbd>
+          <kbd className="hidden sm:inline-block text-[9px] text-text-muted border border-surface-border-medium rounded px-1.5 py-0.5 font-mono">ESC</kbd>
         </div>
 
         {/* Suggestions */}
@@ -224,9 +224,9 @@ function CommandCenter({ schools = [], constituencies = [] }) {
                   <span className="text-[10px] text-blue-400/60 font-mono w-5 shrink-0">{i === activeIdx ? '▸' : ''}</span>
                   <span className="flex-1 min-w-0">
                     <span className={`block text-xs font-mono truncate ${i === activeIdx ? 'text-blue-300' : 'text-slate-300'}`}>{s.cmd}</span>
-                    <span className="block text-[10px] text-slate-600 truncate">{s.desc}</span>
+                    <span className="block text-[10px] text-text-muted truncate">{s.desc}</span>
                   </span>
-                  <span className="text-[8px] uppercase tracking-wider text-slate-700 shrink-0">{s.group}</span>
+                  <span className="text-[8px] uppercase tracking-wider text-text-tertiary shrink-0">{s.group}</span>
                 </button>
               </li>
             ))}
@@ -235,7 +235,7 @@ function CommandCenter({ schools = [], constituencies = [] }) {
 
         {/* Results feed */}
         {results.length > 0 && (
-          <div className="border-t border-white/[0.06] max-h-48 overflow-y-auto bg-black/20">
+          <div className="border-t border-surface-border-divider max-h-48 overflow-y-auto bg-surface-deepest/40">
             {results.slice(-12).map(r => (
               <div key={r.id} className={`px-4 py-1.5 text-[11px] font-mono leading-relaxed border-b border-white/[0.03] last:border-0 ${
                 r.kind === 'cmd' ? 'text-slate-500'
@@ -249,12 +249,12 @@ function CommandCenter({ schools = [], constituencies = [] }) {
         )}
 
         {/* Status + hints */}
-        <div className="px-4 py-2.5 border-t border-white/[0.06] flex items-center justify-between gap-3">
+        <div className="px-4 py-2.5 border-t border-surface-border-divider flex items-center justify-between gap-3">
           <span className={`text-[10px] font-mono ${stats.total ? 'text-slate-500' : 'text-amber-400/80'}`}>
             <span className={`inline-block w-1.5 h-1.5 rounded-full mr-1.5 align-middle ${stats.total ? 'bg-emerald-400/80' : 'bg-amber-400/80'}`}></span>
             {statusLine}
           </span>
-          <span className="hidden sm:block text-[9px] text-slate-700 font-mono shrink-0">↑↓ history · Tab complete · Enter run</span>
+          <span className="hidden sm:block text-[9px] text-text-tertiary font-mono shrink-0">↑↓ history · Tab complete · Enter run</span>
         </div>
       </div>
     </div>

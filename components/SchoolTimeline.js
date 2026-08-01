@@ -24,7 +24,7 @@ function SchoolTimeline({ school }) {
       title: `Health Status: ${school.health.charAt(0).toUpperCase() + school.health.slice(1)}`,
       date: 'Current',
       type: 'alert',
-      icon: school.health === 'good' ? 'icon-check-circle' : 'icon-triangle-alert',
+      icon: school.health === 'good' ? 'icon-circle-check' : 'icon-triangle-alert',
       color: school.health === 'good' ? 'text-green-400' : school.health === 'critical' ? 'text-red-400' : 'text-yellow-400',
       bg: school.health === 'good' ? 'bg-green-500/10' : school.health === 'critical' ? 'bg-red-500/10' : 'bg-yellow-500/10',
       desc: `${school.capacity?.students || 0} students, ${school.capacity?.teachers || 0} teachers. Ratio: ${school.capacity?.ratio || 'N/A'}.`

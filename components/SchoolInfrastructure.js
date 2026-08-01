@@ -6,7 +6,7 @@ function SchoolInfrastructure({ school }) {
   const labels = {
     classrooms: { icon: 'icon-building', label: 'Classrooms' },
     washrooms: { icon: 'icon-toilet', label: 'Washrooms' },
-    sportsFields: { icon: 'icon-running', label: 'Sports Fields' }
+    sportsFields: { icon: 'icon-person-standing', label: 'Sports Fields' }
   };
   const ratingColors = {
     good: { text: 'text-status-good', bg: 'bg-status-good-bg', border: 'border-status-good-border', score: '90%' },

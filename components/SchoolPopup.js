@@ -21,7 +21,7 @@ function SchoolPopup({ school, onClose }) {
 
   return (
     <div className="hidden sm:block fixed left-3 sm:left-4 bottom-24 z-[55] w-[280px] sm:w-[300px] pointer-events-auto animate-slide-up">
-      <div className="bg-slate-950/85 backdrop-blur-2xl border border-white/[0.1] rounded-2xl shadow-2xl overflow-hidden"
+      <div className="glass-panel rounded-2xl shadow-2xl overflow-hidden"
            style={{ boxShadow: '0 12px 48px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.02), inset 0 1px 0 rgba(255,255,255,0.03)' }}>
 
         {/* Glow accent line */}
@@ -30,18 +30,18 @@ function SchoolPopup({ school, onClose }) {
         {/* Header */}
         <div className="px-4 pt-3 pb-2 flex items-start justify-between gap-2">
           <div className="min-w-0 flex-1">
-            <div className="text-sm font-bold text-white truncate">{school.name}</div>
+            <div className="text-sm font-bold text-text-primary truncate">{school.name}</div>
             <div className="flex items-center gap-2 mt-1">
               <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-semibold ${hc.bg} ${hc.color} border ${hc.border}`}>
                 <div className={`w-1.5 h-1.5 rounded-full ${hc.dot}`}></div>
                 {hc.label}
               </span>
-              <span className="text-[9px] text-slate-500">{school.constituency}</span>
-              {school.phase && <span className="text-[9px] text-slate-600">· {school.phase}</span>}
+              <span className="text-[9px] text-text-tertiary">{school.constituency}</span>
+              {school.phase && <span className="text-[9px] text-text-muted">· {school.phase}</span>}
             </div>
           </div>
           <button onClick={onClose}
-            className="w-6 h-6 rounded-lg flex items-center justify-center text-slate-500 hover:text-white hover:bg-white/5 transition-all shrink-0"
+            className="w-6 h-6 rounded-lg flex items-center justify-center text-text-tertiary hover:text-text-primary hover:bg-surface-hover transition-all shrink-0"
             aria-label="Close school details"
           >
             <i className="icon-x text-[10px]"></i>
@@ -51,9 +51,9 @@ function SchoolPopup({ school, onClose }) {
         {/* Stats Grid */}
         <div className="px-4 pb-3 grid grid-cols-4 gap-2">
           {stats.map(s => (
-            <div key={s.label} className="text-center py-2 rounded-xl bg-white/[0.02] border border-white/[0.04]">
+            <div key={s.label} className="text-center py-2 rounded-xl bg-surface-elevated border border-surface-border-divider">
               <div className={`text-sm font-bold ${s.color} leading-tight`}>{s.value}</div>
-              <div className="text-[8px] text-slate-600 uppercase tracking-wider mt-0.5">{s.label}</div>
+              <div className="text-[8px] text-text-muted uppercase tracking-wider mt-0.5">{s.label}</div>
             </div>
           ))}
         </div>
@@ -68,7 +68,7 @@ function SchoolPopup({ school, onClose }) {
           <button onClick={() => {
             window.kedisMapController?.flyTo?.({ lat: school.lat, lng: school.lng, zoom: 16 });
           }}
-            className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-white/[0.04] border border-white/[0.06] text-[10px] font-semibold text-slate-400 hover:text-white hover:bg-white/8 transition-all">
+            className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-surface-elevated border border-surface-border-medium text-[10px] font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover transition-all">
             <i className="icon-crosshair text-[10px]"></i>
             Center
           </button>

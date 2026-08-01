@@ -16,7 +16,7 @@ function MapControls({ mode, onModeChange, terrain, onTerrainToggle, pitch, onPi
             {[
               { key: 'health', label: 'Health', icon: 'icon-heart-pulse' },
               { key: 'risk', label: 'Risk', icon: 'icon-shield-alert' },
-              { key: 'capacity', label: 'Capacity', icon: 'icon-bar-chart-3' },
+              { key: 'capacity', label: 'Capacity', icon: 'icon-chart-column' },
               { key: 'off', label: 'None', icon: 'icon-eye-off' },
             ].map(m => (
               <button key={m.key} onClick={() => onModeChange?.(m.key)}
