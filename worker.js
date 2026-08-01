@@ -150,9 +150,12 @@ async function parseBody(request) {
 
 export default {
   async fetch(request, env, ctx) {
-    if (env.DATABASE_URL) process.env.DATABASE_URL = env.DATABASE_URL;
-    if (env.JWT_SECRET) process.env.JWT_SECRET = env.JWT_SECRET;
-    if (env.NEON_API_KEY) process.env.NEON_API_KEY = env.NEON_API_KEY;
+    for (const key of Object.keys(env)) {
+      const val = env[key];
+      if (typeof val === 'string') {
+        process.env[key] = val;
+      }
+    }
 
     const urlObj = new URL(request.url);
 
