@@ -107,6 +107,24 @@ function App() {
     window.kedisMapController?.setMode?.(mode);
   }, [mode]);
 
+  /* Keyboard shortcuts for map controls */
+  useEffect(() => {
+    const handler = e => {
+      // Skip if user is typing in an input/textarea
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable) return;
+      const key = e.key.toLowerCase();
+      if (key === 't') { setTerrain(v => !v); e.preventDefault(); }
+      else if (key === '1') { setMode('health'); e.preventDefault(); }
+      else if (key === '2') { setMode('risk'); e.preventDefault(); }
+      else if (key === '3') { setMode('capacity'); e.preventDefault(); }
+      else if (key === '4') { setMode('off'); e.preventDefault(); }
+      else if (key === '+' || key === '=') { window.kedisMapController?.zoom?.(1); e.preventDefault(); }
+      else if (key === '-' || key === '_') { window.kedisMapController?.zoom?.(-1); e.preventDefault(); }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [setTerrain, setMode]);
+
   const handleSignOut = useCallback(() => {
     fetch(`${window.KEDIS_API_BASE || ''}/api/auth/logout`, {
       method: 'POST', credentials: 'include',
