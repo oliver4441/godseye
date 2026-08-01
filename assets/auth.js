@@ -43,6 +43,7 @@ function authHeaders() {
 
 // Expose globally so components (loaded as separate <script> tags) can use
 window.kedisAuthHeaders = authHeaders;
+window.KEDIS_API_BASE = KEDIS_API_BASE;
 
 /**
  * Check if the user is authenticated (sync — reads sessionStorage).

@@ -16,7 +16,7 @@
   // Do not expose the management shell to anonymous users.
   // The API remains the authoritative security boundary; this guard improves UX
   // by redirecting before the dashboard initializes.
-  fetch('/api/auth/me', { credentials: 'include', cache: 'no-store' })
+  fetch((window.KEDIS_API_BASE||'') + '/api/auth/me', { credentials: 'include', cache: 'no-store', headers: { ...(window.kedisAuthHeaders?window.kedisAuthHeaders():{}) } })
     .then((response) => {
       if (!response.ok) throw new Error('AUTH_REQUIRED');
       return response.json();

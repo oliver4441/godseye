@@ -113,7 +113,7 @@ function App() {
   const handleSelectSchool = useCallback(school => setSelected(school), []);
 
   useEffect(() => {
-    fetch('/api/schools', { credentials: 'same-origin' })
+    fetch(`${window.KEDIS_API_BASE||''}/api/schools`, { credentials: 'include', headers: { ...(window.kedisAuthHeaders?window.kedisAuthHeaders():{}) } })
       .then(r => { if (!r.ok) throw new Error('API returned ' + r.status); return r.json(); })
       .then(d => { setData(d); setLoading(false); })
       .catch(e => { setError(e.message); setLoading(false); });
@@ -140,7 +140,7 @@ function App() {
     };
   }, [view, selected]);
 
-  const handleSignOut=useCallback(()=>{fetch('/api/auth/logout',{method:'POST',credentials:'same-origin'}).then(()=>{window.location.href='/login.html';}).catch(()=>{window.location.href='/login.html';});},[]);
+  const handleSignOut=useCallback(()=>{fetch(`${window.KEDIS_API_BASE||''}/api/auth/logout`,{method:'POST',credentials:'include',headers:{...(window.kedisAuthHeaders?window.kedisAuthHeaders():{})}}).then(()=>{window.location.href='/login.html';}).catch(()=>{window.location.href='/login.html';});},[]);
   const {schools=[],constituencies=[],nationalBenchmarkRatio=25}=data||{};
   const totalStudents=useMemo(()=>schools.reduce((a,s)=>a+Number(s.capacity?.students||0),0),[schools]);
   const criticalCount=useMemo(()=>schools.reduce((a,s)=>a+(s.health==='critical'?1:0),0),[schools]);

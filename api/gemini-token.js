@@ -1,24 +1,10 @@
-import jwt from 'jsonwebtoken';
+import { getTokenFromRequest, verifySession } from './auth-utils.js';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'kedis-dev-secret-change-in-production';
-const COOKIE_NAME = 'kedis_token';
 const MODEL = 'gemini-3.1-flash-live-preview';
 
-function getTokenFromCookies(req) {
-  const cookies = (req.headers.cookie || '').split(';').map(c => c.trim());
-  const cookie = cookies.find(c => c.startsWith(COOKIE_NAME + '='));
-  return cookie ? cookie.slice(COOKIE_NAME.length + 1) : null;
-}
-
 function isAuthorized(req) {
-  try {
-    const token = getTokenFromCookies(req);
-    if (!token) return false;
-    const user = jwt.verify(token, JWT_SECRET);
-    return user?.role === 'management';
-  } catch (_) {
-    return false;
-  }
+  const user = verifySession(req);
+  return user?.role === 'management';
 }
 
 export default async function handler(req, res) {
@@ -40,14 +26,6 @@ export default async function handler(req, res) {
         uses: 1,
         expireTime,
         newSessionExpireTime,
-        liveConnectConstraints: {
-          model: `models/${MODEL}`,
-          config: {
-            responseModalities: ['AUDIO'],
-            inputAudioTranscription: {},
-            outputAudioTranscription: {},
-          },
-        },
       }),
     });
 

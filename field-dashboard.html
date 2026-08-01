@@ -381,7 +381,7 @@
     // ── Load Schools ─────────────────────────────────────────
     async function loadSchools() {
         try {
-            const res = await fetch('/api/schools', { credentials: 'same-origin' });
+            const res = await fetch((window.KEDIS_API_BASE||'') + '/api/schools', { credentials: 'include', headers: { ...(window.kedisAuthHeaders?window.kedisAuthHeaders():{}) } });
             if (!res.ok) throw new Error('API error');
             schools = await res.json();
             schools = schools.schools || schools;
@@ -545,10 +545,10 @@
         renderPhotoGrid();
 
         try {
-            const res = await fetch('/api/upload', {
+            const res = await fetch((window.KEDIS_API_BASE||'') + '/api/upload', {
                 method: 'POST',
-                credentials: 'same-origin',
-                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json', ...(window.kedisAuthHeaders?window.kedisAuthHeaders():{}) },
                 body: JSON.stringify({
                     file: photo.url,
                     filename: photo.file.name || 'photo_' + Date.now() + '.jpg'
@@ -639,10 +639,10 @@
         };
 
         try {
-            const res = await fetch('/api/assessment', {
+            const res = await fetch((window.KEDIS_API_BASE||'') + '/api/assessment', {
                 method: 'POST',
-                credentials: 'same-origin',
-                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json', ...(window.kedisAuthHeaders?window.kedisAuthHeaders():{}) },
                 body: JSON.stringify(payload),
             });
             if (!res.ok) throw new Error('API returned ' + res.status);
@@ -790,10 +790,10 @@
         btn.innerHTML = '<div class="spinner inline-block">&#8635;</div> Creating...';
 
         try {
-            const res = await fetch('/api/schools', {
+            const res = await fetch((window.KEDIS_API_BASE||'') + '/api/schools', {
                 method: 'POST',
-                credentials: 'same-origin',
-                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json', ...(window.kedisAuthHeaders?window.kedisAuthHeaders():{}) },
                 body: JSON.stringify({ name, phase, constituencyId, lat, lng, address, contact, students, teachers }),
             });
             if (!res.ok) throw new Error('API returned ' + res.status);

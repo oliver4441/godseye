@@ -15,7 +15,7 @@
   const write=s=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
   let state=read();
   const save=()=>{state.operations=state.operations.slice(-MAX_HISTORY);state.actions=state.actions.slice(-MAX_HISTORY*2);state.alerts=state.alerts.slice(-MAX_HISTORY*2);write(state);emit('kedis-intelligence-state',{state});render()};
-  const getSchools=async()=>{try{const r=await fetch('/api/schools',{credentials:'same-origin'});if(!r.ok)throw Error(`schools ${r.status}`);const d=await r.json();return Array.isArray(d.schools)?d.schools:[]}catch(e){emit('kedis-intelligence-error',{error:e.message});return[]}};
+  const getSchools=async()=>{try{const r=await fetch((window.KEDIS_API_BASE||'')+'/api/schools',{credentials:'include',headers:{...(window.kedisAuthHeaders?window.kedisAuthHeaders():{})}});if(!r.ok)throw Error(`schools ${r.status}`);const d=await r.json();return Array.isArray(d.schools)?d.schools:[]}catch(e){emit('kedis-intelligence-error',{error:e.message});return[]}};
   const healthRank={critical:3,warning:2,good:1};
   function ratio(s){if(s.capacity?.ratio!=null)return num(s.capacity.ratio);const students=num(s.capacity?.students),teachers=num(s.capacity?.teachers);return teachers?students/teachers:0}
   function detectSignals(schools){
