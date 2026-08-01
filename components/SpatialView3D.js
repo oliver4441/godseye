@@ -118,8 +118,13 @@ function SpatialView3D({ schools = [], constituencies = [], onSelectSchool }) {
     // fonts.openmaptiles.org which serves it (verified 200). Also drop fog
     // and strip the style's `circle-11` icon references (its sprite sheet
     // lacks the image, so MapLibre warns on first render).
-    // (v5 API: transformStyle is a top-level Map option, (prev, next) => style)
-    const transformStyle = (_prev, next) => ({
+    // NOTE: MapLibre v5 only applies transformStyle via setStyle() options —
+    // it is NOT a constructor option — so we fetch the JSON ourselves,
+    // transform it, and hand the object to the constructor (deterministic,
+    // single fetch). If the fetch fails we fall back to the plain URL so the
+    // map still renders (degraded, but functional).
+    const styleUrl = 'https://tiles.openfreemap.org/styles/dark';
+    const transformStyle = next => ({
       ...next,
       fog: null,
       glyphs: 'https://fonts.openmaptiles.org/{fontstack}/{range}.pbf',
@@ -133,24 +138,27 @@ function SpatialView3D({ schools = [], constituencies = [], onSelectSchool }) {
           : layer;
       }),
     });
-    const map = new maplibregl.Map({
-      container: mapEl.current,
-      style: 'https://tiles.openfreemap.org/styles/dark',
-      transformStyle,
-      center: [35.28, -0.37],
-      zoom: 8.8,
-      pitch: deviceProfile.mobile ? 48 : pitch,
-      bearing: -12,
-      maxPitch: deviceProfile.mobile ? 72 : 85,
-      maxZoom: deviceProfile.maxZoom,
-      attributionControl: true,
-      antialias: false,
-      cooperativeGestures: false,
-      fadeDuration: deviceProfile.lowPower ? 0 : 300,
-    });
-    map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
-    map.addControl(new maplibregl.ScaleControl({ maxWidth: 120, unit: 'metric' }), 'bottom-left');
-    mapRef.current = map;
+
+    let active = true;
+    const initMap = style => {
+      if (!active || mapRef.current) return;
+      const map = new maplibregl.Map({
+        container: mapEl.current,
+        style,
+        center: [35.28, -0.37],
+        zoom: 8.8,
+        pitch: deviceProfile.mobile ? 48 : pitch,
+        bearing: -12,
+        maxPitch: deviceProfile.mobile ? 72 : 85,
+        maxZoom: deviceProfile.maxZoom,
+        attributionControl: true,
+        antialias: false,
+        cooperativeGestures: false,
+        fadeDuration: deviceProfile.lowPower ? 0 : 300,
+      });
+      map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
+      map.addControl(new maplibregl.ScaleControl({ maxWidth: 120, unit: 'metric' }), 'bottom-left');
+      mapRef.current = map;
 
     const onLoad = () => {
       try { map.setProjection({ type: deviceProfile.mobile ? 'mercator' : 'globe' }); } catch (_) {}
@@ -239,7 +247,16 @@ function SpatialView3D({ schools = [], constituencies = [], onSelectSchool }) {
       requestAnimationFrame(() => map.resize());
     };
     map.on('load', onLoad);
-    return () => { delete window.kedisMapController; delete window.godseyeMapController; map.remove(); mapRef.current = null; };
+    };
+
+    // Kickoff: fetch + transform the style, then construct the map.
+    fetch(styleUrl, { cache: 'force-cache' })
+      .then(r => { if (!r.ok) throw new Error('style ' + r.status); return r.json(); })
+      .then(transformStyle)
+      .then(initMap)
+      .catch(() => initMap(styleUrl)); // degraded fallback: plain URL
+
+    return () => { active = false; const m = mapRef.current; if (m) { delete window.kedisMapController; delete window.godseyeMapController; m.remove(); } mapRef.current = null; };
   }, []);
 
   useEffect(() => {
