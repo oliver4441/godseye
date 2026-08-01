@@ -3,51 +3,31 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>KEDIS — Kericho Education Data & Information System</title>
-    <meta name="description" content="Kericho County Education Management Dashboard — Ministry of Education">
-    <meta name="theme-color" content="#080C14">
+    <title>KEDIS Spatial — Kericho County Education Intelligence</title>
+    <meta name="description" content="Immersive 3D spatial intelligence dashboard for Kericho County school monitoring">
+    <meta name="theme-color" content="#07101c">
     <meta name="color-scheme" content="dark">
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" href="/assets/192.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/assets/192.png">
 
+    <!-- React + Babel (no-build architecture) -->
     <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
     <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
     <script src="https://unpkg.com/@babel/standalone@7/babel.min.js"></script>
-    <script>
-      // KEDIS deliberately runs Babel in-browser (no-build architecture).
-      // Filter only its one-time "precompile for production" notice so the
-      // console stays clean for real diagnostics. Nothing else is touched.
-      (function () {
-        // KEDIS deliberately runs Babel in-browser (no-build architecture) —
-        // its one-time "precompile for production" notice is noise, not a defect.
-        // Also filters MapLibre v5.6 vendor-internal warnings we cannot fix from
-        // app code and are harmless:
-        //  - "calculateFogMatrix is not supported on globe projection" (terrain
-        //    renderer calls it unconditionally on globe even with fog disabled)
-        //  - WebGL "GPU stall due to ReadPixels" (software-GL perf hint, headless
-        //    and some Linux GPU stacks; benign)
-        var __warn = console.warn.bind(console);
-        var noise = [
-          'in-browser Babel transformer',
-          'calculateFogMatrix is not supported on globe projection',
-          'GPU stall due to ReadPixels',
-        ];
-        console.warn = function () {
-          var msg = String(arguments[0] || '');
-          for (var i = 0; i < noise.length; i++) {
-            if (msg.indexOf(noise[i]) !== -1) return;
-          }
-          __warn.apply(console, arguments);
-        };
-      })();
-    </script>
-    <link href="/dist/style.css" rel="stylesheet">
-    <script src="/assets/sw-register.js"></script>
+
+    <!-- Lucide Icons -->
     <link href="https://unpkg.com/lucide-static@0.516.0/font/lucide.css" rel="stylesheet">
+
+    <!-- Tailwind (compiled) -->
+    <link href="/dist/style.css" rel="stylesheet">
+
+    <!-- PWA + Auth -->
+    <script src="/assets/sw-register.js"></script>
+    <script src="assets/auth.js"></script>
+
+    <!-- Icon shim: convert legacy `icon-foo` class names to Lucide -->
     <script>
-    // Quick shim: convert legacy `icon-foo` class names to Lucide (`lucide lucide-foo`) at runtime.
-    // This avoids a large refactor of many components while adopting Lucide as the icon source.
     (function(){
       try {
         const walk = (root = document) => {
@@ -62,15 +42,13 @@
             });
           });
         };
-        // Run once on DOMContentLoaded and again after a short delay for dynamically injected markup
         document.addEventListener('DOMContentLoaded', () => walk());
         setTimeout(() => walk(), 250);
-        // Keep converting icons for views mounted later (Alerts, User Mgmt, Settings, etc.)
         const mo = new MutationObserver(muts => {
           muts.forEach(mut => {
             if (mut.type !== 'childList') return;
             mut.addedNodes.forEach(n => {
-              if (n.nodeType === 1) walk(n); // element or subtree
+              if (n.nodeType === 1) walk(n);
             });
           });
         });
@@ -78,52 +56,47 @@
       } catch (e) { console.warn('[icon-shim] error', e); }
     })();
     </script>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
-    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
-    <script src="https://unpkg.com/fuse.js@7.0.0/dist/fuse.basic.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
-    <script src="assets/auth.js"></script>
-    <script src="assets/install-banner.js"></script>
 
-    <style>
-      /* Mobile-safe-area insets */
-      body { padding-top: env(safe-area-inset-top); }
-      .pb-safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
-      .pt-safe-top { padding-top: env(safe-area-inset-top); }
+    <!-- Babel noise filter -->
+    <script>
+    (function () {
+      try {
+        var __warn = console.warn.bind(console);
+        var noise = [
+          'in-browser Babel transformer',
+          'calculateFogMatrix is not supported on globe projection',
+          'GPU stall due to ReadPixels',
+        ];
+        console.warn = function () {
+          var msg = String(arguments[0] || '');
+          for (var i = 0; i < noise.length; i++) {
+            if (msg.indexOf(noise[i]) !== -1) return;
+          }
+          __warn.apply(console, arguments);
+        };
+      } catch (e) {}
+    })();
+    </script>
 
-      /* Touch target minimums */
-      .touch-target { min-width: 44px; min-height: 44px; }
+    <!-- Theme init (before paint) -->
+    <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('kedis-theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.content = t === 'dark' ? '#07101c' : '#F1F5F9';
+      } catch (e) {}
+    })();
+    </script>
 
-      /* Prevent body scroll bleed on mobile when modals/drawers open */
-      .modal-open { overflow: hidden; }
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
 
-      /* Zoom control — larger hit area on mobile */
-      .leaflet-control-zoom a { min-width: 44px; min-height: 44px; }
-
-      @media (max-width: 639px) {
-        body { overflow-x: hidden; }
-        #root { -webkit-overflow-scrolling: touch; }
-      }
-
-      /* Leaflet map touch targets on mobile */
-      @media (max-width: 639px) {
-        .leaflet-container { touch-action: manipulation; }
-        .leaflet-control-zoom a { min-width: 48px !important; min-height: 48px !important; }
-        .leaflet-popup-content-wrapper { border-radius: 16px !important; }
-      }
-    </style>
     <style>
     @layer base {
-        /* ── Design Token System ───────────────────────────────── */
-        :root,
-        [data-theme="dark"] {
-            --surface-deepest: #080C14;
+        :root, [data-theme="dark"] {
+            --surface-deepest: #07101c;
             --surface-base: #0D111C;
             --surface-elevated: #131827;
             --surface-hover: #1C2235;
@@ -132,17 +105,14 @@
             --surface-border-medium: rgba(255,255,255,0.08);
             --surface-border-strong: rgba(255,255,255,0.12);
             --surface-border-divider: rgba(255,255,255,0.04);
-
             --text-primary: #F8FAFC;
             --text-secondary: #94A3B8;
             --text-tertiary: #64748B;
             --text-muted: #475569;
-
             --shadow-color: rgba(0,0,0,0.5);
-            --glass-bg: rgba(19,24,39,0.75);
+            --glass-bg: rgba(13,17,28,0.75);
             --glass-border: rgba(255,255,255,0.05);
         }
-
         [data-theme="light"] {
             --surface-deepest: #F1F5F9;
             --surface-base: #FFFFFF;
@@ -153,61 +123,44 @@
             --surface-border-medium: rgba(0,0,0,0.10);
             --surface-border-strong: rgba(0,0,0,0.14);
             --surface-border-divider: rgba(0,0,0,0.04);
-
             --text-primary: #0F172A;
             --text-secondary: #475569;
             --text-tertiary: #64748B;
             --text-muted: #94A3B8;
-
             --shadow-color: rgba(0,0,0,0.10);
             --glass-bg: rgba(255,255,255,0.80);
             --glass-border: rgba(0,0,0,0.06);
         }
-
         :root {
             --color-primary: #3B82F6;
             --color-primary-hover: #60A5FA;
-            --color-primary-bg: rgba(59,130,246,0.10);
             --color-gold: #D4A853;
-            --color-gold-light: #E2C06D;
             --color-success: #10B981;
             --color-warning: #F59E0B;
             --color-danger: #DC2626;
             --color-info: #06B6D4;
-
-            --shadow-glow: 0 0 20px rgba(59,130,246,0.15);
-            --shadow-glow-gold: 0 0 20px rgba(212,168,83,0.12);
-
             --radius-sm: 6px;
             --radius-md: 8px;
             --radius-lg: 12px;
             --radius-xl: 16px;
             --radius-2xl: 20px;
-
             --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
             --transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
-            --transition-slow: 400ms cubic-bezier(0.4, 0, 0.2, 1);
         }
-
         body {
             background: var(--surface-deepest);
             color: var(--text-primary);
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
             overflow: hidden;
             -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
         }
-
         *:focus-visible {
             outline: 2px solid rgba(59,130,246,0.6);
             outline-offset: 2px;
             border-radius: 4px;
         }
     }
-
     @layer components {
-        /* ── Glass Panel ─────────────────────────────────── */
         .glass-panel {
             background: var(--glass-bg);
             backdrop-filter: blur(20px);
@@ -215,55 +168,11 @@
             border: 1px solid var(--glass-border);
             border-radius: var(--radius-lg);
             box-shadow: 0 1px 2px var(--shadow-color), inset 0 1px 0 rgba(255,255,255,0.02);
-            transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
         }
-        .glass-panel:hover {
-            border-color: var(--surface-border-medium);
-            box-shadow: 0 4px 12px var(--shadow-color), inset 0 1px 0 rgba(255,255,255,0.03);
-        }
-        .glass-panel-elevated {
-            background: var(--glass-bg);
-            backdrop-filter: blur(24px);
-            -webkit-backdrop-filter: blur(24px);
-            border: 1px solid var(--surface-border-medium);
-            border-radius: var(--radius-lg);
-            box-shadow: 0 4px 12px var(--shadow-color), inset 0 1px 0 rgba(255,255,255,0.03);
-        }
-
-        /* ── Icon Button ─────────────────────────────────── */
-        .icon-btn {
-            padding: 8px;
-            border-radius: var(--radius-md);
-            color: var(--text-tertiary);
-            transition: all var(--transition-fast);
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .icon-btn:hover {
-            background: rgba(255,255,255,0.04);
-            color: var(--text-primary);
-        }
-        .icon-btn.active {
-            color: var(--color-primary);
-            background: rgba(59,130,246,0.10);
-        }
-
-        /* ── Status Badges ────────────────────────────────── */
-        .badge-good { background: rgba(16,185,129,0.10); color: #10B981; border: 1px solid rgba(16,185,129,0.20); }
-        .badge-warning { background: rgba(245,158,11,0.10); color: #F59E0B; border: 1px solid rgba(245,158,11,0.20); }
-        .badge-critical { background: rgba(220,38,38,0.10); color: #DC2626; border: 1px solid rgba(220,38,38,0.20); }
-        .badge-gold { background: rgba(212,168,83,0.10); color: #D4A853; border: 1px solid rgba(212,168,83,0.20); }
-        .badge-info { background: rgba(6,182,212,0.10); color: #06B6D4; border: 1px solid rgba(6,182,212,0.20); }
-        .badge-neutral { background: rgba(148,163,184,0.08); color: #94A3B8; border: 1px solid rgba(148,163,184,0.15); }
-
-        /* ── Animations ───────────────────────────────────── */
         .animate-fade-in { animation: fadeIn 0.35s ease-out both; }
         .animate-slide-up { animation: slideUp 0.35s ease-out both; }
         .animate-scale-in { animation: scaleIn 0.25s ease-out both; }
         .animate-slide-right { animation: slideRight 0.3s ease-out both; }
-
         .stagger-1 { animation-delay: 0.05s; }
         .stagger-2 { animation-delay: 0.10s; }
         .stagger-3 { animation-delay: 0.15s; }
@@ -272,112 +181,16 @@
         .stagger-6 { animation-delay: 0.30s; }
         .stagger-7 { animation-delay: 0.35s; }
     }
-
-    @keyframes fadeIn {
-        from { opacity: 0; }
-        to { opacity: 1; }
-    }
-    @keyframes slideUp {
-        from { opacity: 0; transform: translateY(12px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes scaleIn {
-        from { opacity: 0; transform: scale(0.95); }
-        to { opacity: 1; transform: scale(1); }
-    }
-    @keyframes slideRight {
-        from { opacity: 0; transform: translateX(16px); }
-        to { opacity: 1; transform: translateX(0); }
-    }
-    @keyframes countUp {
-        from { opacity: 0; transform: translateY(4px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-    @keyframes pulseDot {
-        0%, 100% { opacity: 1; }
-        50% { opacity: 0.3; }
-    }
-    @keyframes shimmer {
-        0% { background-position: -200% 0; }
-        100% { background-position: 200% 0; }
-    }
-    @keyframes notificationSlide {
-        from { opacity: 0; transform: translateY(-100%) scale(0.95); }
-        to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    .pulse-dot {
-        animation: pulseDot 2s ease-in-out infinite;
-    }
-    .shimmer {
-        background: linear-gradient(90deg, transparent 0%, var(--surface-border) 50%, transparent 100%);
-        background-size: 200% 100%;
-        animation: shimmer 2s ease-in-out infinite;
-    }
-
-    /* ── Leaflet Theming ─────────────────────────────────── */
-    .leaflet-control-zoom-in,
-    .leaflet-control-zoom-out,
-    .leaflet-control-attribution {
-        filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
-    }
-    .leaflet-popup-content-wrapper {
-        background: var(--surface-base) !important;
-        color: var(--text-primary) !important;
-        border: 1px solid rgba(255,255,255,0.08);
-        border-radius: 12px !important;
-        box-shadow: 0 8px 32px rgba(0,0,0,0.5) !important;
-    }
-    .leaflet-popup-tip {
-        background: var(--surface-base) !important;
-        border: 1px solid rgba(255,255,255,0.08);
-    }
-    .leaflet-popup-close-button {
-        color: #64748B !important;
-    }
-    .leaflet-container {
-        font-family: 'Inter', sans-serif !important;
-    }
-
-    /* ── Custom Scrollbar ────────────────────────────────── */
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes scaleIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+    @keyframes slideRight { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+    .pulse-dot { animation: pulseDot 2s ease-in-out infinite; }
     .scrollbar-thin::-webkit-scrollbar { height: 4px; width: 4px; }
     .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
     .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.06); border-radius: 4px; }
-    .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.12); }
-
-    /* ── Select Custom ───────────────────────────────────── */
-    select {
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2364748B' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-        background-repeat: no-repeat;
-        background-position: right 10px center;
-        padding-right: 28px;
-        appearance: none;
-    }
-    select:focus {
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 5l4-4 4 4' stroke='%2364748B' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-    }
-
-    /* ── Loading Skeleton ────────────────────────────────── */
-    .skeleton {
-        background: linear-gradient(90deg,
-            rgba(255,255,255,0.03) 0%,
-            rgba(255,255,255,0.06) 50%,
-            rgba(255,255,255,0.03) 100%
-        );
-        background-size: 200% 100%;
-        animation: shimmer 1.8s ease-in-out infinite;
-        border-radius: 6px;
-    }
-
-    /* ── Print Styles ────────────────────────────────────── */
-    @media print {
-        body { background: white !important; color: black !important; }
-        .glass-panel { background: white !important; border: 1px solid #ddd !important; box-shadow: none !important; }
-        .leaflet-control-zoom, .leaflet-control-attribution { display: none !important; }
-        header, footer, aside, .icon-btn { display: none !important; }
-        #root { position: static !important; }
-    }
-
-    /* ── Reduced Motion ──────────────────────────────────── */
     @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after {
             animation-duration: 0.01ms !important;
@@ -385,25 +198,14 @@
             transition-duration: 0.01ms !important;
         }
     }
+    @media print {
+        body { background: white !important; color: black !important; }
+    }
     </style>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
-    <script>const ChartJS = window.Chart;</script>
-    <script>
-    // Apply persisted theme before first paint (avoids flash of wrong theme)
-    (function () {
-      try {
-        var t = localStorage.getItem('kedis-theme') || 'dark';
-        document.documentElement.setAttribute('data-theme', t);
-        var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.content = t === 'dark' ? '#080C14' : '#F1F5F9';
-      } catch (e) {}
-    })();
-    </script>
 </head>
 <body>
     <script>
     (async function(){
-      // Prefer the async guard to avoid sessionStorage/server race conditions
       if (typeof requireAuthAsync === 'function') {
         const ok = await requireAuthAsync(['management']);
         if (!ok) return;
@@ -412,35 +214,37 @@
       }
     })();
     </script>
+
     <div id="root"></div>
 
-    <script type="text/babel" src="components/Sidebar.js"></script>
-    <script type="text/babel" src="components/Topbar.js"></script>
-    <script type="text/babel" src="components/Legend.js"></script>
-    <script type="text/babel" src="components/MapToolbar.js"></script>
+    <!-- Immersive dashboard components -->
+    <script type="text/babel" src="components/sharedHooks.js"></script>
+    <script type="text/babel" src="components/ImmersiveHeader.js"></script>
+    <script type="text/babel" src="components/FloatingMetrics.js"></script>
+    <script type="text/babel" src="components/ActivityFeed.js"></script>
+    <script type="text/babel" src="components/TranscriptionPanel.js"></script>
+    <script type="text/babel" src="components/MapControls.js"></script>
+    <script type="text/babel" src="components/SchoolPopup.js"></script>
+    <script type="text/babel" src="components/MobileDrawer.js"></script>
+    <script type="text/babel" src="components/ConstituencyCompare.js"></script>
+
+    <!-- 3D Map + VIA (loaded dynamically via SpatialView bridge) -->
     <script type="text/babel" src="components/SpatialView.js"></script>
-    <script type="text/babel" src="components/ExportUtils.js"></script>
-    <script type="text/babel" src="components/SchoolList.js"></script>
-    <script type="text/babel" src="components/RightDrawer.js"></script>
-    <script type="text/babel" src="components/KPIWidgets.js"></script>
-    <script type="text/babel" src="components/AnalyticsView.js"></script>
-    <script type="text/babel" src="components/HRView.js"></script>
-    <script type="text/babel" src="components/InspectionsView.js"></script>
-    <script type="text/babel" src="components/ReportsView.js"></script>
-    <script type="text/babel" src="components/CRMView.js"></script>
-    <script type="text/babel" src="components/AlertsView.js"></script>
-    <script type="text/babel" src="components/UserManagementView.js"></script>
-    <script type="text/babel" src="components/SettingsModal.js"></script>
+    <script type="text/babel" src="components/SpatialView3D.js"></script>
     <script type="text/babel" src="components/VIA.js"></script>
+
+    <!-- Main app entry -->
     <script type="text/babel" src="app.js"></script>
+
+    <!-- Babel fallback -->
     <script>
-    // Babel fallback — transform dynamic script tags
     if (typeof Babel !== 'undefined' && typeof Babel.transformScriptTags === 'function') {
         setTimeout(function(){ Babel.transformScriptTags(); }, 150);
     }
     </script>
+
+    <!-- Service Worker -->
     <script>
-    // ── Service Worker Registration ────────────────────────────
     if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('/sw.js').then(reg => {
             console.log('[PWA] SW registered:', reg.scope);

@@ -1,8 +1,11 @@
 /* KEDIS 3D spatial intelligence surface.
  * MapLibre GL JS + OpenFreeMap. Optimized for mobile/low-power devices while
  * retaining the AI map controller used by VIA.
+ *
+ * Accepts external props: mode, terrain, pitch, onPitchChange, onModeChange, onTerrainToggle
+ * Internal UI controls removed — handled by floating panels in the immersive layout.
  */
-const { useEffect, useRef, useState, useMemo } = React;
+const { useEffect, useRef, useState, useMemo, useCallback } = React;
 
 const G3D_HEALTH = {
   good: { color: '#10B981', label: 'Good' },
@@ -31,14 +34,47 @@ function schoolSquare(lng, lat, radius = 0.0012) {
   ]];
 }
 
-function SpatialView3D({ schools = [], constituencies = [], onSelectSchool }) {
+function SpatialView3D({
+  schools = [],
+  constituencies = [],
+  onSelectSchool,
+  // External control props (immersive layout) — when provided, internal UI controls are hidden
+  mode: externalMode,
+  terrain: externalTerrain,
+  pitch: externalPitch,
+  onPitchChange,
+  onModeChange,
+  onTerrainToggle,
+}) {
   const mapEl = useRef(null);
   const mapRef = useRef(null);
   const [ready, setReady] = useState(false);
-  const [mode, setMode] = useState('health');
-  const [terrain, setTerrain] = useState(true);
-  const [pitch, setPitch] = useState(58);
+  const [internalMode, setInternalMode] = useState('health');
+  const [internalTerrain, setInternalTerrain] = useState(true);
+  const [internalPitch, setInternalPitch] = useState(58);
   const [selected, setSelected] = useState(null);
+
+  // Use external props when provided, fall back to internal state
+  const hasExternalControls = externalMode !== undefined || externalTerrain !== undefined || externalPitch !== undefined;
+  const mode = externalMode ?? internalMode;
+  const terrain = externalTerrain ?? internalTerrain;
+  const pitch = externalPitch ?? internalPitch;
+
+  const setMode = useCallback((m) => {
+    if (onModeChange) onModeChange(m);
+    else setInternalMode(m);
+  }, [onModeChange]);
+
+  const setTerrainFn = useCallback((v) => {
+    if (onTerrainToggle) onTerrainToggle();
+    else setInternalTerrain(prev => !prev);
+  }, [onTerrainToggle]);
+
+  const setPitch = useCallback((fn) => {
+    const newVal = typeof fn === 'function' ? fn(internalPitch) : fn;
+    if (onPitchChange) onPitchChange(newVal);
+    else setInternalPitch(newVal);
+  }, [onPitchChange, internalPitch]);
 
   const deviceProfile = useMemo(() => {
     const mobile = typeof window !== 'undefined' && window.matchMedia?.('(max-width: 767px)').matches;
@@ -113,16 +149,6 @@ function SpatialView3D({ schools = [], constituencies = [], onSelectSchool }) {
   useEffect(() => {
     if (!mapEl.current || mapRef.current || typeof maplibregl === 'undefined') return;
 
-    // OpenFreeMap's own glyph server 404s on the style's font stack
-    // (Open Sans Regular,Arial Unicode MS Regular) — point glyphs at
-    // fonts.openmaptiles.org which serves it (verified 200). Also drop fog
-    // and strip the style's `circle-11` icon references (its sprite sheet
-    // lacks the image, so MapLibre warns on first render).
-    // NOTE: MapLibre v5 only applies transformStyle via setStyle() options —
-    // it is NOT a constructor option — so we fetch the JSON ourselves,
-    // transform it, and hand the object to the constructor (deterministic,
-    // single fetch). If the fetch fails we fall back to the plain URL so the
-    // map still renders (degraded, but functional).
     const styleUrl = 'https://tiles.openfreemap.org/styles/dark';
     const transformStyle = next => ({
       ...next,
@@ -158,101 +184,105 @@ function SpatialView3D({ schools = [], constituencies = [], onSelectSchool }) {
       map.addControl(new maplibregl.ScaleControl({ maxWidth: 120, unit: 'metric' }), 'bottom-left');
       mapRef.current = map;
 
-    const onLoad = () => {
-      try { map.setProjection({ type: deviceProfile.mobile ? 'mercator' : 'globe' }); } catch (_) {}
-      // MapLibre v5 auto-enables fog for the globe atmosphere even when the
-      // style has none — disable it explicitly or it spams
-      // "calculateFogMatrix is not supported on globe projection" warnings.
-      try { map.setFog(null); } catch (_) {}
+      const onLoad = () => {
+        try { map.setProjection({ type: deviceProfile.mobile ? 'mercator' : 'globe' }); } catch (_) {}
+        try { map.setFog(null); } catch (_) {}
 
-      // OpenFreeMap's sprite sheet lacks the style's `circle-11` icon (used by
-      // place_town/place_city below zoom 9). Register it up-front so the
-      // "Image circle-11 could not be loaded" warning never fires.
-      try {
-        if (!map.hasImage('circle-11')) {
-          const canvas = document.createElement('canvas');
-          canvas.width = canvas.height = 24;
-          const ctx = canvas.getContext('2d');
-          ctx.beginPath();
-          ctx.arc(12, 12, 5.5, 0, Math.PI * 2);
-          ctx.fillStyle = '#94A3B8';
-          ctx.fill();
-          ctx.lineWidth = 2;
-          ctx.strokeStyle = '#0B1220';
-          ctx.stroke();
-          map.addImage('circle-11', canvas);
-        }
-      } catch (_) {}
+        try {
+          if (!map.hasImage('circle-11')) {
+            const canvas = document.createElement('canvas');
+            canvas.width = canvas.height = 24;
+            const ctx = canvas.getContext('2d');
+            ctx.beginPath();
+            ctx.arc(12, 12, 5.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#94A3B8';
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#0B1220';
+            ctx.stroke();
+            map.addImage('circle-11', canvas);
+          }
+        } catch (_) {}
 
-      map.addSource('kedis-schools', { type: 'geojson', data: schoolGeoJSON, cluster: true, clusterMaxZoom: deviceProfile.mobile ? 12 : 13, clusterRadius: deviceProfile.mobile ? 56 : 48, promoteId: 'id' });
-      map.addSource('kedis-columns', { type: 'geojson', data: columnGeoJSON, promoteId: 'id' });
-      map.addSource('kedis-constituencies', { type: 'geojson', data: constituencyGeoJSON });
+        map.addSource('kedis-schools', { type: 'geojson', data: schoolGeoJSON, cluster: true, clusterMaxZoom: deviceProfile.mobile ? 12 : 13, clusterRadius: deviceProfile.mobile ? 56 : 48, promoteId: 'id' });
+        map.addSource('kedis-columns', { type: 'geojson', data: columnGeoJSON, promoteId: 'id' });
+        map.addSource('kedis-constituencies', { type: 'geojson', data: constituencyGeoJSON });
 
-      map.addLayer({ id: 'kedis-constituency-fill', type: 'fill', source: 'kedis-constituencies', paint: { 'fill-color': ['step', ['get','avgScore'], '#EF4444', 50, '#F59E0B', 75, '#10B981'], 'fill-opacity': 0.10 } });
-      map.addLayer({ id: 'kedis-constituency-line', type: 'line', source: 'kedis-constituencies', paint: { 'line-color': '#60A5FA', 'line-width': 1.2, 'line-opacity': 0.55 } });
+        map.addLayer({ id: 'kedis-constituency-fill', type: 'fill', source: 'kedis-constituencies', paint: { 'fill-color': ['step', ['get','avgScore'], '#EF4444', 50, '#F59E0B', 75, '#10B981'], 'fill-opacity': 0.10 } });
+        map.addLayer({ id: 'kedis-constituency-line', type: 'line', source: 'kedis-constituencies', paint: { 'line-color': '#60A5FA', 'line-width': 1.2, 'line-opacity': 0.55 } });
 
-      map.addLayer({
-        id: 'kedis-columns', type: 'fill-extrusion', source: 'kedis-columns', minzoom: deviceProfile.mobile ? 10.5 : 9,
-        paint: {
-          'fill-extrusion-color': ['match', ['get','health'], 'critical', '#EF4444', 'warning', '#F59E0B', '#10B981'],
-          'fill-extrusion-height': ['get','height'], 'fill-extrusion-base': 0,
-          'fill-extrusion-opacity': deviceProfile.lowPower ? 0.48 : 0.58,
-          'fill-extrusion-vertical-gradient': !deviceProfile.lowPower
-        }
-      });
-
-      map.addLayer({ id: 'kedis-clusters', type: 'circle', source: 'kedis-schools', filter: ['has','point_count'], paint: { 'circle-color': '#3B82F6', 'circle-radius': ['step',['get','point_count'],18,50,24,200,30], 'circle-opacity': 0.78, 'circle-stroke-color': '#BFDBFE', 'circle-stroke-width': 1.5 } });
-      map.addLayer({ id: 'kedis-cluster-count', type: 'symbol', source: 'kedis-schools', filter: ['has','point_count'], layout: { 'text-field': ['get','point_count_abbreviated'], 'text-size': deviceProfile.mobile ? 10 : 11 }, paint: { 'text-color': '#fff' } });
-      map.addLayer({
-        id: 'kedis-schools', type: 'circle', source: 'kedis-schools', filter: ['!', ['has','point_count']],
-        paint: {
-          'circle-color': ['match', ['get','health'], 'critical', '#EF4444', 'warning', '#F59E0B', '#10B981'],
-          'circle-radius': ['interpolate',['linear'],['zoom'],7,3.5,11,5.5,15,deviceProfile.mobile ? 7 : 8],
-          'circle-stroke-color': ['case',['boolean',['feature-state','highlighted'],false],'#FFFFFF','#0F172A'],
-          'circle-stroke-width': ['case',['boolean',['feature-state','highlighted'],false],3,1.2],
-          'circle-opacity': 0.95
-        }
-      });
-      map.addLayer({ id: 'kedis-labels', type: 'symbol', source: 'kedis-schools', filter: ['!', ['has','point_count']], minzoom: deviceProfile.mobile ? 13 : 12, layout: { 'text-field': ['get','name'], 'text-size': 10, 'text-offset': [0, 1.2], 'text-anchor': 'top', 'text-max-width': 12 }, paint: { 'text-color': '#E2E8F0', 'text-halo-color': '#080C14', 'text-halo-width': 1.2 } });
-
-      map.on('click', 'kedis-clusters', e => {
-        const features = map.queryRenderedFeatures(e.point, { layers: ['kedis-clusters'] });
-        const clusterId = features[0]?.properties?.cluster_id;
-        if (clusterId == null) return;
-        map.getSource('kedis-schools').getClusterExpansionZoom(clusterId, (err, zoom) => {
-          if (err) return;
-          map.easeTo({ center: features[0].geometry.coordinates, zoom: Math.min(zoom, deviceProfile.maxZoom), pitch: Math.min(map.getPitch() + 6, deviceProfile.mobile ? 62 : 70), duration: deviceProfile.duration });
+        map.addLayer({
+          id: 'kedis-columns', type: 'fill-extrusion', source: 'kedis-columns', minzoom: deviceProfile.mobile ? 10.5 : 9,
+          paint: {
+            'fill-extrusion-color': ['match', ['get','health'], 'critical', '#EF4444', 'warning', '#F59E0B', '#10B981'],
+            'fill-extrusion-height': ['get','height'], 'fill-extrusion-base': 0,
+            'fill-extrusion-opacity': deviceProfile.lowPower ? 0.48 : 0.58,
+            'fill-extrusion-vertical-gradient': !deviceProfile.lowPower
+          }
         });
-      });
 
-      const selectSchool = feature => {
-        if (!feature) return;
-        const id = String(feature.properties.id);
-        const school = schools.find(s => String(s.id) === id);
-        if (!school) return;
-        setSelected(school);
-        onSelectSchool?.(school);
-        map.flyTo({ center: [Number(school.lng), Number(school.lat)], zoom: deviceProfile.mobile ? 15 : 16, pitch: deviceProfile.mobile ? 52 : 62, duration: deviceProfile.duration, essential: true });
-        map.setFeatureState({ source: 'kedis-schools', id }, { highlighted: true });
+        map.addLayer({ id: 'kedis-clusters', type: 'circle', source: 'kedis-schools', filter: ['has','point_count'], paint: { 'circle-color': '#3B82F6', 'circle-radius': ['step',['get','point_count'],18,50,24,200,30], 'circle-opacity': 0.78, 'circle-stroke-color': '#BFDBFE', 'circle-stroke-width': 1.5 } });
+        map.addLayer({ id: 'kedis-cluster-count', type: 'symbol', source: 'kedis-schools', filter: ['has','point_count'], layout: { 'text-field': ['get','point_count_abbreviated'], 'text-size': deviceProfile.mobile ? 10 : 11 }, paint: { 'text-color': '#fff' } });
+        // Critical school glow halo — pulsing red ring behind critical markers
+        map.addLayer({
+          id: 'kedis-critical-glow', type: 'circle', source: 'kedis-schools',
+          filter: ['all', ['!', ['has','point_count']], ['==', ['get','health'], 'critical']],
+          paint: {
+            'circle-radius': ['interpolate',['linear'],['zoom'],7,6,11,10,15,deviceProfile.mobile ? 12 : 14],
+            'circle-color': 'rgba(239,68,68,0.25)',
+            'circle-blur': 1.5,
+            'circle-opacity': 0.7,
+          }
+        });
+        map.addLayer({
+          id: 'kedis-schools', type: 'circle', source: 'kedis-schools', filter: ['!', ['has','point_count']],
+          paint: {
+            'circle-color': ['match', ['get','health'], 'critical', '#EF4444', 'warning', '#F59E0B', '#10B981'],
+            'circle-radius': ['interpolate',['linear'],['zoom'],7,3.5,11,5.5,15,deviceProfile.mobile ? 7 : 8],
+            'circle-stroke-color': ['case',['boolean',['feature-state','highlighted'],false],'#FFFFFF',['match',['get','health'],'critical','#FCA5A5','#0F172A']],
+            'circle-stroke-width': ['case',['boolean',['feature-state','highlighted'],false],3,['match',['get','health'],'critical',2,1.2]],
+            'circle-opacity': 0.95
+          }
+        });
+        map.addLayer({ id: 'kedis-labels', type: 'symbol', source: 'kedis-schools', filter: ['!', ['has','point_count']], minzoom: deviceProfile.mobile ? 13 : 12, layout: { 'text-field': ['get','name'], 'text-size': 10, 'text-offset': [0, 1.2], 'text-anchor': 'top', 'text-max-width': 12 }, paint: { 'text-color': '#E2E8F0', 'text-halo-color': '#080C14', 'text-halo-width': 1.2 } });
+
+        map.on('click', 'kedis-clusters', e => {
+          const features = map.queryRenderedFeatures(e.point, { layers: ['kedis-clusters'] });
+          const clusterId = features[0]?.properties?.cluster_id;
+          if (clusterId == null) return;
+          map.getSource('kedis-schools').getClusterExpansionZoom(clusterId, (err, zoom) => {
+            if (err) return;
+            map.easeTo({ center: features[0].geometry.coordinates, zoom: Math.min(zoom, deviceProfile.maxZoom), pitch: Math.min(map.getPitch() + 6, deviceProfile.mobile ? 62 : 70), duration: deviceProfile.duration });
+          });
+        });
+
+        const selectSchool = feature => {
+          if (!feature) return;
+          const id = String(feature.properties.id);
+          const school = schools.find(s => String(s.id) === id);
+          if (!school) return;
+          setSelected(school);
+          onSelectSchool?.(school);
+          map.flyTo({ center: [Number(school.lng), Number(school.lat)], zoom: deviceProfile.mobile ? 15 : 16, pitch: deviceProfile.mobile ? 52 : 62, duration: deviceProfile.duration, essential: true });
+          map.setFeatureState({ source: 'kedis-schools', id }, { highlighted: true });
+        };
+
+        map.on('click', 'kedis-schools', e => selectSchool(e.features?.[0]));
+        map.on('click', 'kedis-constituency-fill', e => { if (e.features?.[0]) map.flyTo({ center: e.lngLat.toArray(), zoom: 11.5, pitch: deviceProfile.mobile ? 48 : 58, duration: deviceProfile.duration }); });
+        ['kedis-schools','kedis-clusters','kedis-constituency-fill'].forEach(layer => map.on('mouseenter', layer, () => map.getCanvas().style.cursor = 'pointer'));
+        ['kedis-schools','kedis-clusters','kedis-constituency-fill'].forEach(layer => map.on('mouseleave', layer, () => map.getCanvas().style.cursor = ''));
+
+        setReady(true);
+        requestAnimationFrame(() => map.resize());
       };
-
-      map.on('click', 'kedis-schools', e => selectSchool(e.features?.[0]));
-      map.on('click', 'kedis-constituency-fill', e => { if (e.features?.[0]) map.flyTo({ center: e.lngLat.toArray(), zoom: 11.5, pitch: deviceProfile.mobile ? 48 : 58, duration: deviceProfile.duration }); });
-      ['kedis-schools','kedis-clusters','kedis-constituency-fill'].forEach(layer => map.on('mouseenter', layer, () => map.getCanvas().style.cursor = 'pointer'));
-      ['kedis-schools','kedis-clusters','kedis-constituency-fill'].forEach(layer => map.on('mouseleave', layer, () => map.getCanvas().style.cursor = ''));
-
-      setReady(true);
-      requestAnimationFrame(() => map.resize());
-    };
-    map.on('load', onLoad);
+      map.on('load', onLoad);
     };
 
-    // Kickoff: fetch + transform the style, then construct the map.
     fetch(styleUrl, { cache: 'force-cache' })
       .then(r => { if (!r.ok) throw new Error('style ' + r.status); return r.json(); })
       .then(transformStyle)
       .then(initMap)
-      .catch(() => initMap(styleUrl)); // degraded fallback: plain URL
+      .catch(() => initMap(styleUrl));
 
     return () => { active = false; const m = mapRef.current; if (m) { delete window.kedisMapController; delete window.godseyeMapController; m.remove(); } mapRef.current = null; };
   }, []);
@@ -341,29 +371,34 @@ function SpatialView3D({ schools = [], constituencies = [], onSelectSchool }) {
     window.kedisMapController = controller;
     window.godseyeMapController = controller;
     return () => { if (window.kedisMapController === controller) delete window.kedisMapController; if (window.godseyeMapController === controller) delete window.godseyeMapController; };
-  }, [ready, schools, constituencies, validSchools, mode, onSelectSchool]);
+  }, [ready, schools, constituencies, validSchools, mode, onSelectSchool, setMode]);
 
-  return <div className="relative flex-1 min-h-0 rounded-xl overflow-hidden bg-[#07101c] kedis-map-surface">
+  return <div className="relative w-full h-full overflow-hidden bg-[#07101c]">
     <div ref={mapEl} className="absolute inset-0" />
     {!ready && <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#07101c]/90 backdrop-blur-sm"><div className="text-xs text-slate-400">Initializing 3D spatial intelligence…</div></div>}
-    <div className="absolute top-3 left-3 z-10 flex flex-wrap gap-2 max-w-[calc(100%-1.5rem)]">
-      <div className="bg-slate-950/80 backdrop-blur-xl border border-white/10 rounded-xl px-3 py-2 shadow-xl max-w-[230px]">
-        <div className="text-[9px] uppercase tracking-[0.18em] text-slate-500">KEDIS Spatial</div>
-        <div className="text-xs text-slate-200 font-semibold">3D intelligence terrain</div>
+    {/* Internal UI controls — only shown when NOT controlled externally (standalone use: field dashboard, school page) */}
+    {!hasExternalControls && <>
+      <div className="absolute top-3 left-3 z-10 flex flex-wrap gap-2 max-w-[calc(100%-1.5rem)]">
+        <div className="bg-slate-950/80 backdrop-blur-xl border border-white/10 rounded-xl px-3 py-2 shadow-xl max-w-[230px]">
+          <div className="text-[9px] uppercase tracking-[0.18em] text-slate-500">KEDIS Spatial</div>
+          <div className="text-xs text-slate-200 font-semibold">3D intelligence terrain</div>
+        </div>
+        <div className="bg-slate-950/80 backdrop-blur-xl border border-white/10 rounded-xl p-1 flex gap-1 overflow-x-auto max-w-full">
+          {['health','risk','capacity','off'].map(m => <button key={m} onClick={() => setMode(m)} className={`touch-target px-2 py-1.5 rounded-lg text-[10px] font-semibold capitalize ${mode===m ? 'bg-blue-500 text-white' : 'text-slate-400 hover:text-white hover:bg-white/5'}`}>{m}</button>)}
+        </div>
       </div>
-      <div className="bg-slate-950/80 backdrop-blur-xl border border-white/10 rounded-xl p-1 flex gap-1 overflow-x-auto max-w-full">
-        {['health','risk','capacity','off'].map(m => <button key={m} onClick={() => setMode(m)} className={`touch-target px-2 py-1.5 rounded-lg text-[10px] font-semibold capitalize ${mode===m ? 'bg-blue-500 text-white' : 'text-slate-400 hover:text-white hover:bg-white/5'}`}>{m}</button>)}
+      <div className="absolute top-3 right-3 z-10 flex flex-col gap-2">
+        <button onClick={() => setTerrainFn()} className={`touch-target bg-slate-950/80 backdrop-blur-xl border rounded-xl px-3 py-2 text-[10px] font-semibold ${terrain ? 'border-blue-400/40 text-blue-300' : 'border-white/10 text-slate-400'}`}>Terrain {terrain ? 'ON' : 'OFF'}</button>
+        <div className="bg-slate-950/80 backdrop-blur-xl border border-white/10 rounded-xl p-1 flex flex-col">
+          <button onClick={() => setPitch(p => Math.min(78,p+8))} className="touch-target w-10 h-10 text-slate-300 hover:text-white">+</button>
+          <div className="text-[8px] text-slate-500 text-center">{Math.round(pitch)}°</div>
+          <button onClick={() => setPitch(p => Math.max(0,p-8))} className="touch-target w-10 h-10 text-slate-300 hover:text-white">−</button>
+        </div>
       </div>
-    </div>
-    <div className="absolute top-3 right-3 z-10 flex flex-col gap-2">
-      <button onClick={() => setTerrain(v => !v)} className={`touch-target bg-slate-950/80 backdrop-blur-xl border rounded-xl px-3 py-2 text-[10px] font-semibold ${terrain ? 'border-blue-400/40 text-blue-300' : 'border-white/10 text-slate-400'}`}>Terrain {terrain ? 'ON' : 'OFF'}</button>
-      <div className="bg-slate-950/80 backdrop-blur-xl border border-white/10 rounded-xl p-1 flex flex-col">
-        <button onClick={() => setPitch(p => Math.min(78,p+8))} className="touch-target w-10 h-10 text-slate-300 hover:text-white">+</button>
-        <div className="text-[8px] text-slate-500 text-center">{Math.round(pitch)}°</div>
-        <button onClick={() => setPitch(p => Math.max(0,p-8))} className="touch-target w-10 h-10 text-slate-300 hover:text-white">−</button>
-      </div>
-    </div>
-    {selected && <div className="absolute bottom-3 left-3 z-10 bg-slate-950/90 backdrop-blur-xl border border-white/10 rounded-xl px-3 py-2 max-w-[min(280px,calc(100%-1.5rem))] shadow-2xl"><div className="text-xs font-semibold text-white truncate">{g3dEscape(selected.name)}</div><div className="text-[10px] text-slate-400">{selected.constituency} · {selected.health} · {selected.score}%</div></div>}
-    <div className="absolute bottom-3 right-3 z-10 bg-slate-950/75 backdrop-blur-xl border border-white/10 rounded-lg px-2.5 py-1.5 text-[9px] text-slate-500 hidden sm:block">OpenFreeMap · OpenStreetMap · MapLibre</div>
+    </>}
+    {/* Attribution — subtle, bottom-right */}
+    <div className="absolute bottom-3 right-3 z-10 bg-slate-950/75 backdrop-blur-xl border border-white/10 rounded-lg px-2.5 py-1.5 text-[9px] text-slate-500 hidden sm:block pointer-events-auto">OpenFreeMap · OpenStreetMap · MapLibre</div>
   </div>;
 }
+
+window.SpatialView3D = SpatialView3D;
