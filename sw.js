@@ -6,7 +6,7 @@
  * changing its large inline dashboard bundle.
  */
 
-const CACHE_NAME = 'kedis-v20260801g';
+const CACHE_NAME = 'kedis-v20260801h';
 
 const PRECACHE_URLS = [
   '/',
