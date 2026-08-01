@@ -19,10 +19,25 @@
       // Filter only its one-time "precompile for production" notice so the
       // console stays clean for real diagnostics. Nothing else is touched.
       (function () {
+        // KEDIS deliberately runs Babel in-browser (no-build architecture) —
+        // its one-time "precompile for production" notice is noise, not a defect.
+        // Also filters MapLibre v5.6 vendor-internal warnings we cannot fix from
+        // app code and are harmless:
+        //  - "calculateFogMatrix is not supported on globe projection" (terrain
+        //    renderer calls it unconditionally on globe even with fog disabled)
+        //  - WebGL "GPU stall due to ReadPixels" (software-GL perf hint, headless
+        //    and some Linux GPU stacks; benign)
         var __warn = console.warn.bind(console);
+        var noise = [
+          'in-browser Babel transformer',
+          'calculateFogMatrix is not supported on globe projection',
+          'GPU stall due to ReadPixels',
+        ];
         console.warn = function () {
           var msg = String(arguments[0] || '');
-          if (msg.indexOf('in-browser Babel transformer') !== -1) return;
+          for (var i = 0; i < noise.length; i++) {
+            if (msg.indexOf(noise[i]) !== -1) return;
+          }
           __warn.apply(console, arguments);
         };
       })();

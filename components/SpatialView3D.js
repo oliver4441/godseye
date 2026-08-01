@@ -116,12 +116,22 @@ function SpatialView3D({ schools = [], constituencies = [], onSelectSchool }) {
     // OpenFreeMap's own glyph server 404s on the style's font stack
     // (Open Sans Regular,Arial Unicode MS Regular) — point glyphs at
     // fonts.openmaptiles.org which serves it (verified 200). Also drop fog
-    // so globe projection doesn't spam calculateFogMatrix warnings.
+    // and strip the style's `circle-11` icon references (its sprite sheet
+    // lacks the image, so MapLibre warns on first render).
     // (v5 API: transformStyle is a top-level Map option, (prev, next) => style)
     const transformStyle = (_prev, next) => ({
       ...next,
       fog: null,
       glyphs: 'https://fonts.openmaptiles.org/{fontstack}/{range}.pbf',
+      layers: (next.layers || []).map(layer => {
+        const icon = layer.layout && layer.layout['icon-image'];
+        const usesCircle11 = Array.isArray(icon)
+          ? JSON.stringify(icon).includes('circle-11')
+          : String(icon || '').includes('circle-11');
+        return usesCircle11
+          ? { ...layer, layout: { ...layer.layout, 'icon-image': '' } }
+          : layer;
+      }),
     });
     const map = new maplibregl.Map({
       container: mapEl.current,
