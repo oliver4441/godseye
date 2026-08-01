@@ -149,7 +149,24 @@ function SpatialView3D({
   }, [constituencies, schools]);
 
   useEffect(() => {
-    if (!mapEl.current || mapRef.current || typeof maplibregl === 'undefined') return;
+    if (!mapEl.current || mapRef.current) return;
+
+    // maplibre is injected asynchronously by the SpatialView runtime loader
+    // (SpatialView.js). If it hasn't arrived yet, wait for it instead of
+    // bailing out forever — the effect re-runs via retryKey once it lands.
+    if (typeof maplibregl === 'undefined' || typeof window.maplibregl === 'undefined') {
+      const wait = setInterval(() => {
+        if (typeof window.maplibregl !== 'undefined') {
+          clearInterval(wait);
+          setRetryKey(k => k + 1);
+        }
+      }, 200);
+      const bail = setTimeout(() => {
+        clearInterval(wait);
+        if (!mapRef.current) setMapError('The 3D map library could not be loaded. Check your connection and try again.');
+      }, 25000);
+      return () => { clearInterval(wait); clearTimeout(bail); };
+    }
 
     const styleUrl = 'https://tiles.openfreemap.org/styles/dark';
     const transformStyle = next => ({
@@ -498,3 +515,91 @@ function SpatialView3D({
           </div>
           {/* Floating dots representing schools */}
           {[0, 60, 120, 180, 240, 300].map((deg, i) => (
+            <div key={i} className="absolute w-1.5 h-1.5 rounded-full bg-blue-400/60"
+                 style={{
+                   left: `${50 + 38 * Math.cos((deg * Math.PI) / 180)}%`,
+                   top: `${50 + 38 * Math.sin((deg * Math.PI) / 180)}%`,
+                   animation: `pulse 1.5s ease-in-out ${i * 0.25}s infinite`,
+                 }}></div>
+          ))}
+        </div>
+        {/* Text */}
+        <div className="text-sm font-semibold text-slate-200 mb-1.5">Initializing Spatial Intelligence</div>
+        <div className="text-[10px] text-slate-500 font-mono tracking-wider">KEDIS · Kericho County</div>
+        {/* Shimmer bar */}
+        <div className="mt-4 w-40 h-1 rounded-full bg-white/[0.04] overflow-hidden">
+          <div className="h-full w-1/3 rounded-full bg-gradient-to-r from-transparent via-blue-500/40 to-transparent animate-[shimmer_1.5s_ease-in-out_infinite]"></div>
+        </div>
+        </>)}
+      </div>
+    )}
+    {/* Internal UI controls — only shown when NOT controlled externally (standalone use: field dashboard, school page) */}
+    {!hasExternalControls && <>
+      <div className="absolute top-3 left-3 z-10 flex flex-wrap gap-2 max-w-[calc(100%-1.5rem)]">
+        <div className="bg-slate-950/80 backdrop-blur-xl border border-white/10 rounded-xl px-3 py-2 shadow-xl max-w-[230px]">
+          <div className="text-[9px] uppercase tracking-[0.18em] text-slate-500">KEDIS Spatial</div>
+          <div className="text-xs text-slate-200 font-semibold">3D intelligence terrain</div>
+        </div>
+        <div className="bg-slate-950/80 backdrop-blur-xl border border-white/10 rounded-xl p-1 flex gap-1 overflow-x-auto max-w-full">
+          {['health','risk','capacity','off'].map(m => <button key={m} onClick={() => setMode(m)} className={`touch-target px-2 py-1.5 rounded-lg text-[10px] font-semibold capitalize ${mode===m ? 'bg-blue-500 text-white' : 'text-slate-400 hover:text-white hover:bg-white/5'}`}>{m}</button>)}
+        </div>
+      </div>
+      <div className="absolute top-3 right-3 z-10 flex flex-col gap-2">
+        <button onClick={() => setTerrainFn()} className={`touch-target bg-slate-950/80 backdrop-blur-xl border rounded-xl px-3 py-2 text-[10px] font-semibold ${terrain ? 'border-blue-400/40 text-blue-300' : 'border-white/10 text-slate-400'}`}>Terrain {terrain ? 'ON' : 'OFF'}</button>
+        <div className="bg-slate-950/80 backdrop-blur-xl border border-white/10 rounded-xl p-1 flex flex-col">
+          <button onClick={() => setPitch(p => Math.min(78,p+8))} className="touch-target w-10 h-10 text-slate-300 hover:text-white">+</button>
+          <div className="text-[8px] text-slate-500 text-center">{Math.round(pitch)}°</div>
+          <button onClick={() => setPitch(p => Math.max(0,p-8))} className="touch-target w-10 h-10 text-slate-300 hover:text-white">−</button>
+        </div>
+      </div>
+    </>}
+    {/* Attribution — subtle, bottom-right */}
+    <div className="absolute bottom-3 right-3 z-10 bg-slate-950/75 backdrop-blur-xl border border-white/10 rounded-lg px-2.5 py-1.5 text-[9px] text-slate-500 hidden sm:block pointer-events-auto">OpenFreeMap · OpenStreetMap · MapLibre</div>
+  </div>;
+}
+
+window.SpatialView3D = SpatialView3D;
+            <div key={i} className="absolute w-1.5 h-1.5 rounded-full bg-blue-400/60"
+                 style={{
+                   left: `${50 + 38 * Math.cos((deg * Math.PI) / 180)}%`,
+                   top: `${50 + 38 * Math.sin((deg * Math.PI) / 180)}%`,
+                   animation: `pulse 1.5s ease-in-out ${i * 0.25}s infinite`,
+                 }}></div>
+          ))}
+        </div>
+        {/* Text */}
+        <div className="text-sm font-semibold text-text-primary mb-1.5">Initializing Spatial Intelligence</div>
+        <div className="text-[10px] text-text-tertiary font-mono tracking-wider">KEDIS · Kericho County</div>
+        {/* Shimmer bar */}
+        <div className="mt-4 w-40 h-1 rounded-full bg-white/[0.04] overflow-hidden">
+          <div className="h-full w-1/3 rounded-full bg-gradient-to-r from-transparent via-blue-500/40 to-transparent animate-[shimmer_1.5s_ease-in-out_infinite]"></div>
+        </div>
+        </>)}
+      </div>
+    )}
+    {/* Internal UI controls — only shown when NOT controlled externally (standalone use: field dashboard, school page) */}
+    {!hasExternalControls && <>
+      <div className="absolute top-3 left-3 z-10 flex flex-wrap gap-2 max-w-[calc(100%-1.5rem)]">
+        <div className="bg-slate-950/80 backdrop-blur-xl border border-white/10 rounded-xl px-3 py-2 shadow-xl max-w-[230px]">
+          <div className="text-[9px] uppercase tracking-[0.18em] text-slate-500">KEDIS Spatial</div>
+          <div className="text-xs text-slate-200 font-semibold">3D intelligence terrain</div>
+        </div>
+        <div className="bg-slate-950/80 backdrop-blur-xl border border-white/10 rounded-xl p-1 flex gap-1 overflow-x-auto max-w-full">
+          {['health','risk','capacity','off'].map(m => <button key={m} onClick={() => setMode(m)} className={`touch-target px-2 py-1.5 rounded-lg text-[10px] font-semibold capitalize ${mode===m ? 'bg-blue-500 text-white' : 'text-slate-400 hover:text-white hover:bg-white/5'}`}>{m}</button>)}
+        </div>
+      </div>
+      <div className="absolute top-3 right-3 z-10 flex flex-col gap-2">
+        <button onClick={() => setTerrainFn()} className={`touch-target bg-slate-950/80 backdrop-blur-xl border rounded-xl px-3 py-2 text-[10px] font-semibold ${terrain ? 'border-blue-400/40 text-blue-300' : 'border-white/10 text-slate-400'}`}>Terrain {terrain ? 'ON' : 'OFF'}</button>
+        <div className="bg-slate-950/80 backdrop-blur-xl border border-white/10 rounded-xl p-1 flex flex-col">
+          <button onClick={() => setPitch(p => Math.min(78,p+8))} className="touch-target w-10 h-10 text-slate-300 hover:text-white">+</button>
+          <div className="text-[8px] text-slate-500 text-center">{Math.round(pitch)}°</div>
+          <button onClick={() => setPitch(p => Math.max(0,p-8))} className="touch-target w-10 h-10 text-slate-300 hover:text-white">−</button>
+        </div>
+      </div>
+    </>}
+    {/* Attribution — subtle, bottom-right */}
+    <div className="absolute bottom-3 right-3 z-10 bg-slate-950/75 backdrop-blur-xl border border-white/10 rounded-lg px-2.5 py-1.5 text-[9px] text-slate-500 hidden sm:block pointer-events-auto">OpenFreeMap · OpenStreetMap · MapLibre</div>
+  </div>;
+}
+
+window.SpatialView3D = SpatialView3D;
