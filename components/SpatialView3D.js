@@ -144,6 +144,30 @@ function SpatialView3D({ schools = [], constituencies = [], onSelectSchool }) {
 
     const onLoad = () => {
       try { map.setProjection({ type: deviceProfile.mobile ? 'mercator' : 'globe' }); } catch (_) {}
+      // MapLibre v5 auto-enables fog for the globe atmosphere even when the
+      // style has none — disable it explicitly or it spams
+      // "calculateFogMatrix is not supported on globe projection" warnings.
+      try { map.setFog(null); } catch (_) {}
+
+      // OpenFreeMap's sprite sheet lacks the style's `circle-11` icon (used by
+      // place_town/place_city below zoom 9). Register it up-front so the
+      // "Image circle-11 could not be loaded" warning never fires.
+      try {
+        if (!map.hasImage('circle-11')) {
+          const canvas = document.createElement('canvas');
+          canvas.width = canvas.height = 24;
+          const ctx = canvas.getContext('2d');
+          ctx.beginPath();
+          ctx.arc(12, 12, 5.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#94A3B8';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#0B1220';
+          ctx.stroke();
+          map.addImage('circle-11', canvas);
+        }
+      } catch (_) {}
+
       map.addSource('kedis-schools', { type: 'geojson', data: schoolGeoJSON, cluster: true, clusterMaxZoom: deviceProfile.mobile ? 12 : 13, clusterRadius: deviceProfile.mobile ? 56 : 48, promoteId: 'id' });
       map.addSource('kedis-columns', { type: 'geojson', data: columnGeoJSON, promoteId: 'id' });
       map.addSource('kedis-constituencies', { type: 'geojson', data: constituencyGeoJSON });
@@ -205,28 +229,6 @@ function SpatialView3D({ schools = [], constituencies = [], onSelectSchool }) {
       requestAnimationFrame(() => map.resize());
     };
     map.on('load', onLoad);
-
-    // OpenFreeMap's sprite sheet lacks the style's `circle-11` icon (used by
-    // place_town/place_city below zoom 9). Synthesize it on demand so the
-    // console stays clean and town/city dots render.
-    const circleSprite = (() => {
-      const canvas = document.createElement('canvas');
-      canvas.width = canvas.height = 24;
-      const ctx = canvas.getContext('2d');
-      ctx.beginPath();
-      ctx.arc(12, 12, 5.5, 0, Math.PI * 2);
-      ctx.fillStyle = '#94A3B8';
-      ctx.fill();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = '#0B1220';
-      ctx.stroke();
-      return canvas;
-    })();
-    map.on('styleimagemissing', (e) => {
-      try {
-        if (e.id === 'circle-11' && !map.hasImage('circle-11')) map.addImage('circle-11', circleSprite);
-      } catch (_) {}
-    });
     return () => { delete window.kedisMapController; delete window.godseyeMapController; map.remove(); mapRef.current = null; };
   }, []);
 
