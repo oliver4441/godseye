@@ -178,6 +178,14 @@ function SpatialView3D({
         attributionControl: true,
         antialias: false,
         cooperativeGestures: false,
+        transformRequest: url => {
+          // Reroute OpenFreeMap font PBF requests to MapTiler (which serves them)
+          if (url.includes('tiles.openfreemap.org/fonts/')) {
+            const path = url.split('/fonts/')[1];
+            return { url: `https://fonts.openmaptiles.org/${path}` };
+          }
+          return { url };
+        },
         fadeDuration: deviceProfile.lowPower ? 0 : 300,
       });
       map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
@@ -220,7 +228,7 @@ function SpatialView3D({
         map.addLayer({ id: 'kedis-constituency-line', type: 'line', source: 'kedis-constituencies', paint: { 'line-color': '#60A5FA', 'line-width': 1.2, 'line-opacity': 0.55 } });
 
         map.addLayer({
-          id: 'kedis-columns', type: 'fill-extrusion', source: 'kedis-columns', minzoom: deviceProfile.mobile ? 10.5 : 9,
+          id: 'kedis-columns', type: 'fill-extrusion', source: 'kedis-columns', minzoom: deviceProfile.mobile ? 11.5 : 11,
           paint: {
             'fill-extrusion-color': ['match', ['get','health'], 'critical', '#EF4444', 'warning', '#F59E0B', '#10B981'],
             'fill-extrusion-height': ['get','height'], 'fill-extrusion-base': 0,
@@ -344,13 +352,13 @@ function SpatialView3D({
     let frame;
     let tick = 0;
     const pulse = () => {
-      if (!map.getLayer('kedis-critical-glow')) return;
+      if (!map.getLayer('kedis-critical-glow')) { cancelAnimationFrame(frame); return; }
       // Smooth sine wave between 0.3 and 0.8 opacity
       const opacity = 0.55 + 0.25 * Math.sin(tick * 0.08);
-      try { map.setPaintProperty('kedis-critical-glow', 'circle-opacity', opacity); } catch (_) {}
+      map.setPaintProperty('kedis-critical-glow', 'circle-opacity', opacity);
       // Also pulse the blur for a breathing effect
       const blur = 1.5 + 0.5 * Math.sin(tick * 0.08);
-      try { map.setPaintProperty('kedis-critical-glow', 'circle-blur', blur); } catch (_) {}
+      map.setPaintProperty('kedis-critical-glow', 'circle-blur', blur);
       tick++;
       frame = requestAnimationFrame(pulse);
     };

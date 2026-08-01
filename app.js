@@ -29,6 +29,7 @@ const { createRoot } = ReactDOM;
       'in-browser Babel transformer',
       'calculateFogMatrix is not supported on globe projection',
       'GPU stall due to ReadPixels',
+      'Alpha-premult and y-flip are deprecated',
     ];
     console.warn = function () {
       var msg = String(arguments[0] || '');

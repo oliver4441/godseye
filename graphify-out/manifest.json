@@ -518,5 +518,595 @@
     "mtime": 1785506267.1530292,
     "ast_hash": "18795bbef714f12f113528258deafb5c",
     "semantic_hash": ""
+  },
+  "/home/oliver/godseye/api/assessment.js": {
+    "mtime": 1785504852.2406678,
+    "ast_hash": "fdab2ecae914962f69feff101ba2d187",
+    "semantic_hash": "fdab2ecae914962f69feff101ba2d187"
+  },
+  "/home/oliver/godseye/api/auth-utils.js": {
+    "mtime": 1785535357.9383001,
+    "ast_hash": "f7bb3c83cc1d6dc889976fc753eba31e",
+    "semantic_hash": "f7bb3c83cc1d6dc889976fc753eba31e"
+  },
+  "/home/oliver/godseye/api/auth/account.js": {
+    "mtime": 1785535617.2745233,
+    "ast_hash": "544d899eba3d7f53d8749495964958d6",
+    "semantic_hash": "544d899eba3d7f53d8749495964958d6"
+  },
+  "/home/oliver/godseye/api/auth/login.js": {
+    "mtime": 1785535367.110406,
+    "ast_hash": "db75cb25a97da0b9b8bf7fec4da43ccc",
+    "semantic_hash": "db75cb25a97da0b9b8bf7fec4da43ccc"
+  },
+  "/home/oliver/godseye/api/auth/logout.js": {
+    "mtime": 1785279091.2369838,
+    "ast_hash": "68c83017a0b854e00fa3a86bbe50d1b1",
+    "semantic_hash": "68c83017a0b854e00fa3a86bbe50d1b1"
+  },
+  "/home/oliver/godseye/api/auth/me.js": {
+    "mtime": 1785535529.8353887,
+    "ast_hash": "5469dded3b67eedbcdb4fe8b61847ea3",
+    "semantic_hash": "5469dded3b67eedbcdb4fe8b61847ea3"
+  },
+  "/home/oliver/godseye/api/auth/setup.js": {
+    "mtime": 1785499653.3714871,
+    "ast_hash": "75c0ea92bed6bb64454b5f707df52a3e",
+    "semantic_hash": "75c0ea92bed6bb64454b5f707df52a3e"
+  },
+  "/home/oliver/godseye/api/auth/users.js": {
+    "mtime": 1785535560.6887841,
+    "ast_hash": "17359730b952c0df5319d5f6751c07af",
+    "semantic_hash": "17359730b952c0df5319d5f6751c07af"
+  },
+  "/home/oliver/godseye/api/constituencies.js": {
+    "mtime": 1785437786.0456219,
+    "ast_hash": "584a0eb1f1f5b140200ec1bec97b9cf7",
+    "semantic_hash": "584a0eb1f1f5b140200ec1bec97b9cf7"
+  },
+  "/home/oliver/godseye/api/gemini-token.js": {
+    "mtime": 1785565464.5763497,
+    "ast_hash": "e182a5cc8a3f4f573a52362844907e44",
+    "semantic_hash": "e182a5cc8a3f4f573a52362844907e44"
+  },
+  "/home/oliver/godseye/api/health.js": {
+    "mtime": 1785483998.94364,
+    "ast_hash": "5b02357dffd9f8cce09f0952aa40ed42",
+    "semantic_hash": "5b02357dffd9f8cce09f0952aa40ed42"
+  },
+  "/home/oliver/godseye/api/school-web-info.js": {
+    "mtime": 1785534230.5346801,
+    "ast_hash": "fd3926e262a4fc4a0bbd8df9e3034f5c",
+    "semantic_hash": "fd3926e262a4fc4a0bbd8df9e3034f5c"
+  },
+  "/home/oliver/godseye/api/schools.js": {
+    "mtime": 1785535672.9782667,
+    "ast_hash": "fdd87e0148e704fa2a60b7fcc0500b37",
+    "semantic_hash": "fdd87e0148e704fa2a60b7fcc0500b37"
+  },
+  "/home/oliver/godseye/api/seed-meta.js": {
+    "mtime": 1785508772.3487113,
+    "ast_hash": "6f29a9e6d94314a8953f2b5613ce7a25",
+    "semantic_hash": "6f29a9e6d94314a8953f2b5613ce7a25"
+  },
+  "/home/oliver/godseye/api/seed-real-data.js": {
+    "mtime": 1785508772.3477113,
+    "ast_hash": "2d0240ef6b012e8ce8a05ec3a2f61cff",
+    "semantic_hash": "2d0240ef6b012e8ce8a05ec3a2f61cff"
+  },
+  "/home/oliver/godseye/api/seed-sources.js": {
+    "mtime": 1785508772.3497114,
+    "ast_hash": "d0dd1b10fcbe70cb087c96927ffa2ea0",
+    "semantic_hash": "d0dd1b10fcbe70cb087c96927ffa2ea0"
+  },
+  "/home/oliver/godseye/api/seed.js": {
+    "mtime": 1785500056.352346,
+    "ast_hash": "cb6954fece5f4f589617b0530a4aad3e",
+    "semantic_hash": "cb6954fece5f4f589617b0530a4aad3e"
+  },
+  "/home/oliver/godseye/api/upload.js": {
+    "mtime": 1785505291.0502918,
+    "ast_hash": "4767d19c2fb887afcf3640220f901bca",
+    "semantic_hash": "4767d19c2fb887afcf3640220f901bca"
+  },
+  "/home/oliver/godseye/app.js": {
+    "mtime": 1785577391.6669476,
+    "ast_hash": "69c22f1757dcdb6ff44901f30db380c5",
+    "semantic_hash": "69c22f1757dcdb6ff44901f30db380c5"
+  },
+  "/home/oliver/godseye/assets/auth.js": {
+    "mtime": 1785565464.5813498,
+    "ast_hash": "5952b36d6a0e73530a664b4cc6cf8e05",
+    "semantic_hash": "5952b36d6a0e73530a664b4cc6cf8e05"
+  },
+  "/home/oliver/godseye/assets/install-banner.js": {
+    "mtime": 1785569263.5689955,
+    "ast_hash": "3de11796670d40fab6120f626ecf933f",
+    "semantic_hash": "3de11796670d40fab6120f626ecf933f"
+  },
+  "/home/oliver/godseye/assets/kedis-sound-runtime.js": {
+    "mtime": 1785563622.364146,
+    "ast_hash": "5b6c7057d9917f8363ac8246dd6e1ead",
+    "semantic_hash": "5b6c7057d9917f8363ac8246dd6e1ead"
+  },
+  "/home/oliver/godseye/assets/kedis-sounds.js": {
+    "mtime": 1785563622.3651462,
+    "ast_hash": "70670cebcbbc900b748a1bdf5794d47a",
+    "semantic_hash": "70670cebcbbc900b748a1bdf5794d47a"
+  },
+  "/home/oliver/godseye/assets/production-guard.js": {
+    "mtime": 1785565464.5813498,
+    "ast_hash": "2d27681f1a3fcb21e07e232a88e49a35",
+    "semantic_hash": "2d27681f1a3fcb21e07e232a88e49a35"
+  },
+  "/home/oliver/godseye/assets/sw-register.js": {
+    "mtime": 1785485321.0039778,
+    "ast_hash": "f2fb6bd6cdec8de983462f0b0627d4e8",
+    "semantic_hash": "f2fb6bd6cdec8de983462f0b0627d4e8"
+  },
+  "/home/oliver/godseye/components/ActivityFeed.js": {
+    "mtime": 1785577659.7768462,
+    "ast_hash": "4b9005fbe9689eb03eeff78c6c6d25c3",
+    "semantic_hash": "4b9005fbe9689eb03eeff78c6c6d25c3"
+  },
+  "/home/oliver/godseye/components/AlertsView.js": {
+    "mtime": 1785485441.01039,
+    "ast_hash": "219732b823a80b336d285a618ceb16a8",
+    "semantic_hash": "219732b823a80b336d285a618ceb16a8"
+  },
+  "/home/oliver/godseye/components/AnalyticsView.js": {
+    "mtime": 1785507788.7432172,
+    "ast_hash": "853c621b4b82a38979a28afc5793640c",
+    "semantic_hash": "853c621b4b82a38979a28afc5793640c"
+  },
+  "/home/oliver/godseye/components/CRMView.js": {
+    "mtime": 1785513076.2955256,
+    "ast_hash": "004b77131039359a74c868db903b1e19",
+    "semantic_hash": "004b77131039359a74c868db903b1e19"
+  },
+  "/home/oliver/godseye/components/CommandCenter.js": {
+    "mtime": 1785425566.9900374,
+    "ast_hash": "73be090867a4fb50c69b461c653bb33f",
+    "semantic_hash": "73be090867a4fb50c69b461c653bb33f"
+  },
+  "/home/oliver/godseye/components/ConstituencyCompare.js": {
+    "mtime": 1785574004.2970736,
+    "ast_hash": "feb5d803b7307aa8318ccb506ba1ebe4",
+    "semantic_hash": "feb5d803b7307aa8318ccb506ba1ebe4"
+  },
+  "/home/oliver/godseye/components/ExportUtils.js": {
+    "mtime": 1785484643.8611095,
+    "ast_hash": "4be22775c03c02e2abc5dc3dd65278d7",
+    "semantic_hash": "4be22775c03c02e2abc5dc3dd65278d7"
+  },
+  "/home/oliver/godseye/components/FloatingMetrics.js": {
+    "mtime": 1785577573.6428926,
+    "ast_hash": "e3295b9199d3c7cac9c0676cd5724b23",
+    "semantic_hash": "e3295b9199d3c7cac9c0676cd5724b23"
+  },
+  "/home/oliver/godseye/components/GodseyeVoice.js": {
+    "mtime": 1785565464.5813498,
+    "ast_hash": "2d8a32d06eb8d063949e889b3aea3baf",
+    "semantic_hash": "2d8a32d06eb8d063949e889b3aea3baf"
+  },
+  "/home/oliver/godseye/components/HRView.js": {
+    "mtime": 1785513000.982817,
+    "ast_hash": "c6b75c117845e1f86d0f8b90d80061f0",
+    "semantic_hash": "c6b75c117845e1f86d0f8b90d80061f0"
+  },
+  "/home/oliver/godseye/components/ImmersiveHeader.js": {
+    "mtime": 1785572262.0813174,
+    "ast_hash": "2d6cecca2bcae2035bea9e2bc721c67a",
+    "semantic_hash": "2d6cecca2bcae2035bea9e2bc721c67a"
+  },
+  "/home/oliver/godseye/components/InspectionsView.js": {
+    "mtime": 1785512913.0700388,
+    "ast_hash": "8e755b0f97fa0786c04f2438249699a7",
+    "semantic_hash": "8e755b0f97fa0786c04f2438249699a7"
+  },
+  "/home/oliver/godseye/components/KPIWidgets.js": {
+    "mtime": 1785513438.9463286,
+    "ast_hash": "399f3dae8dfa865d31f32573855cea7c",
+    "semantic_hash": "399f3dae8dfa865d31f32573855cea7c"
+  },
+  "/home/oliver/godseye/components/Legend.js": {
+    "mtime": 1785439510.6988847,
+    "ast_hash": "8fa2a6003e7d1de1295d3b9f9afaa553",
+    "semantic_hash": "8fa2a6003e7d1de1295d3b9f9afaa553"
+  },
+  "/home/oliver/godseye/components/MapControls.js": {
+    "mtime": 1785576957.0165222,
+    "ast_hash": "86697ec07842b165c32c9e1a9cd3559d",
+    "semantic_hash": "86697ec07842b165c32c9e1a9cd3559d"
+  },
+  "/home/oliver/godseye/components/MapToolbar.js": {
+    "mtime": 1785525424.053087,
+    "ast_hash": "0147a9639032e799115aa3e68d4d8e87",
+    "semantic_hash": "0147a9639032e799115aa3e68d4d8e87"
+  },
+  "/home/oliver/godseye/components/MobileDrawer.js": {
+    "mtime": 1785575564.4023893,
+    "ast_hash": "7be785d4738452dcc704e41e238e9692",
+    "semantic_hash": "7be785d4738452dcc704e41e238e9692"
+  },
+  "/home/oliver/godseye/components/ReportsView.js": {
+    "mtime": 1785512971.6185508,
+    "ast_hash": "93cf1ec84e6ddf8febcb3fc3f1f5fb9f",
+    "semantic_hash": "93cf1ec84e6ddf8febcb3fc3f1f5fb9f"
+  },
+  "/home/oliver/godseye/components/RightDrawer.js": {
+    "mtime": 1785526166.4807596,
+    "ast_hash": "b3d1dd9b3dc6799847ad354d1d98bffc",
+    "semantic_hash": "b3d1dd9b3dc6799847ad354d1d98bffc"
+  },
+  "/home/oliver/godseye/components/SchoolAIAnalysis.js": {
+    "mtime": 1785425567.2010396,
+    "ast_hash": "21fd1a889e3788597306bb3823292151",
+    "semantic_hash": "21fd1a889e3788597306bb3823292151"
+  },
+  "/home/oliver/godseye/components/SchoolHero.js": {
+    "mtime": 1785507659.3102405,
+    "ast_hash": "b1b7c7fe15e449178ae8e50409022607",
+    "semantic_hash": "b1b7c7fe15e449178ae8e50409022607"
+  },
+  "/home/oliver/godseye/components/SchoolInfrastructure.js": {
+    "mtime": 1785425567.24704,
+    "ast_hash": "8522f97b61636412aa7a74e57725f895",
+    "semantic_hash": "8522f97b61636412aa7a74e57725f895"
+  },
+  "/home/oliver/godseye/components/SchoolList.js": {
+    "mtime": 1785512882.4637818,
+    "ast_hash": "8ebe0b7c69b76a04cbd272bc6e80b80c",
+    "semantic_hash": "8ebe0b7c69b76a04cbd272bc6e80b80c"
+  },
+  "/home/oliver/godseye/components/SchoolPopup.js": {
+    "mtime": 1785572938.994155,
+    "ast_hash": "3b8394fb079af4ad063fd6a7e8d30916",
+    "semantic_hash": "3b8394fb079af4ad063fd6a7e8d30916"
+  },
+  "/home/oliver/godseye/components/SchoolTimeline.js": {
+    "mtime": 1785425567.3120408,
+    "ast_hash": "f4f5fddacff4a74d362cfe2904426124",
+    "semantic_hash": "f4f5fddacff4a74d362cfe2904426124"
+  },
+  "/home/oliver/godseye/components/SchoolTopbar.js": {
+    "mtime": 1785425567.3190408,
+    "ast_hash": "b85d22e9e3cf4bb714023d2d9e41f60f",
+    "semantic_hash": "b85d22e9e3cf4bb714023d2d9e41f60f"
+  },
+  "/home/oliver/godseye/components/SchoolWalkthrough.js": {
+    "mtime": 1785425567.324041,
+    "ast_hash": "222160df7722cc1512fbae25b0244ddf",
+    "semantic_hash": "222160df7722cc1512fbae25b0244ddf"
+  },
+  "/home/oliver/godseye/components/SettingsModal.js": {
+    "mtime": 1785535872.7480392,
+    "ast_hash": "f1df2064d11d51b5a027a45e49d6985d",
+    "semantic_hash": "f1df2064d11d51b5a027a45e49d6985d"
+  },
+  "/home/oliver/godseye/components/Sidebar.js": {
+    "mtime": 1785513438.3243217,
+    "ast_hash": "382a0e980796a31294a7a17ac97cccc7",
+    "semantic_hash": "382a0e980796a31294a7a17ac97cccc7"
+  },
+  "/home/oliver/godseye/components/SpatialView.js": {
+    "mtime": 1785532254.6400518,
+    "ast_hash": "d5d12ce1f90a1a919fb6ed77ece5c03b",
+    "semantic_hash": "d5d12ce1f90a1a919fb6ed77ece5c03b"
+  },
+  "/home/oliver/godseye/components/SpatialView3D.js": {
+    "mtime": 1785576401.5404313,
+    "ast_hash": "a4fbff8914a1dab66619749de62e9acc",
+    "semantic_hash": "a4fbff8914a1dab66619749de62e9acc"
+  },
+  "/home/oliver/godseye/components/Topbar.js": {
+    "mtime": 1785526475.331602,
+    "ast_hash": "5afe2bcc049bcbd7b5bc5a52d790d84b",
+    "semantic_hash": "5afe2bcc049bcbd7b5bc5a52d790d84b"
+  },
+  "/home/oliver/godseye/components/TranscriptionPanel.js": {
+    "mtime": 1785572938.9671552,
+    "ast_hash": "a281929dee0a400a11ae15b1aaa5c82e",
+    "semantic_hash": "a281929dee0a400a11ae15b1aaa5c82e"
+  },
+  "/home/oliver/godseye/components/UserManagementView.js": {
+    "mtime": 1785535914.78864,
+    "ast_hash": "8f6313b562ea6791028d805c7174b1ef",
+    "semantic_hash": "8f6313b562ea6791028d805c7174b1ef"
+  },
+  "/home/oliver/godseye/components/VIA.js": {
+    "mtime": 1785572309.762065,
+    "ast_hash": "40bc7e9e015a342a41971ab7b2c2090e",
+    "semantic_hash": "40bc7e9e015a342a41971ab7b2c2090e"
+  },
+  "/home/oliver/godseye/components/intelligence-operations.js": {
+    "mtime": 1785565464.5827656,
+    "ast_hash": "07f4bec261ea08bf5932f277e97683ae",
+    "semantic_hash": "07f4bec261ea08bf5932f277e97683ae"
+  },
+  "/home/oliver/godseye/components/sharedHooks.js": {
+    "mtime": 1785577564.5417929,
+    "ast_hash": "bb187f966493a6f5fe64b6df242f0d98",
+    "semantic_hash": "bb187f966493a6f5fe64b6df242f0d98"
+  },
+  "/home/oliver/godseye/db/check.js": {
+    "mtime": 1785505036.2958565,
+    "ast_hash": "6f25eb1c2de2e8ab44db448dcbf5058f",
+    "semantic_hash": "6f25eb1c2de2e8ab44db448dcbf5058f"
+  },
+  "/home/oliver/godseye/db/export_data.js": {
+    "mtime": 1785505099.8809614,
+    "ast_hash": "b769c7ac03f078abff279612833c2cb8",
+    "semantic_hash": "b769c7ac03f078abff279612833c2cb8"
+  },
+  "/home/oliver/godseye/db/generate_real_seed.js": {
+    "mtime": 1785508499.6899772,
+    "ast_hash": "72b4f9418ccc31715ddb5bb2b6a62e5b",
+    "semantic_hash": "72b4f9418ccc31715ddb5bb2b6a62e5b"
+  },
+  "/home/oliver/godseye/db/kericho_new_schools.json": {
+    "mtime": 1785503772.6668017,
+    "ast_hash": "cc4fc0542022f773743a13fc8d3345e1",
+    "semantic_hash": "cc4fc0542022f773743a13fc8d3345e1"
+  },
+  "/home/oliver/godseye/db/refresh_census.sh": {
+    "mtime": 1785508818.841364,
+    "ast_hash": "8692de9e0489aee92d8fafc0009634bf",
+    "semantic_hash": "8692de9e0489aee92d8fafc0009634bf"
+  },
+  "/home/oliver/godseye/db/scan_new_schools.js": {
+    "mtime": 1785507062.4903305,
+    "ast_hash": "b2bbaccbc361df53a4139f4709f69947",
+    "semantic_hash": "b2bbaccbc361df53a4139f4709f69947"
+  },
+  "/home/oliver/godseye/db/schema.sql": {
+    "mtime": 1785497320.5049384,
+    "ast_hash": "aefb8379710d633223a99605277e1666",
+    "semantic_hash": "aefb8379710d633223a99605277e1666"
+  },
+  "/home/oliver/godseye/db/seed_demo.sql": {
+    "mtime": 1785269577.3657906,
+    "ast_hash": "57d08382a1309525b26d9ecd2621a68c",
+    "semantic_hash": "57d08382a1309525b26d9ecd2621a68c"
+  },
+  "/home/oliver/godseye/db/seed_kericho_real.sql": {
+    "mtime": 1785508772.319711,
+    "ast_hash": "01f7c6a35c0d438c2f33d6cd0571c4ab",
+    "semantic_hash": "01f7c6a35c0d438c2f33d6cd0571c4ab"
+  },
+  "/home/oliver/godseye/db/seed_neon.js": {
+    "mtime": 1785499772.457332,
+    "ast_hash": "4c7800eb51c599798ab2e3f5b038836e",
+    "semantic_hash": "4c7800eb51c599798ab2e3f5b038836e"
+  },
+  "/home/oliver/godseye/db/verify_seed.js": {
+    "mtime": 1785508751.7774239,
+    "ast_hash": "f5a150fef45582e6eaa3893e20643ae7",
+    "semantic_hash": "f5a150fef45582e6eaa3893e20643ae7"
+  },
+  "/home/oliver/godseye/generate_docs.py": {
+    "mtime": 1785504912.1977046,
+    "ast_hash": "67d8958cb2c5d384df9f9e9731ea4eb1",
+    "semantic_hash": "67d8958cb2c5d384df9f9e9731ea4eb1"
+  },
+  "/home/oliver/godseye/manifest.json": {
+    "mtime": 1785338074.1515718,
+    "ast_hash": "ac6772a46084452cd67e597c992f1f0e",
+    "semantic_hash": "ac6772a46084452cd67e597c992f1f0e"
+  },
+  "/home/oliver/godseye/package.json": {
+    "mtime": 1785432740.9966676,
+    "ast_hash": "37b50ec357c610bd803775c93b18c450",
+    "semantic_hash": "37b50ec357c610bd803775c93b18c450"
+  },
+  "/home/oliver/godseye/postcss.config.js": {
+    "mtime": 1785274417.0525472,
+    "ast_hash": "854b38759e7a8b4b82306ae2d9a3a833",
+    "semantic_hash": "854b38759e7a8b4b82306ae2d9a3a833"
+  },
+  "/home/oliver/godseye/school-app.js": {
+    "mtime": 1785535844.0636322,
+    "ast_hash": "b7d279e3c3a9391e07b637f83cfea730",
+    "semantic_hash": "b7d279e3c3a9391e07b637f83cfea730"
+  },
+  "/home/oliver/godseye/scripts/secret-scan.sh": {
+    "mtime": 1785506209.4994466,
+    "ast_hash": "f682d457aa94b747c9113a1730bcad3e",
+    "semantic_hash": "f682d457aa94b747c9113a1730bcad3e"
+  },
+  "/home/oliver/godseye/sw.js": {
+    "mtime": 1785577456.0266232,
+    "ast_hash": "2be1d3773730be88dc3086fbafd746f5",
+    "semantic_hash": "2be1d3773730be88dc3086fbafd746f5"
+  },
+  "/home/oliver/godseye/tailwind.config.js": {
+    "mtime": 1785425943.404991,
+    "ast_hash": "3e0b30ec1ba119c0862a847b59dcf086",
+    "semantic_hash": "3e0b30ec1ba119c0862a847b59dcf086"
+  },
+  "/home/oliver/godseye/vercel.json": {
+    "mtime": 1785471856.1784062,
+    "ast_hash": "a1866684e9f5ce05b73dc7632dffea4b",
+    "semantic_hash": "a1866684e9f5ce05b73dc7632dffea4b"
+  },
+  "/home/oliver/godseye/worker.js": {
+    "mtime": 1785565464.59635,
+    "ast_hash": "d6c0774a79b6810eeef5bb7b098cb2d0",
+    "semantic_hash": "d6c0774a79b6810eeef5bb7b098cb2d0"
+  },
+  "/home/oliver/godseye/.github/workflows/npm-publish.yml": {
+    "mtime": 1785269577.3634846,
+    "ast_hash": "027eed71a2847ac56b0e6fcf82eec995",
+    "semantic_hash": "027eed71a2847ac56b0e6fcf82eec995"
+  },
+  "/home/oliver/godseye/.github/workflows/refresh-census.yml": {
+    "mtime": 1785509094.2952929,
+    "ast_hash": "3ec336d0ee5d066a15bd3a7b8beaeb8b",
+    "semantic_hash": "3ec336d0ee5d066a15bd3a7b8beaeb8b"
+  },
+  "/home/oliver/godseye/.hermes/plans/spatial-view-enterprise.md": {
+    "mtime": 1785425566.769035,
+    "ast_hash": "1eb37daf5d4ad9fbe2610f275dd0c6d3",
+    "semantic_hash": "1eb37daf5d4ad9fbe2610f275dd0c6d3"
+  },
+  "/home/oliver/godseye/.hermes/plans/spatial-view-upgrade.md": {
+    "mtime": 1785425566.7700353,
+    "ast_hash": "a39ec7ca201b3054fb1186e193e6dfcb",
+    "semantic_hash": "a39ec7ca201b3054fb1186e193e6dfcb"
+  },
+  "/home/oliver/godseye/.opencode/plans/KEDIS-9.8-UPGRADE-PLAN.md": {
+    "mtime": 1785495774.5559666,
+    "ast_hash": "68e68670ee6dc4e0d75fa448a4923376",
+    "semantic_hash": "68e68670ee6dc4e0d75fa448a4923376"
+  },
+  "/home/oliver/godseye/AGENTS.md": {
+    "mtime": 1785501521.4410157,
+    "ast_hash": "c924561e2569c77bec7e234908455340",
+    "semantic_hash": "c924561e2569c77bec7e234908455340"
+  },
+  "/home/oliver/godseye/README.md": {
+    "mtime": 1785564571.777102,
+    "ast_hash": "ea055991e8f8bdd38db7860e63fcb58e",
+    "semantic_hash": "ea055991e8f8bdd38db7860e63fcb58e"
+  },
+  "/home/oliver/godseye/dashboard.html": {
+    "mtime": 1785577455.9456222,
+    "ast_hash": "95252fab09e6883b5b09769975a4d66e",
+    "semantic_hash": "95252fab09e6883b5b09769975a4d66e"
+  },
+  "/home/oliver/godseye/docs/README.md": {
+    "mtime": 1785564609.5723264,
+    "ast_hash": "9d075ce27576f26adbe19881f55705a9",
+    "semantic_hash": "9d075ce27576f26adbe19881f55705a9"
+  },
+  "/home/oliver/godseye/docs/audit/next-phase.txt": {
+    "mtime": 1785495885.8017588,
+    "ast_hash": "93a350d7bdcec7dde03b29d433d440bc",
+    "semantic_hash": "93a350d7bdcec7dde03b29d433d440bc"
+  },
+  "/home/oliver/godseye/docs/plans/management-dashboard-enhancement.md": {
+    "mtime": 1785322148.9648497,
+    "ast_hash": "27c5dad688f54644902530e434d686c7",
+    "semantic_hash": "27c5dad688f54644902530e434d686c7"
+  },
+  "/home/oliver/godseye/field-dashboard.html": {
+    "mtime": 1785565464.5833042,
+    "ast_hash": "698fed48f0f56146dfbc75a01f453bed",
+    "semantic_hash": "698fed48f0f56146dfbc75a01f453bed"
+  },
+  "/home/oliver/godseye/index.html": {
+    "mtime": 1785527181.7483048,
+    "ast_hash": "778f8cac16e5083b09c0f73c28fa0c89",
+    "semantic_hash": "778f8cac16e5083b09c0f73c28fa0c89"
+  },
+  "/home/oliver/godseye/login.html": {
+    "mtime": 1785527213.2227182,
+    "ast_hash": "eed21ebfd3959c6770bc9b1b9aa1fc69",
+    "semantic_hash": "eed21ebfd3959c6770bc9b1b9aa1fc69"
+  },
+  "/home/oliver/godseye/management-cyberpunk.html": {
+    "mtime": 1785565464.59635,
+    "ast_hash": "3e148b9f29502855c5f60d185c2acf0d",
+    "semantic_hash": "3e148b9f29502855c5f60d185c2acf0d"
+  },
+  "/home/oliver/godseye/privacy.html": {
+    "mtime": 1785425567.4780424,
+    "ast_hash": "851ce088324d72b5c7b6942fac39674a",
+    "semantic_hash": "851ce088324d72b5c7b6942fac39674a"
+  },
+  "/home/oliver/godseye/school.html": {
+    "mtime": 1785526615.8762062,
+    "ast_hash": "4f85c1f76dda6b5be93b2b4ea30bedd3",
+    "semantic_hash": "4f85c1f76dda6b5be93b2b4ea30bedd3"
+  },
+  "/home/oliver/godseye/scripts/rotate-keys.md": {
+    "mtime": 1785506267.1530292,
+    "ast_hash": "18795bbef714f12f113528258deafb5c",
+    "semantic_hash": "18795bbef714f12f113528258deafb5c"
+  },
+  "/home/oliver/godseye/terms.html": {
+    "mtime": 1785425567.5210428,
+    "ast_hash": "1df6b6200d07c4317ae43398f3d4389c",
+    "semantic_hash": "1df6b6200d07c4317ae43398f3d4389c"
+  },
+  "/home/oliver/godseye/assets/180.png": {
+    "mtime": 1785277400.43128,
+    "ast_hash": "2b1e1ac8fe43ecf6b54ce7733072f8f1",
+    "semantic_hash": "2b1e1ac8fe43ecf6b54ce7733072f8f1"
+  },
+  "/home/oliver/godseye/assets/192.png": {
+    "mtime": 1785277400.2142768,
+    "ast_hash": "e5b7f438dc4d4bc2bec8c3f76361660e",
+    "semantic_hash": "e5b7f438dc4d4bc2bec8c3f76361660e"
+  },
+  "/home/oliver/godseye/assets/512.png": {
+    "mtime": 1785277400.3632789,
+    "ast_hash": "578ebf5cceda63a7042b9c389d9530ca",
+    "semantic_hash": "578ebf5cceda63a7042b9c389d9530ca"
+  },
+  "/home/oliver/godseye/assets/auth-bg.jpg": {
+    "mtime": 1785425566.8180356,
+    "ast_hash": "3d94eae5002c3f99c23ee77f599e63ae",
+    "semantic_hash": "3d94eae5002c3f99c23ee77f599e63ae"
+  },
+  "/home/oliver/godseye/assets/hero-bg.jpg": {
+    "mtime": 1785269577.364082,
+    "ast_hash": "6ca502bf5ba985632855bc5959294794",
+    "semantic_hash": "6ca502bf5ba985632855bc5959294794"
+  },
+  "/home/oliver/godseye/assets/icons/apple-touch-icon.png": {
+    "mtime": 1785338040.2478611,
+    "ast_hash": "e5b7f438dc4d4bc2bec8c3f76361660e",
+    "semantic_hash": "e5b7f438dc4d4bc2bec8c3f76361660e"
+  },
+  "/home/oliver/godseye/assets/icons/icon-192x192.png": {
+    "mtime": 1785338040.2202282,
+    "ast_hash": "e5b7f438dc4d4bc2bec8c3f76361660e",
+    "semantic_hash": "e5b7f438dc4d4bc2bec8c3f76361660e"
+  },
+  "/home/oliver/godseye/assets/icons/icon-512x512.png": {
+    "mtime": 1785338040.2449968,
+    "ast_hash": "578ebf5cceda63a7042b9c389d9530ca",
+    "semantic_hash": "578ebf5cceda63a7042b9c389d9530ca"
+  },
+  "/home/oliver/godseye/assets/kericho-coat-of-arms-wikipedia.png": {
+    "mtime": 1785425566.861036,
+    "ast_hash": "68b2a42c79d6cc0a08adb82b31cfaceb",
+    "semantic_hash": "68b2a42c79d6cc0a08adb82b31cfaceb"
+  },
+  "/home/oliver/godseye/assets/kericho-coat-of-arms.png": {
+    "mtime": 1785425566.9110365,
+    "ast_hash": "b12752562d26d0409a0928759af1863b",
+    "semantic_hash": "b12752562d26d0409a0928759af1863b"
+  },
+  "/home/oliver/godseye/desired/photo_2026-08-01_11-04-43.jpg": {
+    "mtime": 1785571483.5911872,
+    "ast_hash": "fd0533c86caa23b0076544ecace2a30e",
+    "semantic_hash": "fd0533c86caa23b0076544ecace2a30e"
+  },
+  "/home/oliver/godseye/desired/photo_2026-08-01_11-04-52.jpg": {
+    "mtime": 1785571492.2910795,
+    "ast_hash": "ce927f097ebd6b40dc52ae939006f932",
+    "semantic_hash": "ce927f097ebd6b40dc52ae939006f932"
+  },
+  "/home/oliver/godseye/desired/photo_2026-08-01_11-04-57.jpg": {
+    "mtime": 1785571497.0944579,
+    "ast_hash": "e050263a8fb9da4c758e1845df7af168",
+    "semantic_hash": "e050263a8fb9da4c758e1845df7af168"
+  },
+  "/home/oliver/godseye/docs/assets/architecture.png": {
+    "mtime": 1785432740.8306653,
+    "ast_hash": "6fa4ae42fcb50a3bb3dbac86e54f5454",
+    "semantic_hash": "6fa4ae42fcb50a3bb3dbac86e54f5454"
+  },
+  "/home/oliver/godseye/docs/assets/architecture.svg": {
+    "mtime": 1785432740.8322406,
+    "ast_hash": "662edcb4847fab0c84a963fcce8f1bbf",
+    "semantic_hash": "662edcb4847fab0c84a963fcce8f1bbf"
+  },
+  "/home/oliver/godseye/docs/assets/flow.svg": {
+    "mtime": 1785432740.9806674,
+    "ast_hash": "1e0429aa93ef96b59698b021057da36b",
+    "semantic_hash": "1e0429aa93ef96b59698b021057da36b"
   }
 }
