@@ -126,7 +126,6 @@ function SpatialView3D({ schools = [], constituencies = [], onSelectSchool }) {
     const styleUrl = 'https://tiles.openfreemap.org/styles/dark';
     const transformStyle = next => ({
       ...next,
-      glyphs: 'https://fonts.openmaptiles.org/{fontstack}/{range}.pbf',
       layers: (next.layers || []).map(layer => {
         const icon = layer.layout && layer.layout['icon-image'];
         const usesCircle11 = Array.isArray(icon)
