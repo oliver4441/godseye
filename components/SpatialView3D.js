@@ -117,14 +117,16 @@ function SpatialView3D({ schools = [], constituencies = [], onSelectSchool }) {
     // (Open Sans Regular,Arial Unicode MS Regular) — point glyphs at
     // fonts.openmaptiles.org which serves it (verified 200). Also drop fog
     // so globe projection doesn't spam calculateFogMatrix warnings.
-    const transformStyle = (style) => ({
-      ...style,
+    // (v5 API: transformStyle is a top-level Map option, (prev, next) => style)
+    const transformStyle = (_prev, next) => ({
+      ...next,
       fog: null,
       glyphs: 'https://fonts.openmaptiles.org/{fontstack}/{range}.pbf',
     });
     const map = new maplibregl.Map({
       container: mapEl.current,
-      style: { uri: 'https://tiles.openfreemap.org/styles/dark', transformStyle },
+      style: 'https://tiles.openfreemap.org/styles/dark',
+      transformStyle,
       center: [35.28, -0.37],
       zoom: 8.8,
       pitch: deviceProfile.mobile ? 48 : pitch,
