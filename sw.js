@@ -1,12 +1,12 @@
 /**
- * KEDIS — Service Worker v20260801x
+ * KEDIS — Service Worker v20260801y
  *
  * Cache-first for static assets, network-first for API/navigation.
  * The management shell receives the lightweight sound runtime without
  * changing its large inline dashboard bundle.
  */
 
-const CACHE_NAME = 'kedis-v20260801x';
+const CACHE_NAME = 'kedis-v20260801y';
 
 // Map CDN assets for the mobile dashboard's 2D map (Leaflet + markercluster)
 // — precached so the map works offline after first install (unpkg primary,

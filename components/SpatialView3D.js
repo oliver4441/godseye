@@ -486,7 +486,7 @@ function SpatialView3D({
   }, [ready, schools, constituencies, validSchools, mode, onSelectSchool, setMode]);
 
   return <div className="relative w-full h-full overflow-hidden bg-surface-deepest">
-    <div ref={mapEl} className="absolute inset-0" />
+    <div ref={mapEl} style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }} />
     {!ready && (
       <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-surface-deepest">
         {mapError ? (
