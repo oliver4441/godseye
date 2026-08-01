@@ -113,9 +113,18 @@ function SpatialView3D({ schools = [], constituencies = [], onSelectSchool }) {
   useEffect(() => {
     if (!mapEl.current || mapRef.current || typeof maplibregl === 'undefined') return;
 
+    // OpenFreeMap's own glyph server 404s on the style's font stack
+    // (Open Sans Regular,Arial Unicode MS Regular) — point glyphs at
+    // fonts.openmaptiles.org which serves it (verified 200). Also drop fog
+    // so globe projection doesn't spam calculateFogMatrix warnings.
+    const transformStyle = (style) => ({
+      ...style,
+      fog: null,
+      glyphs: 'https://fonts.openmaptiles.org/{fontstack}/{range}.pbf',
+    });
     const map = new maplibregl.Map({
       container: mapEl.current,
-      style: 'https://tiles.openfreemap.org/styles/dark',
+      style: { uri: 'https://tiles.openfreemap.org/styles/dark', transformStyle },
       center: [35.28, -0.37],
       zoom: 8.8,
       pitch: deviceProfile.mobile ? 48 : pitch,
@@ -194,6 +203,28 @@ function SpatialView3D({ schools = [], constituencies = [], onSelectSchool }) {
       requestAnimationFrame(() => map.resize());
     };
     map.on('load', onLoad);
+
+    // OpenFreeMap's sprite sheet lacks the style's `circle-11` icon (used by
+    // place_town/place_city below zoom 9). Synthesize it on demand so the
+    // console stays clean and town/city dots render.
+    const circleSprite = (() => {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 24;
+      const ctx = canvas.getContext('2d');
+      ctx.beginPath();
+      ctx.arc(12, 12, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#94A3B8';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#0B1220';
+      ctx.stroke();
+      return canvas;
+    })();
+    map.on('styleimagemissing', (e) => {
+      try {
+        if (e.id === 'circle-11' && !map.hasImage('circle-11')) map.addImage('circle-11', circleSprite);
+      } catch (_) {}
+    });
     return () => { delete window.kedisMapController; delete window.godseyeMapController; map.remove(); mapRef.current = null; };
   }, []);
 
