@@ -18,6 +18,22 @@ function useSchoolMetrics(schools = []) {
   }, [schools]);
 }
 
+// Linear O(n) top-N selector — avoids full O(n log n) array sort
+function topN(arr, n, getKey) {
+  const top = [];
+  for (let i = 0; i < arr.length; i++) {
+    const val = getKey(arr[i]);
+    if (top.length < n) {
+      top.push(arr[i]);
+      top.sort((a, b) => getKey(b) - getKey(a));
+    } else if (val > getKey(top[n - 1])) {
+      top[n - 1] = arr[i];
+      top.sort((a, b) => getKey(b) - getKey(a));
+    }
+  }
+  return top;
+}
+
 function useActivityFeed(schools = []) {
   return useMemo(() => {
     const items = [];
@@ -40,10 +56,8 @@ function useActivityFeed(schools = []) {
       });
     });
 
-    const highRatio = schools
-      .filter(s => Number(s.capacity?.ratio) > 35)
-      .sort((a, b) => Number(b.capacity?.ratio) - Number(a.capacity?.ratio));
-    highRatio.slice(0, 3).forEach(s => {
+    const highRatio = topN(schools.filter(s => Number(s.capacity?.ratio) > 35), 3, s => Number(s.capacity?.ratio));
+    highRatio.forEach(s => {
       items.push({
         id: `ratio-${s.id}`, type: 'info',
         title: s.name, message: `Student-teacher ratio ${s.capacity?.ratio}:1`,
@@ -51,7 +65,7 @@ function useActivityFeed(schools = []) {
       });
     });
 
-    const topPerformers = [...schools].sort((a, b) => Number(b.score || 0) - Number(a.score || 0)).slice(0, 3);
+    const topPerformers = topN(schools, 3, s => Number(s.score || 0));
     topPerformers.forEach(s => {
       items.push({
         id: `top-${s.id}`, type: 'success',

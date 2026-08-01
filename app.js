@@ -312,7 +312,7 @@ function App() {
 }
 
 /* ── Inline versions of panels for mobile drawers (using shared hooks) ── */
-function FloatingMetricsInline({ schools = [], nationalBenchmarkRatio = 25, onModeChange, mode }) {
+const FloatingMetricsInline = React.memo(function FloatingMetricsInline({ schools = [], nationalBenchmarkRatio = 25, onModeChange, mode }) {
   const metrics = useSchoolMetrics(schools);
 
   const kpiCards = [
@@ -330,12 +330,12 @@ function FloatingMetricsInline({ schools = [], nationalBenchmarkRatio = 25, onMo
           <div className={`text-sm font-bold ${kpi.color}`}>{kpi.value}</div>
           <div className="text-[8px] text-slate-500">{kpi.label}</div>
         </div>
-      ))}
+      )      )}
     </div>
   );
-}
+});
 
-function ActivityFeedInline({ schools = [], onSelectSchool }) {
+const ActivityFeedInline = React.memo(function ActivityFeedInline({ schools = [], onSelectSchool }) {
   const feed = useActivityFeed(schools);
   const critical = useMemo(() => feed.filter(f => f.type === 'critical').slice(0, 5), [feed]);
   const warnings = useMemo(() => feed.filter(f => f.type === 'warning').slice(0, 3), [feed]);
@@ -371,7 +371,7 @@ function ActivityFeedInline({ schools = [], onSelectSchool }) {
       )}
     </div>
   );
-}
+});
 
 /* ── Mount ────────────────────────────────────────────────────────────── */
 const root = createRoot(document.getElementById('root'));
