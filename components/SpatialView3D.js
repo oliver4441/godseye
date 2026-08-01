@@ -115,7 +115,7 @@ function SpatialView3D({ schools = [], constituencies = [], onSelectSchool }) {
 
     const map = new maplibregl.Map({
       container: mapEl.current,
-      style: 'https://tiles.openfreemap.org/styles/3d',
+      style: 'https://tiles.openfreemap.org/styles/dark',
       center: [35.28, -0.37],
       zoom: 8.8,
       pitch: deviceProfile.mobile ? 48 : pitch,
@@ -220,7 +220,22 @@ function SpatialView3D({ schools = [], constituencies = [], onSelectSchool }) {
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !ready) return;
-    if (typeof map.setTerrain === 'function') { try { map.setTerrain(terrain ? { source: 'terrain' } : null); } catch (_) {} }
+    try {
+      if (terrain) {
+        if (!map.getSource('terrain-dem')) {
+          map.addSource('terrain-dem', {
+            type: 'raster-dem',
+            tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
+            encoding: 'terrarium',
+            tileSize: 256,
+            maxzoom: 15
+          });
+        }
+        map.setTerrain({ source: 'terrain-dem', exaggeration: 1.2 });
+      } else {
+        map.setTerrain(null);
+      }
+    } catch (_) {}
     map.easeTo({ pitch: Math.min(pitch, deviceProfile.mobile ? 72 : 80), duration: deviceProfile.duration });
   }, [terrain, pitch, ready]);
 
