@@ -6,7 +6,7 @@
  * changing its large inline dashboard bundle.
  */
 
-const CACHE_NAME = 'kedis-v20260801f';
+const CACHE_NAME = 'kedis-v20260801g';
 
 const PRECACHE_URLS = [
   '/',
@@ -59,13 +59,6 @@ const PRECACHE_URLS = [
   '/assets/icons/icon-512x512.png',
 ];
 
-const CDN_ORIGINS = [
-  'https://unpkg.com',
-  'https://cdn.jsdelivr.net',
-  'https://fonts.googleapis.com',
-  'https://fonts.gstatic.com',
-];
-
 self.addEventListener('install', event => {
   event.waitUntil(
     (async () => {
@@ -105,11 +98,6 @@ self.addEventListener('fetch', event => {
 
   if (event.request.mode === 'navigate') {
     event.respondWith(networkFirstWithCache(event.request, '/index.html'));
-    return;
-  }
-
-  if (CDN_ORIGINS.some(origin => url.origin.startsWith(origin))) {
-    event.respondWith(cacheFirst(event.request));
     return;
   }
 
