@@ -14,6 +14,7 @@ import authLogoutHandler from './api/auth/logout.js';
 import authMeHandler from './api/auth/me.js';
 import authSetupHandler from './api/auth/setup.js';
 import authUsersHandler from './api/auth/users.js';
+import geminiTokenHandler from './api/gemini-token.js';
 
 const ROUTES = [
   { path: '/api/schools', handler: schoolsHandler },
@@ -29,6 +30,7 @@ const ROUTES = [
   { path: '/api/auth/me', handler: authMeHandler },
   { path: '/api/auth/setup', handler: authSetupHandler },
   { path: '/api/auth/users', handler: authUsersHandler },
+  { path: '/api/gemini-token', handler: geminiTokenHandler },
 ];
 
 function createReqAdapter(request, urlObj) {
@@ -159,11 +161,13 @@ export default {
 
     const urlObj = new URL(request.url);
 
+    const origin = request.headers.get('Origin');
     const corsHeaders = {
-      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Origin': origin || '*',
       'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type, Authorization, Cookie',
       'Access-Control-Allow-Credentials': 'true',
+      'Vary': 'Origin',
     };
 
     if (request.method === 'OPTIONS') {
