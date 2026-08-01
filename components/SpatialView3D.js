@@ -337,6 +337,28 @@ function SpatialView3D({
     map.easeTo({ pitch: Math.min(pitch, deviceProfile.mobile ? 72 : 80), duration: deviceProfile.duration });
   }, [terrain, pitch, ready]);
 
+  // Pulse animation for critical school glow — 60fps sine wave, ~1.3s full cycle
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready) return;
+    let frame;
+    let tick = 0;
+    const pulse = () => {
+      if (!map.getLayer('kedis-critical-glow')) return;
+      // Smooth sine wave between 0.3 and 0.8 opacity
+      const opacity = 0.55 + 0.25 * Math.sin(tick * 0.08);
+      try { map.setPaintProperty('kedis-critical-glow', 'circle-opacity', opacity); } catch (_) {}
+      // Also pulse the blur for a breathing effect
+      const blur = 1.5 + 0.5 * Math.sin(tick * 0.08);
+      try { map.setPaintProperty('kedis-critical-glow', 'circle-blur', blur); } catch (_) {}
+      tick++;
+      frame = requestAnimationFrame(pulse);
+    };
+    // Start after a short delay so the initial render is immediate
+    const startTimer = setTimeout(() => { frame = requestAnimationFrame(pulse); }, 800);
+    return () => { clearTimeout(startTimer); if (frame) cancelAnimationFrame(frame); };
+  }, [ready]);
+
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !ready) return;
