@@ -709,6 +709,14 @@ npm run build:css
 
 ---
 
+## Recent additions (Aug 2026)
+
+- KEDIS interface sound layer: UI sounds and map event cues were added and are wired into the map controller and dashboard lifecycle.
+- VIA Intelligence Operations engine: VIA (visual + voice assistant) integrated into the management runtime for guided intelligence tasks and command-style interactions.
+- KEDIS Command Center: new map-first command intelligence features, public web intelligence fetcher, and secure fetcher tooling for monitored sources.
+- Cloudflare Workers support: deployment scaffolding and a production safety guard; runtime fix to forward environment variables in Worker environments.
+- Performance & mobile UX: map optimizations for low-power devices and mobile performance improvements.
+
 ## License & Ownership
 
 Operated by and for **Kericho County Government — Ministry of Education**.  
