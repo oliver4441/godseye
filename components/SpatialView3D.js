@@ -413,7 +413,37 @@ function SpatialView3D({
 
   return <div className="relative w-full h-full overflow-hidden bg-[#07101c]">
     <div ref={mapEl} className="absolute inset-0" />
-    {!ready && <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#07101c]/90 backdrop-blur-sm"><div className="text-xs text-slate-400">Initializing 3D spatial intelligence…</div></div>}
+    {!ready && (
+      <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-[#07101c]">
+        {/* Animated map skeleton grid */}
+        <div className="relative w-48 h-48 mb-6">
+          {/* Glow ring */}
+          <div className="absolute inset-0 rounded-full border border-blue-500/20 animate-ping" style={{ animationDuration: '2s' }}></div>
+          <div className="absolute inset-2 rounded-full border border-blue-500/10"></div>
+          {/* Center spinner */}
+          <div className="absolute inset-0 flex items-center justify-center">
+            <div className="w-12 h-12 rounded-full border-2 border-blue-500/20"></div>
+            <div className="absolute w-12 h-12 rounded-full border-2 border-blue-500 border-t-transparent animate-spin"></div>
+          </div>
+          {/* Floating dots representing schools */}
+          {[0, 60, 120, 180, 240, 300].map((deg, i) => (
+            <div key={i} className="absolute w-1.5 h-1.5 rounded-full bg-blue-400/60"
+                 style={{
+                   left: `${50 + 38 * Math.cos((deg * Math.PI) / 180)}%`,
+                   top: `${50 + 38 * Math.sin((deg * Math.PI) / 180)}%`,
+                   animation: `pulse 1.5s ease-in-out ${i * 0.25}s infinite`,
+                 }}></div>
+          ))}
+        </div>
+        {/* Text */}
+        <div className="text-sm font-semibold text-slate-200 mb-1.5">Initializing Spatial Intelligence</div>
+        <div className="text-[10px] text-slate-500 font-mono tracking-wider">KEDIS · Kericho County</div>
+        {/* Shimmer bar */}
+        <div className="mt-4 w-40 h-1 rounded-full bg-white/[0.04] overflow-hidden">
+          <div className="h-full w-1/3 rounded-full bg-gradient-to-r from-transparent via-blue-500/40 to-transparent animate-[shimmer_1.5s_ease-in-out_infinite]"></div>
+        </div>
+      </div>
+    )}
     {/* Internal UI controls — only shown when NOT controlled externally (standalone use: field dashboard, school page) */}
     {!hasExternalControls && <>
       <div className="absolute top-3 left-3 z-10 flex flex-wrap gap-2 max-w-[calc(100%-1.5rem)]">

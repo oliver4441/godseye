@@ -14,6 +14,14 @@ const { createRoot } = ReactDOM;
     html,body,#root{min-height:100%;width:100%;margin:0;padding:0;}
     body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;background:#07101c;}
     .kedis-scroll{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;}
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(300%); }
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 0.3; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.5); }
+    }
     @media (prefers-reduced-motion: reduce){
       *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
     }
