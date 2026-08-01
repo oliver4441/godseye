@@ -182,6 +182,14 @@ function SpatialView3D({
       });
       map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
       map.addControl(new maplibregl.ScaleControl({ maxWidth: 120, unit: 'metric' }), 'bottom-left');
+
+      // Suppress known harmless vector tile decoder warnings from OpenFreeMap tiles
+      map.on('error', e => {
+        const msg = e?.error?.message || e?.message || '';
+        if (msg.includes('Unimplemented type') || msg.includes('Aborted')) return;
+        console.warn('[maplibre]', msg);
+      });
+
       mapRef.current = map;
 
       const onLoad = () => {
