@@ -6,7 +6,7 @@
  * changing its large inline dashboard bundle.
  */
 
-const CACHE_NAME = 'kedis-v20260801n';
+const CACHE_NAME = 'kedis-v20260801o';
 
 const PRECACHE_URLS = [
   '/',
@@ -39,6 +39,7 @@ const PRECACHE_URLS = [
   '/components/SchoolTopbar.js',
   '/components/SchoolHero.js',
   '/components/sharedHooks.js',
+  '/components/SchoolSearch.js',
   '/components/ImmersiveHeader.js',
   '/components/FloatingMetrics.js',
   '/components/ActivityFeed.js',

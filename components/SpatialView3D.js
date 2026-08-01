@@ -372,6 +372,63 @@ function SpatialView3D({
     if (!map || !ready) return;
     const controller = {
       flyTo: ({ lat, lng, zoom = 13, pitch: p = 58, bearing = -12 }) => { map.flyTo({ center: [Number(lng), Number(lat)], zoom: Math.min(Number(zoom), deviceProfile.maxZoom), pitch: Math.min(Number(p), deviceProfile.mobile ? 72 : 80), bearing, duration: deviceProfile.duration, essential: true }); return { ok:true }; },
+      setView: name => {
+        const v = String(name || '').toLowerCase();
+        const aerialId = 'kedis-aerial-imagery';
+        try {
+          /* Aerial: Esri World Imagery raster below the KEDIS overlay stack */
+          if (v === 'aerial') {
+            if (!map.getSource('kedis-aerial')) {
+              map.addSource('kedis-aerial', {
+                type: 'raster',
+                tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+                tileSize: 256,
+                maxzoom: 19,
+                attribution: 'Esri World Imagery'
+              });
+            }
+            const before = map.getLayer('kedis-constituency-fill') ? 'kedis-constituency-fill' : undefined;
+            if (!map.getLayer(aerialId)) {
+              map.addLayer({ id: aerialId, type: 'raster', source: 'kedis-aerial', paint: { 'raster-opacity': 0.92 } }, before);
+            } else {
+              map.setLayoutProperty(aerialId, 'visibility', 'visible');
+            }
+            try { map.setProjection({ type: 'mercator' }); } catch (_) {}
+            try { map.setTerrain(null); } catch (_) {}
+            return { ok: true, view: 'aerial' };
+          }
+          /* All non-aerial views hide the imagery layer */
+          if (map.getLayer(aerialId)) map.setLayoutProperty(aerialId, 'visibility', 'none');
+          if (v === 'globe') {
+            if (deviceProfile.mobile) return { ok: true, view: 'globe', note: 'mercator on mobile' };
+            try { map.setProjection({ type: 'globe' }); } catch (_) {}
+            try { map.setTerrain(null); } catch (_) {}
+            return { ok: true, view: 'globe' };
+          }
+          if (v === 'standard') {
+            try { map.setProjection({ type: 'mercator' }); } catch (_) {}
+            try { map.setTerrain(null); } catch (_) {}
+            return { ok: true, view: 'standard' };
+          }
+          if (v === 'terrain') {
+            try { map.setProjection({ type: 'mercator' }); } catch (_) {}
+            if (!map.getSource('terrain-dem')) {
+              map.addSource('terrain-dem', {
+                type: 'raster-dem',
+                tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
+                encoding: 'terrarium',
+                tileSize: 256,
+                maxzoom: 15
+              });
+            }
+            map.setTerrain({ source: 'terrain-dem', exaggeration: 1.2 });
+            return { ok: true, view: 'terrain' };
+          }
+          return { ok: false, reason: `Unknown view: ${name}` };
+        } catch (e) {
+          return { ok: false, reason: e.message || 'View switch failed' };
+        }
+      },
       focusConstituency: id => {
         const c = constituencies.find(x => String(x.id).toLowerCase() === String(id).toLowerCase() || String(x.name).toLowerCase() === String(id).toLowerCase());
         if (!c?.bounds) return { ok:false, reason:'Constituency not found' };

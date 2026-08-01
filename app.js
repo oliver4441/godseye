@@ -119,7 +119,7 @@ function App() {
       else if (key === '3') { setMode('capacity'); e.preventDefault(); }
       else if (key === '4') { setMode('off'); e.preventDefault(); }
       else if (key === '+' || key === '=') { window.kedisMapController?.zoom?.(1); e.preventDefault(); }
-      else if (key === '-' || key === '_') { window.kedisMapController?.zoom?.(-1); e.preventDefault(); }
+      else if (key === '-') { window.kedisMapController?.zoom?.(-1); e.preventDefault(); }
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
@@ -202,6 +202,8 @@ function App() {
 
       {/* ── Desktop Floating Panels ──────────────────────────────── */}
 
+n      {/* School Search */}
+      <SchoolSearch schools={schools} onSelectSchool={handleSelectSchool} />
       {/* Floating Header */}
       <ImmersiveHeader
         stats={{ schools: schools.length, students: totalStudents, critical: criticalCount }}
@@ -270,6 +272,12 @@ function App() {
         constituencies={constituencies}
         currentView="spatial_view"
         onNavigate={() => {}}
+      />
+
+      {/* Command Center (Ctrl+K palette) */}
+      <CommandCenter
+        schools={schools}
+        constituencies={constituencies}
       />
 
       {/* Settings Modal */}

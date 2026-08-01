@@ -74,6 +74,14 @@ function ImmersiveHeader({ stats = {}, theme, onThemeToggle, onSignOut, onSettin
           {/* Controls */}
           <div className="flex items-center gap-1 bg-slate-950/70 backdrop-blur-xl border border-white/10 rounded-2xl p-1 shadow-xl">
             <button
+              onClick={() => window.dispatchEvent(new CustomEvent('kedis-open-command'))}
+              className="w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/5 transition-all"
+              title="Command Center (Ctrl+K)"
+              aria-label="Open command center"
+            >
+              <i className="icon-command text-sm"></i>
+            </button>
+            <button
               onClick={onThemeToggle}
               className="w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/5 transition-all"
               title={theme === 'dark' ? 'Light mode' : 'Dark mode'}

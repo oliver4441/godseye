@@ -1,132 +1,264 @@
-const { useMemo } = React;
+/* KEDIS Command Center — intelligence terminal palette
+ * Priority 5: commands execute instantly, suggestions appear naturally,
+ * history is useful, autocomplete is intelligent, errors are readable.
+ *
+ * Dispatches into the existing `kedis-command` event bus (VIA bridge +
+ * intel-ops + sound runtime all listen). Renders `kedis-command-result`
+ * payloads — accepts both the plain-string shape (VIA bridge) and the
+ * {text} object shape (intel-ops).
+ *
+ * No fabricated statistics: the status strip derives from the live
+ * `schools` prop only. If data is missing, we say so.
+ */
+const { useState, useEffect, useRef, useMemo, useCallback } = React;
 
-// ponytail: weighted heuristic from available school data.
-// Replace with real AI-driven algorithm when water/electricity/infrastructure/inspection/risk data exist.
-function computePriorityScore(school) {
-  let s = 0;
-  if (school.health === 'critical') s += 40;
-  else if (school.health === 'warning') s += 20;
-  if (school.score < 50) s += 30;
-  else if (school.score < 70) s += 15;
-  const ratio = (school.capacity?.students || 0) / Math.max(school.capacity?.teachers || 1, 1);
-  if (ratio > 40) s += 20;
-  else if (ratio > 30) s += 12;
-  else if (ratio > 25) s += 6;
-  return s;
-}
-
-function KpiCard({ label, value, accent, suffix }) {
-  return (
-    <div className="bg-surface-base/70 border border-surface-border rounded-xl p-4 flex flex-col justify-between min-w-0">
-      <div className="text-[10px] text-text-tertiary uppercase tracking-wider mb-1">{label}</div>
-      <div className={`text-2xl font-bold ${accent || 'text-text-primary'} tabular-nums`}>
-        {value}{suffix && <span className="text-xs text-gray-500 ml-1 font-normal">{suffix}</span>}
-      </div>
-    </div>
-  );
-}
-
-const kpiDefs = [
-  { id:'total', label:'Total ECDE Schools', key:'total' },
-  { id:'healthy', label:'Healthy Schools', key:'healthy', accent:'text-green-400' },
-  { id:'attention', label:'Schools Needing Attention', key:'attention', accent:'text-yellow-400' },
-  { id:'critical', label:'Critical Schools', key:'critical', accent:'text-red-400' },
-  { id:'students', label:'Total Students', key:'students' },
-  { id:'teachers', label:'Total Teachers', key:'teachers' },
-  { id:'ratio', label:'Avg Student–Teacher Ratio', key:'ratio', suffix:':1' },
-  { id:'inspected', label:'Inspected This Month', key:'inspected', accent:'text-emerald-400' },
-  { id:'pending', label:'Pending Inspections', key:'pending', accent:'text-yellow-400' },
-  { id:'alerts', label:'AI Critical Alerts', key:'alerts', accent:'text-red-400' },
-  { id:'projects', label:'Open Infrastructure Projects', key:'projects' },
-  { id:'funding', label:'Funding Utilization', key:'funding', suffix:'%' },
+const CMD_CATALOG = [
+  { cmd: 'standard', desc: 'Switch to standard map view', group: 'Map' },
+  { cmd: 'terrain', desc: 'Switch to terrain view', group: 'Map' },
+  { cmd: 'globe', desc: 'Switch to globe view', group: 'Map' },
+  { cmd: 'aerial', desc: 'Switch to aerial imagery', group: 'Map' },
+  { cmd: 'zoom in', desc: 'Zoom camera in', group: 'Map' },
+  { cmd: 'zoom out', desc: 'Zoom camera out', group: 'Map' },
+  { cmd: 'mode health', desc: 'Color schools by health', group: 'Map' },
+  { cmd: 'mode risk', desc: 'Color schools by risk', group: 'Map' },
+  { cmd: 'mode capacity', desc: 'Color schools by capacity', group: 'Map' },
+  { cmd: 'mode off', desc: 'Disable map coloring', group: 'Map' },
+  { cmd: 'critical', desc: 'Highlight all critical schools', group: 'Filter' },
+  { cmd: 'warning', desc: 'Show warning schools only', group: 'Filter' },
+  { cmd: 'good', desc: 'Show healthy schools only', group: 'Filter' },
+  { cmd: 'show all', desc: 'Reset school filter', group: 'Filter' },
+  { cmd: 'focus <constituency>', desc: 'Fly to a constituency', group: 'Navigate', dyn: 'constituency' },
+  { cmd: 'select <school>', desc: 'Select a school', group: 'Navigate', dyn: 'school' },
+  { cmd: 'via', desc: 'Open VIA voice assistant', group: 'VIA' },
+  { cmd: 'ask via <question>', desc: 'Ask VIA a question', group: 'VIA' },
+  { cmd: 'scan', desc: 'Run intelligence signal scan', group: 'Intel' },
+  { cmd: 'investigate <signal>', desc: 'Start an investigation', group: 'Intel' },
+  { cmd: 'show signals', desc: 'Open intelligence signals', group: 'Intel' },
+  { cmd: 'show operations', desc: 'Open operations panel', group: 'Intel' },
+  { cmd: 'show recommendations', desc: 'Open recommendations panel', group: 'Intel' },
+  { cmd: 'show actions', desc: 'Open actions panel', group: 'Intel' },
+  { cmd: 'create action <text>', desc: 'Create an operational action', group: 'Intel' },
+  { cmd: 'close investigation', desc: 'Close active investigation', group: 'Intel' },
 ];
 
-function CommandCenter({ schools = [] }) {
-  const { kpis, prioritized } = useMemo(() => {
+const HISTORY_KEY = 'kedis.command.history.v1';
+const MAX_HISTORY = 24;
+const ERR_RE = /error|failed|unavailable|invalid|not ready|not found|no direct match/i;
+
+function CommandCenter({ schools = [], constituencies = [] }) {
+  const [open, setOpen] = useState(false);
+  const [input, setInput] = useState('');
+  const [history, setHistory] = useState(() => {
+    try { const h = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]'); return Array.isArray(h) ? h : []; } catch { return []; }
+  });
+  const [histIdx, setHistIdx] = useState(-1);
+  const [results, setResults] = useState([]); // {id, kind:'cmd'|'ok'|'err', text}
+  const [activeIdx, setActiveIdx] = useState(0);
+  const inputRef = useRef(null);
+  const listRef = useRef(null);
+
+  /* Live, real stats — never fabricated. */
+  const stats = useMemo(() => {
     const total = schools.length;
-    const healthy = schools.filter(s => s.health === 'good').length;
-    const attention = schools.filter(s => s.health === 'warning').length;
     const critical = schools.filter(s => s.health === 'critical').length;
-    const students = schools.reduce((a, s) => a + (s.capacity?.students || 0), 0);
-    const teachers = schools.reduce((a, s) => a + (s.capacity?.teachers || 0), 0);
-    const ratioVal = teachers > 0 ? (students / teachers) : 0;
-
-    // ponytail: hardcoded mock values; replace with real counts from API when inspection/project/AI data exist.
-    const kpis = {
-      total, healthy, attention, critical,
-      students: students.toLocaleString(), teachers: teachers.toLocaleString(),
-      ratio: ratioVal.toFixed(1),
-      inspected: 12, pending: 4, alerts: 3, projects: 8, funding: 64,
-    };
-
-    const prioritized = [...schools]
-      .map(s => ({ ...s, priorityScore: computePriorityScore(s) }))
-      .sort((a, b) => b.priorityScore - a.priorityScore)
-      .slice(0, 10);
-
-    return { kpis, prioritized };
+    const warning = schools.filter(s => s.health === 'warning').length;
+    const good = schools.filter(s => s.health === 'good').length;
+    const students = schools.reduce((a, s) => a + Number(s.capacity?.students || 0), 0);
+    return { total, critical, warning, good, students };
   }, [schools]);
 
+  /* Ctrl/Cmd+K opens, Esc closes, external event (header button) opens */
+  useEffect(() => {
+    const onKey = e => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setOpen(o => !o);
+      } else if (e.key === 'Escape' && open) {
+        setOpen(false);
+      }
+    };
+    const onOpen = () => setOpen(true);
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('kedis-open-command', onOpen);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('kedis-open-command', onOpen);
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (open) setTimeout(() => inputRef.current?.focus(), 30);
+  }, [open]);
+
+  /* Result bus — normalize string and object payloads */
+  useEffect(() => {
+    const onResult = e => {
+      const d = e.detail;
+      const text = typeof d === 'string' ? d : (d && d.text ? d.text : '');
+      if (!text) return;
+      const kind = ERR_RE.test(text) ? 'err' : 'ok';
+      setResults(r => [...r.slice(-30), { id: Date.now() + Math.random(), kind, text }]);
+    };
+    window.addEventListener('kedis-command-result', onResult);
+    return () => window.removeEventListener('kedis-command-result', onResult);
+  }, []);
+
+  const run = useCallback(raw => {
+    const text = String(raw || '').trim();
+    if (!text) return;
+    window.dispatchEvent(new CustomEvent('kedis-command', { detail: text }));
+    setResults(r => [...r.slice(-30), { id: Date.now(), kind: 'cmd', text: `❯ ${text}` }]);
+    setHistory(h => {
+      const nh = [text, ...h.filter(x => x !== text)].slice(0, MAX_HISTORY);
+      try { localStorage.setItem(HISTORY_KEY, JSON.stringify(nh)); } catch {}
+      return nh;
+    });
+    setInput('');
+    setHistIdx(-1);
+    setActiveIdx(0);
+  }, []);
+
+  /* Suggestions: catalog (ranked) + live constituency/school names */
+  const suggestions = useMemo(() => {
+    const q = input.trim().toLowerCase();
+    const cat = CMD_CATALOG.filter(c =>
+      !q || c.cmd.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q)
+    );
+    const extra = [];
+    if (!q || q.includes('focus') || q.includes('constituency')) {
+      constituencies.slice(0, 6).forEach(c => {
+        const name = String(c.name || '').trim();
+        if (name && (!q || name.toLowerCase().includes(q) || q.includes('focus'))) {
+          extra.push({ cmd: `focus ${name}`, desc: `Fly to ${name}`, group: 'Constituency' });
+        }
+      });
+    }
+    if (!q || q.includes('select') || q.includes('school')) {
+      schools.slice(0, 6).forEach(s => {
+        const name = String(s.name || '').trim();
+        if (name && (!q || name.toLowerCase().includes(q) || q.includes('select'))) {
+          extra.push({ cmd: `select ${name}`, desc: `${name} — ${s.constituency || ''}`, group: 'School' });
+        }
+      });
+    }
+    /* Rank: exact prefix first, then substring, then dynamic */
+    const rank = c => {
+      const cl = c.cmd.toLowerCase();
+      if (cl.startsWith(q)) return 0;
+      if (c.cmd.includes('<') && q) return 3;
+      return 1;
+    };
+    return [...cat, ...extra].sort((a, b) => rank(a) - rank(b)).slice(0, 10);
+  }, [input, schools, constituencies]);
+
+  const onKeyDown = e => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); setActiveIdx(i => Math.min(i + 1, suggestions.length - 1)); }
+    else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (input === '' && history.length) {
+        setHistIdx(i => {
+          const n = (i + 1) % history.length;
+          setInput(history[n]);
+          return n;
+        });
+      } else {
+        setActiveIdx(i => Math.max(i - 1, 0));
+      }
+    }
+    else if (e.key === 'Tab') { e.preventDefault(); const s = suggestions[activeIdx]; if (s) setInput(s.cmd); }
+    else if (e.key === 'Enter') {
+      e.preventDefault();
+      const target = input.trim() || (suggestions[activeIdx] && suggestions[activeIdx].cmd);
+      if (target) run(target);
+    }
+  };
+
+  const handleInput = e => {
+    setInput(e.target.value);
+    setHistIdx(-1);
+    setActiveIdx(0);
+  };
+
+  if (!open) return null;
+
+  const statusLine = stats.total
+    ? `${stats.total} schools · ${stats.students.toLocaleString()} students · ${stats.critical} critical · ${stats.warning} warning`
+    : 'KEDIS DATA UNAVAILABLE';
+
   return (
-    <div className="flex-1 overflow-y-auto p-4 md:p-6 space-y-6">
-      {/* KPI Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3">
-        {kpiDefs.map(d => (
-          <KpiCard key={d.id} label={d.label} value={kpis[d.key]} accent={d.accent} suffix={d.suffix} />
-        ))}
-      </div>
+    <div className="fixed inset-0 z-[4000]" role="dialog" aria-modal="true" aria-label="KEDIS Command Center">
+      {/* Backdrop */}
+      <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px]" onClick={() => setOpen(false)}></div>
 
-      {/* Mission Control — Top 10 Priority Schools */}
-      <div>
-        <div className="flex items-center justify-between mb-3">
-          <div>
-            <h2 className="text-sm font-bold text-white tracking-wide">Mission Control</h2>
-            <p className="text-[10px] text-text-tertiary">Top 10 schools requiring immediate attention</p>
-          </div>
-          <div className="text-[10px] text-text-muted bg-surface-hover/40 px-3 py-1.5 rounded-full">
-            Priority Score
-          </div>
+      {/* Palette — centered on desktop, bottom sheet on mobile */}
+      <div className="absolute left-1/2 -translate-x-1/2 bottom-0 sm:bottom-auto sm:top-[12%] w-full sm:w-[min(600px,calc(100vw-2rem))] sm:rounded-2xl rounded-t-2xl border border-white/10 bg-slate-950/95 backdrop-blur-2xl shadow-2xl overflow-hidden flex flex-col max-h-[85vh] sm:max-h-[70vh]">
+        {/* Input row */}
+        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-white/[0.06]">
+          <span className="text-blue-400 font-mono text-sm shrink-0">❯</span>
+          <input
+            ref={inputRef}
+            value={input}
+            onChange={handleInput}
+            onKeyDown={onKeyDown}
+            placeholder="Type a command — try “critical”, “focus Bureti”, “scan”…"
+            aria-label="Command input"
+            autoComplete="off"
+            spellCheck="false"
+            className="flex-1 bg-transparent text-sm text-white placeholder-slate-600 font-mono outline-none"
+          />
+          <kbd className="hidden sm:inline-block text-[9px] text-slate-600 border border-white/10 rounded px-1.5 py-0.5 font-mono">ESC</kbd>
         </div>
-        <div className="space-y-2">
-          {prioritized.map((s, i) => (
-            <div key={s.id}
-              className="flex items-center gap-3 bg-surface-base/60 border border-surface-border hover:border-surface-border-medium rounded-xl px-4 py-3 transition-colors"
-            >
-              <div className={`w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${
-                i === 0 ? 'bg-status-critical-bg text-status-critical' :
-                i < 3 ? 'bg-status-warning-bg text-status-warning' :
-                'bg-surface-hover text-text-tertiary'
-              }`}>{i + 1}</div>
-              <div className="min-w-0 flex-1">
-                <div className="text-sm font-medium text-text-primary truncate">{s.name}</div>
-                <div className="flex items-center gap-2 text-[10px] text-text-tertiary mt-0.5">
-                  <span>{s.phase || 'ECDE'}</span>
-                  <span className="w-1 h-1 rounded-full bg-surface-hover"></span>
-                  <span className={s.health === 'critical' ? 'text-status-critical' : s.health === 'warning' ? 'text-status-warning' : 'text-status-good'}>
-                    {(s.health || 'good').charAt(0).toUpperCase() + (s.health || 'good').slice(1)}
+
+        {/* Suggestions */}
+        {suggestions.length > 0 && (
+          <ul ref={listRef} className="overflow-y-auto max-h-64 py-1.5" role="listbox">
+            {suggestions.map((s, i) => (
+              <li key={s.cmd + i}>
+                <button
+                  role="option"
+                  aria-selected={i === activeIdx}
+                  onClick={() => run(s.cmd)}
+                  onMouseEnter={() => setActiveIdx(i)}
+                  className={`w-full text-left px-4 py-2 flex items-center gap-3 transition-colors ${i === activeIdx ? 'bg-blue-500/10' : ''}`}
+                >
+                  <span className="text-[10px] text-blue-400/60 font-mono w-5 shrink-0">{i === activeIdx ? '▸' : ''}</span>
+                  <span className="flex-1 min-w-0">
+                    <span className={`block text-xs font-mono truncate ${i === activeIdx ? 'text-blue-300' : 'text-slate-300'}`}>{s.cmd}</span>
+                    <span className="block text-[10px] text-slate-600 truncate">{s.desc}</span>
                   </span>
-                  <span className="w-1 h-1 rounded-full bg-surface-hover"></span>
-                  <span>{s.capacity?.students || 0} students</span>
-                </div>
+                  <span className="text-[8px] uppercase tracking-wider text-slate-700 shrink-0">{s.group}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {/* Results feed */}
+        {results.length > 0 && (
+          <div className="border-t border-white/[0.06] max-h-48 overflow-y-auto bg-black/20">
+            {results.slice(-12).map(r => (
+              <div key={r.id} className={`px-4 py-1.5 text-[11px] font-mono leading-relaxed border-b border-white/[0.03] last:border-0 ${
+                r.kind === 'cmd' ? 'text-slate-500'
+                : r.kind === 'err' ? 'text-red-300 bg-red-500/[0.04]'
+                : 'text-emerald-300/90'
+              }`}>
+                {r.text}
               </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <div className={`text-base font-bold tabular-nums ${
-                  s.priorityScore >= 60 ? 'text-status-critical' :
-                  s.priorityScore >= 40 ? 'text-status-warning' :
-                  s.priorityScore >= 20 ? 'text-brand-gold' : 'text-text-tertiary'
-                }`}>{s.priorityScore}</div>
-                <div className={`w-1.5 h-8 rounded-full ${
-                  s.health === 'critical' ? 'bg-status-critical' :
-                  s.health === 'warning' ? 'bg-status-warning' : 'bg-status-good'
-                }`}></div>
-              </div>
-            </div>
-          ))}
+            ))}
+          </div>
+        )}
+
+        {/* Status + hints */}
+        <div className="px-4 py-2.5 border-t border-white/[0.06] flex items-center justify-between gap-3">
+          <span className={`text-[10px] font-mono ${stats.total ? 'text-slate-500' : 'text-amber-400/80'}`}>
+            <span className={`inline-block w-1.5 h-1.5 rounded-full mr-1.5 align-middle ${stats.total ? 'bg-emerald-400/80' : 'bg-amber-400/80'}`}></span>
+            {statusLine}
+          </span>
+          <span className="hidden sm:block text-[9px] text-slate-700 font-mono shrink-0">↑↓ history · Tab complete · Enter run</span>
         </div>
       </div>
-
-      {/* ponytail: remaining live widgets (Recent Inspections, Photo Uploads, AI Recommendations, Weather,
-         County Rankings) omitted — add when user requests. */}
     </div>
   );
 }
+
+window.CommandCenter = CommandCenter;
