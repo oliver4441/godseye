@@ -1,12 +1,12 @@
 /**
- * KEDIS — Service Worker v20260801u
+ * KEDIS — Service Worker v20260801x
  *
  * Cache-first for static assets, network-first for API/navigation.
  * The management shell receives the lightweight sound runtime without
  * changing its large inline dashboard bundle.
  */
 
-const CACHE_NAME = 'kedis-v20260801u';
+const CACHE_NAME = 'kedis-v20260801x';
 
 // Map CDN assets for the mobile dashboard's 2D map (Leaflet + markercluster)
 // — precached so the map works offline after first install (unpkg primary,
@@ -153,10 +153,13 @@ self.addEventListener('fetch', event => {
 });
 
 async function managementWithSounds(request) {
+  // POST/PUT/etc. must never touch the cache — return them untouched (VIA's
+  // /api/gemini-token and /api/via-text are POSTs and Cache.put() rejects them).
+  if (request.method !== 'GET') return fetch(request);
   let response;
   try {
     response = await fetch(request);
-    if (response && response.status === 200) {
+    if (request.method === 'GET' && response && response.status === 200) {
       const cache = await caches.open(CACHE_NAME);
       await cache.put(request, response.clone());
     }
@@ -186,12 +189,15 @@ async function managementWithSounds(request) {
 }
 
 async function cacheFirst(request) {
+  // Only GET/HEAD are cachable; bypass the whole cache path (incl. cache.match)
+  // for POSTs so VIA API calls never trip 'Request method POST is unsupported'.
+  if (request.method !== 'GET' && request.method !== 'HEAD') return fetch(request);
   const cached = await caches.match(request);
   if (cached) return cached;
 
   try {
     const response = await fetch(request);
-    if (response && response.status === 200) {
+    if (request.method === 'GET' && response && response.status === 200) {
       const cache = await caches.open(CACHE_NAME);
       cache.put(request, response.clone());
     }
@@ -233,9 +239,10 @@ async function tileFirst(request) {
 }
 
 async function networkFirstWithCache(request, fallbackUrl) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return fetch(request);
   try {
     const response = await fetch(request);
-    if (response && response.status === 200) {
+    if (request.method === 'GET' && response && response.status === 200) {
       const cache = await caches.open(CACHE_NAME);
       cache.put(request, response.clone());
     }
