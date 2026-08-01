@@ -117,10 +117,10 @@
       '</div>';
 
     root.style.cssText =
-      'position:fixed;bottom:16px;left:50%;z-index:2147483647;' +
+      'position:fixed;bottom:16px;left:50%;z-index:2990;' +
       'opacity:0;transform:translateX(-50%) translateY(40px);' +
       'transition:opacity 0.4s ease,transform 0.4s ease;pointer-events:none;' +
-      'max-width:calc(100vw - 32px);width:100%;';
+      'max-width:calc(100vw - 32px);width:fit-content;';
 
     var inner = root.querySelector('.kedis-install-inner');
     inner.style.cssText =
