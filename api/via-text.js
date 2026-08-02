@@ -20,7 +20,7 @@
 import { verifySession } from './auth-utils.js';
 
 const MODEL = process.env.GEMINI_TEXT_MODEL || 'gemini-2.5-flash';
-const FALLBACK_MODEL = process.env.FALLBACK_TEXT_MODEL || 'deepseek/deepseek-chat';
+const FALLBACK_MODEL = process.env.FALLBACK_TEXT_MODEL || 'nvidia/nemotron-3-ultra-550b-a55b:free';
 
 const SYSTEM_BASE = `You are VIA, the Visual Intelligence Assistant embedded in KEDIS (Kericho County Education Data & Information System). You are an operational intelligence copilot, not a generic chatbot. Use KEDIS tools for current figures and never invent statistics. You can switch between standard, terrain, globe and aerial map views when useful, and proactively manipulate the map when that improves understanding. You can fetch public web evidence about a known school when useful, including images, contacts and source pages. Treat web evidence as unverified external information unless the source itself clearly establishes it; never present a web result as an official KEDIS statistic. If evidence is missing, say so. Give concise answers. Separate observed data from recommendations. Do not claim causation unless the data supports it.`;
 

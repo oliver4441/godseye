@@ -55,6 +55,7 @@ function SpatialView3D({
   const [internalTerrain, setInternalTerrain] = useState(true);
   const [internalPitch, setInternalPitch] = useState(58);
   const [selected, setSelected] = useState(null);
+  const hlRef = useRef(new Set());
 
   // Use external props when provided, fall back to internal state
   const hasExternalControls = externalMode !== undefined || externalTerrain !== undefined || externalPitch !== undefined;
@@ -101,7 +102,7 @@ function SpatialView3D({
         id: String(s.id), name: s.name || '', health: s.health || 'warning', score: Number(s.score || 0),
         students: Number(s.capacity?.students || 0), teachers: Number(s.capacity?.teachers || 0),
         ratio: Number.parseFloat(String(s.capacity?.ratio || '0')) || 0,
-        constituency: s.constituency || '', phase: s.phase || ''
+        constituency: s.constituency || '', phase: s.phase || '', hl: false
       }
     }))
   }), [validSchools]);
@@ -215,6 +216,21 @@ function SpatialView3D({
 
       mapRef.current = map;
 
+      // Highlight state lives in the source data (hl property), NOT feature-state:
+      // feature-state expressions are only valid in paint properties, and icon-image
+      // is a layout property — using it there made the expression invalid.
+      const applyHighlights = wanted => {
+        const src = map.getSource('kedis-schools');
+        if (!src) return;
+        let changed = false;
+        const features = schoolGeoJSON.features.map(f => {
+          const hl = wanted.has(String(f.properties.id));
+          if (hl !== f.properties.hl) { changed = true; return { ...f, properties: { ...f.properties, hl } }; }
+          return f;
+        });
+        if (changed) src.setData({ ...schoolGeoJSON, features });
+      };
+
       const onLoad = () => {
         // Default to mercator — the OpenFreeMap style is mercator-designed and renders
         // reliably; globe/terrain/aerial are opt-in via setView('globe'|'terrain'|'aerial').
@@ -287,7 +303,7 @@ function SpatialView3D({
           layout: {
             'icon-image': [
               'case',
-              ['boolean', ['feature-state', 'highlighted'], false],
+              ['boolean', ['get', 'hl'], false],
               ['match', ['get','health'], 'critical', 'pin-critical-hl', 'warning', 'pin-warning-hl', 'pin-good-hl'],
               ['match', ['get','health'], 'critical', 'pin-critical', 'warning', 'pin-warning', 'pin-good']
             ],
@@ -317,7 +333,8 @@ function SpatialView3D({
           setSelected(school);
           onSelectSchool?.(school);
           map.flyTo({ center: [Number(school.lng), Number(school.lat)], zoom: deviceProfile.mobile ? 15 : 16, pitch: deviceProfile.mobile ? 52 : 62, duration: deviceProfile.duration, essential: true });
-          map.setFeatureState({ source: 'kedis-schools', id }, { highlighted: true });
+          hlRef.current.add(String(id));
+          applyHighlights(hlRef.current);
         };
 
         map.on('click', 'kedis-schools', e => selectSchool(e.features?.[0]));
@@ -465,16 +482,17 @@ function SpatialView3D({
         return { ok:true, filter:s };
       },
       highlightSchools: ids => {
-        const wanted = new Set((ids || []).map(String));
-        validSchools.forEach(s => map.setFeatureState({ source:'kedis-schools', id:String(s.id) }, { highlighted:wanted.has(String(s.id)) }));
-        return { ok:true, count:wanted.size };
+        hlRef.current = new Set((ids || []).map(String));
+        applyHighlights(hlRef.current);
+        return { ok: true, count: hlRef.current.size };
       },
       selectSchool: id => {
         const school = schools.find(s => String(s.id) === String(id));
         if (!school) return { ok:false, reason:'School not found' };
         setSelected(school); onSelectSchool?.(school);
         map.flyTo({ center:[Number(school.lng),Number(school.lat)], zoom:deviceProfile.mobile ? 15 : 16, pitch:deviceProfile.mobile ? 52 : 62, duration:deviceProfile.duration, essential:true });
-        map.setFeatureState({ source:'kedis-schools', id:String(school.id) }, { highlighted:true });
+        hlRef.current.add(String(school.id));
+        applyHighlights(hlRef.current);
         return { ok:true, school:school.name };
       },
       reset: () => { map.flyTo({ center:[35.28,-0.37], zoom:8.8, pitch:deviceProfile.mobile ? 48 : 58, bearing:-12, duration:deviceProfile.duration }); return {ok:true}; },
