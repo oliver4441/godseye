@@ -70,7 +70,7 @@ function TranscriptionPanel() {
               className="w-5 h-5 rounded-md flex items-center justify-center text-text-tertiary hover:text-text-primary hover:bg-surface-hover transition-all"
               aria-label={expanded ? 'Collapse transcription' : 'Expand transcription'}
             >
-              <i className={`text-[10px] transition-transform duration-200 ${expanded ? '' : 'rotate-180'}`}>icon-chevron-down</i>
+              <i className={`icon-chevron-down text-[10px] transition-transform duration-200 ${expanded ? '' : 'rotate-180'}`}></i>
             </button>
           </div>
         </div>

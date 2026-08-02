@@ -196,7 +196,7 @@ function SpatialView3D({
         zoom: 8.8,
         pitch: deviceProfile.mobile ? 48 : pitch,
         bearing: -12,
-        maxPitch: deviceProfile.mobile ? 72 : 85,
+        maxPitch: deviceProfile.mobile ? 68 : 72,
         maxZoom: deviceProfile.maxZoom,
         attributionControl: true,
         antialias: false,
@@ -237,6 +237,31 @@ function SpatialView3D({
           }
         } catch (_) {}
 
+        try {
+          // Health-colored school pins (canvas sprites, 3 health states × normal/highlight)
+          const pinColors = { critical: '#EF4444', warning: '#F59E0B', good: '#10B981' };
+          Object.keys(pinColors).forEach(k => {
+            ['', '-hl'].forEach(sfx => {
+              const imgName = 'pin-' + k + sfx;
+              if (map.hasImage(imgName)) return;
+              const c = document.createElement('canvas');
+              c.width = 64; c.height = 88;
+              const g = c.getContext('2d');
+              const cx = 32, headY = 30, R = 21, tipY = 82, fill = pinColors[k];
+              if (sfx) { g.beginPath(); g.arc(cx, headY, R + 5, 0, Math.PI * 2); g.strokeStyle = '#FFFFFF'; g.lineWidth = 3; g.stroke(); }
+              g.beginPath(); g.moveTo(cx - 11, headY + 6); g.lineTo(cx, tipY); g.lineTo(cx + 11, headY + 6); g.closePath();
+              g.fillStyle = fill; g.fill();
+              g.lineWidth = 2.5; g.strokeStyle = '#0B1220'; g.stroke();
+              g.beginPath(); g.arc(cx, headY, R, 0, Math.PI * 2);
+              g.fillStyle = fill; g.fill();
+              g.lineWidth = 2.5; g.strokeStyle = '#0B1220'; g.stroke();
+              g.beginPath(); g.arc(cx, headY, 6.5, 0, Math.PI * 2);
+              g.fillStyle = sfx ? '#FFFFFF' : 'rgba(255,255,255,0.92)'; g.fill();
+              map.addImage(imgName, c);
+            });
+          });
+        } catch (_) {}
+
         map.addSource('kedis-schools', { type: 'geojson', data: schoolGeoJSON, cluster: true, clusterMaxZoom: deviceProfile.mobile ? 12 : 13, clusterRadius: deviceProfile.mobile ? 56 : 48, promoteId: 'id' });
         map.addSource('kedis-columns', { type: 'geojson', data: columnGeoJSON, promoteId: 'id' });
         map.addSource('kedis-constituencies', { type: 'geojson', data: constituencyGeoJSON });
@@ -250,34 +275,29 @@ function SpatialView3D({
             'fill-extrusion-color': ['match', ['get','health'], 'critical', '#EF4444', 'warning', '#F59E0B', '#10B981'],
             'fill-extrusion-height': ['get','height'], 'fill-extrusion-base': 0,
             'fill-extrusion-opacity': deviceProfile.lowPower ? 0.48 : 0.58,
-            'fill-extrusion-vertical-gradient': !deviceProfile.lowPower
+            'fill-extrusion-vertical-gradient': false,
           }
         });
 
         map.addLayer({ id: 'kedis-clusters', type: 'circle', source: 'kedis-schools', filter: ['has','point_count'], paint: { 'circle-color': '#3B82F6', 'circle-radius': ['step',['get','point_count'],18,50,24,200,30], 'circle-opacity': 0.78, 'circle-stroke-color': '#BFDBFE', 'circle-stroke-width': 1.5 } });
         map.addLayer({ id: 'kedis-cluster-count', type: 'symbol', source: 'kedis-schools', filter: ['has','point_count'], layout: { 'text-field': ['get','point_count_abbreviated'], 'text-size': deviceProfile.mobile ? 10 : 11 }, paint: { 'text-color': '#fff' } });
-        // Critical school glow halo — pulsing red ring behind critical markers
+        // Critical school glow halo — REMOVED Aug 2026 (perf: circle-blur forced full-screen blur passes every frame)
         map.addLayer({
-          id: 'kedis-critical-glow', type: 'circle', source: 'kedis-schools',
-          filter: ['all', ['!', ['has','point_count']], ['==', ['get','health'], 'critical']],
-          paint: {
-            'circle-radius': ['interpolate',['linear'],['zoom'],7,6,11,10,15,deviceProfile.mobile ? 12 : 14],
-            'circle-color': 'rgba(239,68,68,0.25)',
-            'circle-blur': 1.5,
-            'circle-opacity': 0.7,
+          id: 'kedis-schools', type: 'symbol', source: 'kedis-schools', filter: ['!', ['has','point_count']],
+          layout: {
+            'icon-image': [
+              'case',
+              ['boolean', ['feature-state', 'highlighted'], false],
+              ['match', ['get','health'], 'critical', 'pin-critical-hl', 'warning', 'pin-warning-hl', 'pin-good-hl'],
+              ['match', ['get','health'], 'critical', 'pin-critical', 'warning', 'pin-warning', 'pin-good']
+            ],
+            'icon-size': ['interpolate',['linear'],['zoom'],7,0.34,11,0.48,15,deviceProfile.mobile ? 0.5 : 0.62],
+            'icon-anchor': 'bottom',
+            'icon-allow-overlap': true,
+            'icon-ignore-placement': true
           }
         });
-        map.addLayer({
-          id: 'kedis-schools', type: 'circle', source: 'kedis-schools', filter: ['!', ['has','point_count']],
-          paint: {
-            'circle-color': ['match', ['get','health'], 'critical', '#EF4444', 'warning', '#F59E0B', '#10B981'],
-            'circle-radius': ['interpolate',['linear'],['zoom'],7,3.5,11,5.5,15,deviceProfile.mobile ? 7 : 8],
-            'circle-stroke-color': ['case',['boolean',['feature-state','highlighted'],false],'#FFFFFF',['match',['get','health'],'critical','#FCA5A5','#0F172A']],
-            'circle-stroke-width': ['case',['boolean',['feature-state','highlighted'],false],3,['match',['get','health'],'critical',2,1.2]],
-            'circle-opacity': 0.95
-          }
-        });
-        map.addLayer({ id: 'kedis-labels', type: 'symbol', source: 'kedis-schools', filter: ['!', ['has','point_count']], minzoom: deviceProfile.mobile ? 12 : 11, layout: { 'text-field': ['get','name'], 'text-size': 10, 'text-offset': [0, 1.2], 'text-anchor': 'top', 'text-max-width': 12 }, paint: { 'text-color': '#E2E8F0', 'text-halo-color': '#080C14', 'text-halo-width': 1.2 } });
+        map.addLayer({ id: 'kedis-labels', type: 'symbol', source: 'kedis-schools', filter: ['!', ['has','point_count']], minzoom: deviceProfile.mobile ? 13.5 : 13, layout: { 'text-field': ['get','name'], 'text-size': 10, 'text-offset': [0, 1.4], 'text-anchor': 'top', 'text-max-width': 12 }, paint: { 'text-color': '#E2E8F0', 'text-halo-color': '#080C14', 'text-halo-width': 1.2 } });
 
         map.on('click', 'kedis-clusters', e => {
           const features = map.queryRenderedFeatures(e.point, { layers: ['kedis-clusters'] });
@@ -359,30 +379,10 @@ function SpatialView3D({
         map.setTerrain(null);
       }
     } catch (_) {}
-    map.easeTo({ pitch: Math.min(pitch, deviceProfile.mobile ? 72 : 80), duration: deviceProfile.duration });
+    map.easeTo({ pitch: Math.min(pitch, deviceProfile.mobile ? 68 : 72), duration: deviceProfile.duration });
   }, [terrain, pitch, ready]);
 
-  // Pulse animation for critical school glow — 60fps sine wave, ~1.3s full cycle
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !ready) return;
-    let frame;
-    let tick = 0;
-    const pulse = () => {
-      if (!map.getLayer('kedis-critical-glow')) { cancelAnimationFrame(frame); return; }
-      // Smooth sine wave between 0.3 and 0.8 opacity
-      const opacity = 0.55 + 0.25 * Math.sin(tick * 0.08);
-      map.setPaintProperty('kedis-critical-glow', 'circle-opacity', opacity);
-      // Also pulse the blur for a breathing effect
-      const blur = 1.5 + 0.5 * Math.sin(tick * 0.08);
-      map.setPaintProperty('kedis-critical-glow', 'circle-blur', blur);
-      tick++;
-      frame = requestAnimationFrame(pulse);
-    };
-    // Start after a short delay so the initial render is immediate
-    const startTimer = setTimeout(() => { frame = requestAnimationFrame(pulse); }, 800);
-    return () => { clearTimeout(startTimer); if (frame) cancelAnimationFrame(frame); };
-  }, [ready]);
+  // Pulse animation for critical school glow — REMOVED Aug 2026 (layer eliminated for perf; 60fps setPaintProperty was constant GPU churn)
 
   useEffect(() => {
     const map = mapRef.current;

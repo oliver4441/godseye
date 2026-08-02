@@ -65,7 +65,7 @@ function App() {
   const [selected, setSelected] = useState(null);
   const [mode, setMode] = useState('health');
   const [terrain, setTerrain] = useState(true);
-  const [pitch, setPitch] = useState(58);
+  const [pitch, setPitch] = useState(50);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
@@ -230,7 +230,7 @@ n      {/* School Search */}
       />
 
       {/* Transcription Panel (right, below feed) — desktop only */}
-      <TranscriptionPanel />
+      {/* REMOVED Aug 2026 — VIA renders its own single chat panel; this was the duplicate overlapping mount */}
 
       {/* Constituency Compare (right) — toggled */}
       <ConstituencyCompare

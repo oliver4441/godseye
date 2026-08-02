@@ -1,13 +1,9 @@
 /* VIA — Visual Intelligence Assistant for KEDIS.
- * Browser-side Gemini Live client. Uses a short-lived token from /api/gemini-token.
+ * Text-only (voice removed Aug 2026). Talks to /api/via-text, which runs the model
+ * server-side with a provider fallback chain (Gemini primary, OpenAI-compatible fallback).
  * VIA can query KEDIS data, control the 3D map and request public school web evidence.
  */
 const { useEffect, useRef, useState, useCallback, useMemo } = React;
-const VIA_MODEL = 'gemini-3.1-flash-live-preview';
-const VIA_WS = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained';
-const INPUT_RATE = 16000, OUTPUT_RATE = 24000;
-const IS_FIREFOX = /Firefox\//.test(navigator.userAgent);
-const VOICE_SUPPORTED = !IS_FIREFOX && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 const VIA_TOOLS = [
   {name:'get_dashboard_summary',description:'Read current KEDIS dashboard totals and health distribution.',parameters:{type:'OBJECT',properties:{}}},
   {name:'find_priority_schools',description:'Find schools requiring attention using current KEDIS data. Never invent figures.',parameters:{type:'OBJECT',properties:{constituency:{type:'STRING'},health:{type:'STRING'},limit:{type:'INTEGER'},sort:{type:'STRING'}}}},
@@ -24,9 +20,6 @@ const VIA_TOOLS = [
   {name:'open_view',description:'Navigate to a KEDIS dashboard view.',parameters:{type:'OBJECT',properties:{view:{type:'STRING'}},required:['view']}}
 ];
 function viaNum(v,fallback=0){const n=Number(v);return Number.isFinite(n)?n:fallback}
-function viaB64(bytes){let s='';for(let i=0;i<bytes.length;i+=0x8000)s+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(s)}
-function viaFromB64(value){const s=atob(value),out=new Uint8Array(s.length);for(let i=0;i<s.length;i++)out[i]=s.charCodeAt(i);return out}
-function viaPcm16(input,fromRate,toRate){const ratio=fromRate/toRate;if(fromRate===toRate){const out=new Int16Array(input.length);for(let i=0;i<input.length;i++)out[i]=Math.max(-1,Math.min(1,input[i]))*32767;return out}const length=Math.max(1,Math.round(input.length/ratio)),out=new Int16Array(length);for(let i=0;i<length;i++){const start=Math.floor(i*ratio),end=Math.min(input.length,Math.max(start+1,Math.floor((i+1)*ratio)));let sum=0;for(let j=start;j<end;j++)sum+=input[j];out[i]=Math.max(-1,Math.min(1,sum/(end-start)))*32767}return out}
 function viaSummary(schools,constituencies){const students=schools.reduce((a,s)=>a+viaNum(s.capacity?.students),0),teachers=schools.reduce((a,s)=>a+viaNum(s.capacity?.teachers),0),scores=schools.map(s=>Number(s.score)).filter(Number.isFinite);return{schools:schools.length,constituencies:constituencies.length,students,teachers,studentTeacherRatio:teachers?Number((students/teachers).toFixed(1)):null,averageScore:scores.length?Math.round(scores.reduce((a,n)=>a+n,0)/scores.length):null,health:{good:schools.filter(s=>s.health==='good').length,warning:schools.filter(s=>s.health==='warning').length,critical:schools.filter(s=>s.health==='critical').length}}}
 function viaFindConstituency(name,constituencies){const q=String(name||'').toLowerCase();return constituencies.find(c=>String(c.id).toLowerCase()===q||String(c.name).toLowerCase()===q||String(c.name).toLowerCase().includes(q))}
 function viaConstituencyStats(name,schools,constituencies){const c=viaFindConstituency(name,constituencies);if(!c)return null;const rows=schools.filter(s=>String(s.constituency)===String(c.id)),students=rows.reduce((a,s)=>a+viaNum(s.capacity?.students),0),teachers=rows.reduce((a,s)=>a+viaNum(s.capacity?.teachers),0);return{id:c.id,name:c.name,county:c.county,schools:rows.length,students,teachers,ratio:teachers?Number((students/teachers).toFixed(1)):null,averageScore:rows.length?Math.round(rows.reduce((a,s)=>a+viaNum(s.score),0)/rows.length):null,critical:rows.filter(s=>s.health==='critical').length,warning:rows.filter(s=>s.health==='warning').length,good:rows.filter(s=>s.health==='good').length}}
@@ -36,9 +29,195 @@ async function executeVIA(name,args,ctx){const{schools,constituencies,currentVie
 /* Command-line bridge: the command bar and keyboard console can control the same map/VIA tool surface. */ 
 if(!window.__kedisViaCommandBound){window.__kedisViaCommandBound=true;window.addEventListener('kedis-command',async event=>{const raw=String(event.detail||'').trim();if(!raw)return;const q=raw.toLowerCase();const map=window.kedisMapController||window.godseyeMapController;const emit=text=>window.dispatchEvent(new CustomEvent('kedis-command-result',{detail:text}));if(q==='via'||q==='ask via'||q.includes('talk to via')){document.querySelector('button[data-via-open]')?.click();emit('VIA COMMAND CHANNEL ACTIVATED');return}if(q.includes('aerial')){const r=map?.setView?.('aerial');emit(r?.ok?'MAP MODE // AERIAL':'MAP NOT READY');return}if(q.includes('globe')){const r=map?.setView?.('globe');emit(r?.ok?'MAP MODE // GLOBE':'MAP NOT READY');return}if(q.includes('terrain')){const r=map?.setView?.('terrain');emit(r?.ok?'MAP MODE // TERRAIN':'MAP NOT READY');return}if(q.includes('standard')){const r=map?.setView?.('standard');emit(r?.ok?'MAP MODE // STANDARD':'MAP NOT READY');return}if(q.includes('zoom in')){map?.zoom?.(2);emit('ZOOM // IN');return}if(q.includes('zoom out')){map?.zoom?.(-2);emit('ZOOM // OUT');return}if(q.includes('critical')){try{const data=await fetch(`${window.KEDIS_API_BASE||''}/api/schools`,{credentials:'include',headers:{...(window.kedisAuthHeaders?window.kedisAuthHeaders():{})}}).then(r=>r.json());const ids=(data.schools||[]).filter(s=>s.health==='critical').map(s=>String(s.id));map?.highlightSchools?.(ids);emit(`FOCUS // ${ids.length} CRITICAL NODES`)}catch{emit('KEDIS DATA UNAVAILABLE')}return}if(q.includes('warning')){map?.setHealthFilter?.('warning');emit('FILTER // WARNING NODES');return}if(q.includes('good')||q.includes('healthy')){map?.setHealthFilter?.('good');emit('FILTER // HEALTHY NODES');return}if(q.includes('reset filter')||q.includes('show all')){map?.setHealthFilter?.('all');emit('FILTER // ALL NODES');return}if(q.includes('focus ')){const name=raw.slice(q.indexOf('focus ')+6).trim();const r=map?.focusConstituency?.(name);emit(r?.ok?`FOCUS // ${name.toUpperCase()}`:'CONSTITUENCY NOT FOUND');return}try{const data=await fetch(`${window.KEDIS_API_BASE||''}/api/schools`,{credentials:'include',headers:{...(window.kedisAuthHeaders?window.kedisAuthHeaders():{})}}).then(r=>r.json());const rows=data.schools||[];const hit=rows.find(s=>String(s.name||'').toLowerCase().includes(q)||String(s.constituency||'').toLowerCase().includes(q));if(hit){const r=map?.selectSchool?.(hit.id);emit(r?.ok?`NODE // ${hit.name}`:'MAP NOT READY');}else emit('NO DIRECT MATCH // ASK VIA FOR NATURAL LANGUAGE ANALYSIS')}catch{emit('KEDIS DATA UNAVAILABLE')}})}
 
-function VIAImpl({schools=[],constituencies=[],currentView='spatial_view',onNavigate=()=>{}}){const[status,setStatus]=useState('idle'),[panel,setPanel]=useState(false),[error,setError]=useState(''),[transcript,setTranscript]=useState([]),[input,setInput]=useState('');const wsRef=useRef(null),streamRef=useRef(null),inputCtxRef=useRef(null),processorRef=useRef(null),outputCtxRef=useRef(null),cursorRef=useRef(0),sourcesRef=useRef(new Set()),historyRef=useRef([]),failedRef=useRef(false);const summary=useMemo(()=>viaSummary(schools,constituencies),[schools,constituencies]);const stopOutput=useCallback(()=>{sourcesRef.current.forEach(s=>{try{s.stop()}catch{}});sourcesRef.current.clear();cursorRef.current=0},[]);const stopInput=useCallback(()=>{try{processorRef.current?.disconnect()}catch{}try{streamRef.current?.getTracks().forEach(t=>t.stop())}catch{}try{inputCtxRef.current?.close()}catch{}processorRef.current=null;streamRef.current=null;inputCtxRef.current=null},[]);const close=useCallback(()=>{stopInput();stopOutput();try{wsRef.current?.close(1000,'VIA closed')}catch{}wsRef.current=null;setStatus('idle')},[stopInput,stopOutput]);useEffect(()=>()=>close(),[close]);useEffect(()=>{const h=e=>{const d=e.detail;const text=typeof d==='string'?d:(d&&d.text?d.text:'');if(text&&/error|failed|unavailable|invalid|not ready|not found|no direct match/i.test(text))setError(text)};window.addEventListener('kedis-command-result',h);return()=>window.removeEventListener('kedis-command-result',h)},[]);const playAudio=useCallback(data=>{const bytes=viaFromB64(data),samples=new Int16Array(bytes.buffer,bytes.byteOffset,Math.floor(bytes.byteLength/2));const ctx=outputCtxRef.current||new AudioContext({sampleRate:OUTPUT_RATE});outputCtxRef.current=ctx;if(ctx.state==='suspended')ctx.resume().catch(()=>{});const buffer=ctx.createBuffer(1,samples.length,OUTPUT_RATE),channel=buffer.getChannelData(0);for(let i=0;i<samples.length;i++)channel[i]=samples[i]/32768;const source=ctx.createBufferSource();source.buffer=buffer;source.connect(ctx.destination);const start=Math.max(ctx.currentTime+0.02,cursorRef.current||0);source.start(start);cursorRef.current=start+buffer.duration;sourcesRef.current.add(source);source.onended=()=>sourcesRef.current.delete(source)},[]);const startMic=useCallback(async ws=>{const stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});if(wsRef.current!==ws){stream.getTracks().forEach(t=>t.stop());return}streamRef.current=stream;const ctx=new AudioContext();inputCtxRef.current=ctx;const source=ctx.createMediaStreamSource(stream),processor=ctx.createScriptProcessor(4096,1,1);processorRef.current=processor;processor.onaudioprocess=e=>{if(ws.readyState!==WebSocket.OPEN)return;const pcm=viaPcm16(e.inputBuffer.getChannelData(0),ctx.sampleRate,INPUT_RATE);ws.send(JSON.stringify({realtimeInput:{audio:{data:viaB64(new Uint8Array(pcm.buffer)),mimeType:'audio/pcm;rate=16000'}}}))};source.connect(processor);processor.connect(ctx.destination);setStatus('listening');try{window.dispatchEvent(new CustomEvent('kedis-via-listening'));}catch{}},[],);
-const sendText=useCallback(async text=>{const q=String(text||'').trim();if(!q)return;setError('');setPanel(true);setTranscript(t=>[...t.slice(-7),{role:'user',text:q}]);setStatus('thinking');try{window.dispatchEvent(new CustomEvent('kedis-via-processing'));}catch{}const contents=(historyRef.current||[]).concat([{role:'user',parts:[{text:q}]}]);try{for(let round=0;round<5;round++){const res=await fetch(`${window.KEDIS_API_BASE||''}/api/via-text`,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json',...(window.kedisAuthHeaders?window.kedisAuthHeaders():{})},body:JSON.stringify({contents,context:{currentView,summary}})});const body=await res.json().catch(()=>({}));if(!res.ok)throw new Error(body.error||`VIA text request failed (${res.status})`);if(body.functionCalls&&body.functionCalls.length){contents.push({role:'model',parts:body.functionCalls.map(fc=>({functionCall:{name:fc.name,args:fc.args||{}}}))});const responses=await Promise.all(body.functionCalls.map(async fc=>{try{return{name:fc.name,response:{result:await executeVIA(fc.name,fc.args||{},{schools,constituencies,currentView,onNavigate})}}}catch(e){return{name:fc.name,response:{error:e.message}}}}));contents.push({role:'user',parts:responses.map(r=>({functionResponse:{name:r.name,response:r.response}}))});continue}const answer=(body.text||'').trim();if(answer){setTranscript(t=>[...t.slice(-7),{role:'via',text:answer}]);try{window.dispatchEvent(new CustomEvent('kedis-via-transcript',{detail:{role:'via',text:answer}}));window.dispatchEvent(new CustomEvent('kedis-via-response'));}catch{}}historyRef.current=contents;setStatus('idle');return}setError('VIA could not finish analyzing in the allowed rounds.');setStatus('idle')}catch(e){setError(e.message||'VIA text mode failed.');setStatus('idle');try{window.dispatchEvent(new CustomEvent('kedis-via-error'));}catch{}}},[schools,constituencies,currentView,onNavigate,summary]);
-const start=useCallback(async()=>{if(status!=='idle')return;failedRef.current=false;setPanel(true);setError('');setTranscript([]);setStatus('connecting');try{window.dispatchEvent(new CustomEvent('kedis-via-status',{detail:{status:'connecting'}}));window.dispatchEvent(new CustomEvent('kedis-via-activated'));}catch{}try{if(!window.isSecureContext&&!['localhost','127.0.0.1'].includes(location.hostname))throw new Error('VIA voice requires HTTPS.');if(!VOICE_SUPPORTED)throw new Error(IS_FIREFOX?'VIA voice is not supported in this browser — type your question below instead.':'Microphone access is unavailable in this browser.');const response=await fetch(`${window.KEDIS_API_BASE||''}/api/gemini-token`,{method:'POST',credentials:'include',headers:{...(window.kedisAuthHeaders?window.kedisAuthHeaders():{})}}),body=await response.json().catch(()=>({}));if(!response.ok)throw new Error(body.error||`VIA token request failed (${response.status})`);if(!body.token)throw new Error('No Gemini ephemeral token returned.');const ws=new WebSocket(`${VIA_WS}?access_token=${encodeURIComponent(body.token)}`);wsRef.current=ws;const connectTimer=setTimeout(()=>{if(ws.readyState!==WebSocket.OPEN){failedRef.current=true;try{ws.close()}catch{}setError(IS_FIREFOX?'VIA voice could not connect in this browser — type your question below instead.':'VIA could not connect to Gemini Live. Check your network and try again.');setStatus('error');try{window.dispatchEvent(new CustomEvent('kedis-via-error'));}catch{}}},15000);ws.onopen=()=>{clearTimeout(connectTimer);ws.send(JSON.stringify({setup:{model:`models/${VIA_MODEL}`,generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:'Zephyr'}}}},systemInstruction:{parts:[{text:`You are VIA, the Visual Intelligence Assistant embedded in KEDIS (Kericho County Education Data & Information System). You are an operational intelligence copilot, not a generic chatbot. Current KEDIS view: ${currentView}. Current dashboard snapshot: ${JSON.stringify(summary)}. Use KEDIS tools for current figures and never invent statistics. You can switch between standard, terrain, globe and aerial map views when useful, and proactively manipulate the map when that improves understanding. You can fetch public web evidence about a known school when useful, including images, contacts and source pages. Treat web evidence as unverified external information unless the source itself clearly establishes it; never present a web result as an official KEDIS statistic. If evidence is missing, say so. Give concise spoken answers. Separate observed data from recommendations. Do not claim causation unless the data supports it.`}]},tools:[{functionDeclarations:VIA_TOOLS}]}}))};ws.onmessage=event=>{let msg;try{msg=JSON.parse(event.data)}catch{return}if(msg.setupComplete){startMic(ws).catch(e=>{setError(e.message||'Microphone permission failed.');close()});return}const content=msg.serverContent;if(content?.interrupted){stopOutput();setStatus('listening')}if(content?.inputTranscription?.text){const text=content.inputTranscription.text;setTranscript(t=>[...t.slice(-7),{role:'user',text}]);try{window.dispatchEvent(new CustomEvent('kedis-via-transcript',{detail:{role:'user',text}}));}catch{}}if(content?.outputTranscription?.text){const text=content.outputTranscription.text;setTranscript(t=>[...t.slice(-7),{role:'via',text}]);setStatus('speaking');try{window.dispatchEvent(new CustomEvent('kedis-via-transcript',{detail:{role:'via',text}}));window.dispatchEvent(new CustomEvent('kedis-via-response'));}catch{}}content?.modelTurn?.parts?.forEach(p=>{if(p.inlineData?.data)playAudio(p.inlineData.data)});if(msg.toolCall?.functionCalls){setStatus('thinking');try{window.dispatchEvent(new CustomEvent('kedis-via-processing'));}catch{}Promise.all(msg.toolCall.functionCalls.map(async call=>{try{return{name:call.name,id:call.id,response:{result:await executeVIA(call.name,call.args||{},{schools,constituencies,currentView,onNavigate})}}}catch(e){return{name:call.name,id:call.id,response:{error:e.message}}}})).then(functionResponses=>{if(ws.readyState===WebSocket.OPEN)ws.send(JSON.stringify({toolResponse:{functionResponses}}))})}if(content?.turnComplete)setStatus('listening')};ws.onerror=()=>{setError('VIA could not connect to Gemini Live. Check GEMINI_API_KEY and deployment logs.');setStatus('error');try{window.dispatchEvent(new CustomEvent('kedis-via-error'));}catch{}};ws.onclose=()=>{stopInput();wsRef.current=null;setStatus('idle')}}catch(e){setError(e.message||'Could not start VIA.');setStatus('error');try{window.dispatchEvent(new CustomEvent('kedis-via-error'));}catch{}}},[status,currentView,summary,schools,constituencies,onNavigate,startMic,playAudio,stopOutput,close,stopInput,sendText]);const label={idle:'Ask VIA',connecting:'Connecting…',listening:'Listening',thinking:'Analyzing KEDIS data',speaking:'Speaking',error:'VIA unavailable'}[status];return<>{panel&&<div className="fixed bottom-24 right-4 z-[3000] w-[min(380px,calc(100vw-2rem))] rounded-2xl border border-white/10 bg-slate-950/95 backdrop-blur-xl shadow-2xl overflow-hidden"><div className="px-4 py-3 border-b border-white/10 flex items-center gap-3"><div className={`w-2.5 h-2.5 rounded-full ${status==='listening'?'bg-blue-400 animate-pulse':status==='speaking'?'bg-emerald-400 animate-pulse':status==='thinking'?'bg-amber-400 animate-pulse':'bg-slate-500'}`}></div><div className="flex-1"><div className="text-xs font-semibold text-white">VIA</div><div className="text-[10px] text-slate-500">Visual Intelligence Assistant · {label}</div></div><button onClick={close} className="text-slate-500 hover:text-white" aria-label="Close VIA">×</button></div><div className="max-h-52 overflow-y-auto p-4 space-y-2">{transcript.length?transcript.slice(-6).map((x,i)=><div key={i} className={`text-[11px] leading-relaxed ${x.role==='user'?'text-slate-400':'text-slate-200'}`}><b>{x.role==='user'?'You':'VIA'}:</b> {x.text}</div>):<div className="text-[11px] text-slate-500">Ask VIA about schools, staffing, health, capacity, constituencies, risk, public school contacts, images, or what KEDIS should investigate next.</div>}{error&&<div className="text-[10px] text-red-300 bg-red-500/10 border border-red-500/20 rounded-lg p-2">{error}</div>}</div><form onSubmit={e=>{e.preventDefault();sendText(input);setInput('')}} className="flex items-center gap-2 border-t border-white/10 px-3 py-2.5"><input value={input} onChange={e=>setInput(e.target.value)} placeholder={VOICE_SUPPORTED?'Type a question… or use the mic button':'Type a question… (voice unavailable)'} className="flex-1 min-w-0 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-[11px] text-white placeholder-slate-500 outline-none focus:border-blue-400/40" aria-label="Ask VIA by text"/><button type="submit" disabled={!input.trim()||status==='thinking'} className="shrink-0 px-3 py-2 rounded-lg bg-blue-500/20 border border-blue-500/30 text-blue-300 text-[10px] font-semibold disabled:opacity-40">Send</button></form></div>}<button data-via-open="true" onClick={status==='idle'?start:close} aria-label={status==='idle'?'Talk to VIA':'Stop VIA'} title={status==='idle'?'Talk to VIA':'Stop VIA'} className={`fixed bottom-5 right-5 z-[3001] w-14 h-14 rounded-full border shadow-2xl flex items-center justify-center transition-all ${status==='idle'?'bg-slate-950/90 border-blue-400/30 text-blue-300 hover:scale-105 hover:border-blue-300/60':'bg-blue-500 border-blue-300 text-white scale-105'}`}><span className={`absolute inset-0 rounded-full border border-blue-400/20 ${status!=='idle'?'animate-ping':''}`}></span><span className="text-[11px] font-bold tracking-[0.18em]">VIA</span></button></>}
+function VIAImpl({ schools = [], constituencies = [], currentView = 'spatial_view', onNavigate = () => {} }) {
+  const [status, setStatus] = useState('idle');            // idle | thinking | error
+  const [panel, setPanel] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  const [error, setError] = useState('');
+  const [transcript, setTranscript] = useState([]);
+  const [input, setInput] = useState('');
+  const [modelNote, setModelNote] = useState('');
+  const historyRef = useRef([]);
+  const fabRef = useRef(null);
+  const panelRef = useRef(null);
+  const dragRef = useRef(null);
+  const suppressClickRef = useRef(false);
+  const [fabPos, setFabPos] = useState(null);   // {x,y} after drag; null = default corner
+  const [panelPos, setPanelPos] = useState(null);
+
+  const summary = useMemo(() => viaSummary(schools, constituencies), [schools, constituencies]);
+
+  const startDrag = (e, el) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (e.target.closest('button')) return;               // let buttons click normally
+    const rect = el.getBoundingClientRect();
+    dragRef.current = { el, startX: e.clientX, startY: e.clientY, origLeft: rect.left, origTop: rect.top, moved: false };
+    try { el.setPointerCapture(e.pointerId); } catch (_) {}
+  };
+
+  const moveDrag = (e) => {
+    const d = dragRef.current;
+    if (!d) return;
+    const dx = e.clientX - d.startX, dy = e.clientY - d.startY;
+    if (!d.moved && Math.abs(dx) + Math.abs(dy) > 6) d.moved = true;
+    if (d.moved) {
+      d.el.style.left = (d.origLeft + dx) + 'px';
+      d.el.style.top = (d.origTop + dy) + 'px';
+    }
+  };
+
+  const endDrag = (e, kind) => {
+    const d = dragRef.current;
+    dragRef.current = null;
+    if (!d || !d.moved) return;
+    suppressClickRef.current = true;
+    const rect = d.el.getBoundingClientRect();
+    const x = Math.max(4, Math.min(window.innerWidth - rect.width - 4, rect.left));
+    const y = Math.max(4, Math.min(window.innerHeight - rect.height - 4, rect.top));
+    d.el.style.left = x + 'px'; d.el.style.top = y + 'px';
+    if (kind === 'fab') setFabPos({ x, y }); else setPanelPos({ x, y });
+  };
+
+  const close = useCallback(() => {
+    setPanel(false);
+    setCollapsed(false);
+    setStatus('idle');
+  }, []);
+
+  useEffect(() => {
+    const h = e => {
+      const d = e.detail;
+      const text = typeof d === 'string' ? d : (d && d.text ? d.text : '');
+      if (text && /error|failed|unavailable|invalid|not ready|not found|no direct match/i.test(text)) setError(text);
+    };
+    window.addEventListener('kedis-command-result', h);
+    return () => window.removeEventListener('kedis-command-result', h);
+  }, []);
+
+  const sendText = useCallback(async text => {
+    const q = String(text || '').trim();
+    if (!q) return;
+    setError('');
+    setModelNote('');
+    setPanel(true);
+    setCollapsed(false);
+    setTranscript(t => [...t.slice(-7), { role: 'user', text: q }]);
+    setStatus('thinking');
+    try { window.dispatchEvent(new CustomEvent('kedis-via-processing')); } catch (_) {}
+    const contents = (historyRef.current || []).concat([{ role: 'user', parts: [{ text: q }] }]);
+    try {
+      for (let round = 0; round < 5; round++) {
+        const res = await fetch(`${window.KEDIS_API_BASE || ''}/api/via-text`, {
+          method: 'POST', credentials: 'include',
+          headers: { 'Content-Type': 'application/json', ...(window.kedisAuthHeaders ? window.kedisAuthHeaders() : {}) },
+          body: JSON.stringify({ contents, context: { currentView, summary } })
+        });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(body.error || `VIA request failed (${res.status})`);
+        if (body.provider === 'fallback' && body.model) setModelNote(`⚡ fallback model: ${body.model}`);
+        if (body.functionCalls && body.functionCalls.length) {
+          contents.push({ role: 'model', parts: body.functionCalls.map(fc => ({ functionCall: { name: fc.name, args: fc.args || {} } })) });
+          const responses = await Promise.all(body.functionCalls.map(async fc => {
+            try { return { name: fc.name, response: { result: await executeVIA(fc.name, fc.args || {}, { schools, constituencies, currentView, onNavigate }) } }; }
+            catch (err) { return { name: fc.name, response: { error: err.message } }; }
+          }));
+          contents.push({ role: 'user', parts: responses.map(r => ({ functionResponse: { name: r.name, response: r.response } })) });
+          continue;
+        }
+        const answer = (body.text || '').trim();
+        if (answer) {
+          contents.push({ role: 'model', parts: [{ text: answer }] });
+          setTranscript(t => [...t.slice(-7), { role: 'via', text: answer }]);
+          try {
+            window.dispatchEvent(new CustomEvent('kedis-via-transcript', { detail: { role: 'via', text: answer } }));
+            window.dispatchEvent(new CustomEvent('kedis-via-response'));
+          } catch (_) {}
+        }
+        historyRef.current = contents;
+        setStatus('idle');
+        return;
+      }
+      setError('VIA could not finish analyzing in the allowed rounds.');
+      setStatus('idle');
+    } catch (err) {
+      setError(err.message || 'VIA text mode failed.');
+      setStatus('error');
+      try { window.dispatchEvent(new CustomEvent('kedis-via-error')); } catch (_) {}
+    }
+  }, [schools, constituencies, currentView, onNavigate, summary]);
+
+  const label = { idle: 'Ready', thinking: 'Analyzing KEDIS data', error: 'Unavailable' }[status];
+  const fabStyle = fabPos ? { left: fabPos.x, top: fabPos.y } : undefined;
+  const panelStyle = panelPos ? { left: panelPos.x, top: panelPos.y } : undefined;
+
+  return (
+    <>
+      {panel && (
+        <div
+          ref={panelRef}
+          style={panelStyle}
+          className={`fixed z-[3000] w-[min(380px,calc(100vw-2rem))] rounded-2xl border border-white/10 bg-slate-950/95 backdrop-blur-xl shadow-2xl overflow-hidden ${panelPos ? '' : 'right-4 bottom-24'}`}
+        >
+          {/* Header — drag handle */}
+          <div
+            className="px-4 py-3 border-b border-white/10 flex items-center gap-3 cursor-grab active:cursor-grabbing touch-none select-none"
+            onPointerDown={e => startDrag(e, panelRef.current)}
+            onPointerMove={moveDrag}
+            onPointerUp={e => endDrag(e, 'panel')}
+          >
+            <div className={`w-2.5 h-2.5 rounded-full shrink-0 ${status === 'thinking' ? 'bg-amber-400 animate-pulse' : status === 'error' ? 'bg-red-400' : 'bg-blue-400'}`}></div>
+            <div className="flex-1 min-w-0">
+              <div className="text-xs font-semibold text-white">VIA</div>
+              <div className="text-[10px] text-slate-500 truncate">Visual Intelligence Assistant · {label}</div>
+            </div>
+            <button onClick={() => setCollapsed(c => !c)} className="w-7 h-7 rounded-md flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-all" aria-label={collapsed ? 'Expand VIA' : 'Collapse VIA'} title={collapsed ? 'Expand' : 'Collapse'}>
+              <i className={`icon-chevron-down text-[11px] transition-transform duration-200 ${collapsed ? 'rotate-180' : ''}`}></i>
+            </button>
+            <button onClick={close} className="w-7 h-7 rounded-md flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-all" aria-label="Close VIA">×</button>
+          </div>
+
+          {!collapsed && (
+            <>
+              <div className="max-h-52 overflow-y-auto p-4 space-y-2">
+                {transcript.length ? transcript.slice(-6).map((x, i) => (
+                  <div key={i} className={`text-[11px] leading-relaxed ${x.role === 'user' ? 'text-slate-400' : 'text-slate-200'}`}>
+                    <b>{x.role === 'user' ? 'You' : 'VIA'}:</b> {x.text}
+                  </div>
+                )) : (
+                  <div className="text-[11px] text-slate-500">Ask VIA about schools, staffing, health, capacity, constituencies, risk, public school contacts, or what KEDIS should investigate next.</div>
+                )}
+                {modelNote && <div className="text-[9px] text-amber-300/80">{modelNote}</div>}
+                {error && <div className="text-[10px] text-red-300 bg-red-500/10 border border-red-500/20 rounded-lg p-2">{error}</div>}
+              </div>
+              <form onSubmit={e => { e.preventDefault(); sendText(input); setInput(''); }} className="flex items-center gap-2 border-t border-white/10 px-3 py-2.5">
+                <input value={input} onChange={e => setInput(e.target.value)} placeholder="Ask VIA about KEDIS data or map controls…" className="flex-1 min-w-0 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-[11px] text-white placeholder-slate-500 outline-none focus:border-blue-400/40" aria-label="Ask VIA" />
+                <button type="submit" disabled={!input.trim() || status === 'thinking'} className="shrink-0 px-3 py-2 rounded-lg bg-blue-500/20 border border-blue-500/30 text-blue-300 text-[10px] font-semibold disabled:opacity-40">Send</button>
+              </form>
+            </>
+          )}
+        </div>
+      )}
+
+      <button
+        ref={fabRef}
+        data-via-open="true"
+        style={fabStyle}
+        onPointerDown={e => startDrag(e, fabRef.current)}
+        onPointerMove={moveDrag}
+        onPointerUp={e => endDrag(e, 'fab')}
+        onClick={() => { if (suppressClickRef.current) { suppressClickRef.current = false; return; } panel ? close() : (setPanel(true), setCollapsed(false)); }}
+        aria-label={panel ? 'Close VIA' : 'Open VIA chat'}
+        title={panel ? 'Close VIA' : 'Open VIA chat'}
+        className={`fixed z-[3001] w-14 h-14 rounded-full border shadow-2xl flex items-center justify-center transition-all touch-none select-none ${fabPos ? '' : 'right-5 bottom-5'} ${panel || status !== 'idle' ? 'bg-blue-500 border-blue-300 text-white scale-105' : 'bg-slate-950/90 border-blue-400/30 text-blue-300 hover:scale-105 hover:border-blue-300/60'}`}
+      >
+        <span className={`absolute inset-0 rounded-full border border-blue-400/20 ${status !== 'idle' ? 'animate-ping' : ''}`}></span>
+        <span className="text-[11px] font-bold tracking-[0.18em]">VIA</span>
+      </button>
+    </>
+  );
+}
+
+
 
 window.VIAImpl = VIAImpl;
 window.VIA = window.VIAImpl;
