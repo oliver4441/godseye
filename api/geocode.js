@@ -113,7 +113,7 @@ async function reverseGeocode(lat, lng) {
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'GET only' });
-  const user = verifySession(req);
+  const user = await authenticate(req);
   if (user?.role !== 'management') return res.status(401).json({ error: 'Authentication required' });
 
   const q = cleanGeo(req.query?.q, 120);

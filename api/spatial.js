@@ -22,7 +22,7 @@
 // spatial:read, boundaries:read, demographics:read, buildings:read.
 
 import { neon } from '@neondatabase/serverless';
-import { verifySession } from './auth-utils.js';
+import { authenticate } from './auth-utils.js';
 
 const EARTH_R = 6371008.8; // metres, mean Earth radius
 
@@ -70,7 +70,7 @@ export default async function handler(req, res) {
     return res.status(503).json({ error: 'DATABASE_URL not configured' });
   }
 
-  const session = verifySession(req);
+  const session = await authenticate(req);
   if (!session) {
     return res.status(401).json({ error: 'Not authenticated' });
   }

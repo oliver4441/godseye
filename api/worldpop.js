@@ -37,7 +37,7 @@
 //   WORLDPOP_ISO3         default "KEN"
 
 import { neon } from '@neondatabase/serverless';
-import { verifySession } from './auth-utils.js';
+import { authenticate } from './auth-utils.js';
 
 const WP_BASE = 'https://api.worldpop.org/v1';
 const FRESH_MS = 90 * 24 * 60 * 60 * 1000; // 90 days
@@ -190,7 +190,7 @@ export default async function handler(req, res) {
   if (!process.env.DATABASE_URL) {
     return res.status(503).json({ error: 'DATABASE_URL not configured' });
   }
-  const session = verifySession(req);
+  const session = await authenticate(req);
   if (!session) return res.status(401).json({ error: 'Not authenticated' });
   if (session.role !== 'field-agent' && session.role !== 'management') {
     return res.status(403).json({ error: 'Insufficient role for population queries' });

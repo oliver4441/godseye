@@ -78,7 +78,10 @@ export default async function handler(req, res) {
   }
 
   // ── POST /api/auth/keys: create ────────────────────────────
-  if (req.method === 'POST' && (req.url || '').endsWith('/revoke')) {
+  // Match subpaths via pathname (not req.url) so query strings can't redirect
+  // a revoke/toggle request into the create branch.
+  const keyPath = req.url ? new URL(req.url, 'http://kedis.local').pathname : '';
+  if (req.method === 'POST' && keyPath.endsWith('/revoke')) {
     const id = parseInt(req.body?.id, 10);
     if (!id) return res.status(400).json({ error: 'Key id required' });
     try {
@@ -90,7 +93,7 @@ export default async function handler(req, res) {
     }
   }
 
-  if (req.method === 'POST' && (req.url || '').endsWith('/toggle')) {
+  if (req.method === 'POST' && keyPath.endsWith('/toggle')) {
     const id = parseInt(req.body?.id, 10);
     if (!id) return res.status(400).json({ error: 'Key id required' });
     const enabled = !!req.body?.enabled;

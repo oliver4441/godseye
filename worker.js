@@ -15,6 +15,7 @@ import authLogoutHandler from './api/auth/logout.js';
 import authMeHandler from './api/auth/me.js';
 import authSetupHandler from './api/auth/setup.js';
 import authUsersHandler from './api/auth/users.js';
+import authKeysHandler from './api/auth/keys.js';
 import viaTextHandler from './api/via-text.js';
 import schoolWebInfoHandler from './api/school-web-info.js';
 import poisHandler from './api/pois.js';
@@ -39,6 +40,9 @@ const ROUTES = [
   { path: '/api/auth/me', handler: authMeHandler },
   { path: '/api/auth/setup', handler: authSetupHandler },
   { path: '/api/auth/users', handler: authUsersHandler },
+  { path: '/api/auth/keys', handler: authKeysHandler },
+  { path: '/api/auth/keys/revoke', handler: authKeysHandler },
+  { path: '/api/auth/keys/toggle', handler: authKeysHandler },
   { path: '/api/via-text', handler: viaTextHandler },
   { path: '/api/school-web-info', handler: schoolWebInfoHandler },
   { path: '/api/pois', handler: poisHandler },

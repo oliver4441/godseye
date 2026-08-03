@@ -4,6 +4,7 @@
   "outputDirectory": ".",
   "routes": [
     { "src": "/api/constituencies/geo", "dest": "/api/constituencies" },
+    { "src": "/api/auth/keys/(.*)", "dest": "/api/auth/keys" },
     { "src": "/api/(.*)", "dest": "/api/$1" },
     { "src": "/dist/(.*)", "dest": "/dist/$1" },
     { "src": "/assets/(.*)", "dest": "/assets/$1" },
