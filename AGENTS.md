@@ -20,6 +20,7 @@ Static React 18 (CDN + Babel standalone) + Tailwind + Leaflet dashboard for Keri
 
 ## Database
 - `db/schema.sql` — schema. `db/seed_demo.sql` — demo seed. `db/seed_neon.js`, `db/check.js`, `db/export_data.js` — Node scripts using `pg`.
+- Spatial layer: `db/schema.sql` also defines `admin_units`, `health_facilities`, `settlements`, `roads`, `rivers`, `water_bodies`, `population_stats`, `building_footprints` (PostGIS-free — bbox + GeoJSON fallbacks). `db/load_hdx.js` downloads these from HDX (data.humdata.org) clipped to Kericho + buffer (`PW_B64=<base64> node db/load_hdx.js [--dry-run] [--with-roads --with-settlements]`). `db/enable_postgis.sql` / `db/enable_postgis.js` add GEOMETRY columns + GIST indexes + backfill, after which `api/spatial.js` uses exact ST_* queries.
 - Scripts connect to a **hardcoded** Neon pooler host (`ep-broad-dawn-ai5gthcw-pooler...`) and read password from `PW_B64` (base64-encoded). Set `PW_B64` before running.
 - `seed_neon.js` reads seed SQL from the **absolute** path `/root/godseye/db/seed_demo.sql` — will not run from another location.
 

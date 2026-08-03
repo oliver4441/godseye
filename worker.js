@@ -19,6 +19,10 @@ import viaTextHandler from './api/via-text.js';
 import schoolWebInfoHandler from './api/school-web-info.js';
 import poisHandler from './api/pois.js';
 import geocodeHandler from './api/geocode.js';
+import spatialHandler from './api/spatial.js';
+import worldpopHandler from './api/worldpop.js';
+import mapillaryHandler from './api/mapillary.js';
+import mapillaryUploadHandler from './api/mapillary-upload.js';
 
 const ROUTES = [
   { path: '/api/schools', handler: schoolsHandler },
@@ -39,6 +43,10 @@ const ROUTES = [
   { path: '/api/school-web-info', handler: schoolWebInfoHandler },
   { path: '/api/pois', handler: poisHandler },
   { path: '/api/geocode', handler: geocodeHandler },
+  { path: '/api/spatial', handler: spatialHandler },
+  { path: '/api/worldpop', handler: worldpopHandler },
+  { path: '/api/mapillary', handler: mapillaryHandler },
+  { path: '/api/mapillary-upload', handler: mapillaryUploadHandler },
 ];
 
 function createReqAdapter(request, urlObj) {
