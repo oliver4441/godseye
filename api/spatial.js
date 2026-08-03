@@ -48,21 +48,31 @@ function withinRadius(row, lat, lng, radiusM) {
 }
 
 /* ── PostGIS availability probe (lazy — env is request-time on Workers) ──── */
-const postgisCache = { checked: false, ok: false, version: null };
+const postgisCache = { checked: false, ok: false, version: null, lastCheck: 0 };
+const POSTGIS_CHECK_INTERVAL_MS = 5 * 60 * 1000; // 5 minutes
 async function postgisAvailable(sql) {
-  if (postgisCache.checked) return postgisCache;
+  const now = Date.now();
+  if (postgisCache.checked && now - postgisCache.lastCheck < POSTGIS_CHECK_INTERVAL_MS) {
+    return postgisCache;
+  }
+  
   try {
     const r = await sql`SELECT PostGIS_full_version() AS v`;
     postgisCache.ok = true;
     postgisCache.version = r[0]?.v || null;
+    postgisCache.lastCheck = now;
   } catch (_) {
     postgisCache.ok = false;
+    postgisCache.lastCheck = now;
   }
   postgisCache.checked = true;
   return postgisCache;
 }
 
 export default async function handler(req, res) {
+  // Performance monitoring - track request start time
+  const startTime = Date.now();
+  
   if (req.method !== 'GET' && req.method !== 'POST') {
     return res.status(405).json({ error: 'GET or POST only' });
   }
@@ -384,5 +394,14 @@ export default async function handler(req, res) {
   } catch (err) {
     console.error('[spatial]', op, 'Error:', err.message);
     res.status(500).json({ error: err.message });
+  } finally {
+    // Performance monitoring - track request end time
+    const duration = Date.now() - startTime;
+    if (duration > 1000) {
+      console.warn('[spatial]', op, 'Slow request detected:', duration, 'ms');
+    }
+    if (duration > 5000) {
+      console.error('[spatial]', op, 'CRITICAL slow request:', duration, 'ms');
+    }
   }
 }

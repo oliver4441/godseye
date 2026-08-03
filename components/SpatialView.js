@@ -57,6 +57,47 @@
     } catch (_) {}
   };
 
+  // Web Worker for heavy spatial calculations to prevent UI thread blocking
+  let spatialWorker = null;
+  const workerCache = new Map();
+
+  function getSpatialWorker() {
+    if (spatialWorker) return spatialWorker;
+    
+    try {
+      spatialWorker = new Worker(new URL('./spatial-worker.js', import.meta.url));
+      spatialWorker.onerror = (error) => {
+        console.error('[SpatialWorker] error:', error);
+      };
+      return spatialWorker;
+    } catch (e) {
+      console.warn('[SpatialWorker] failed to create worker:', e);
+      return null;
+    }
+  }
+
+  function postToWorker(type, data, callback) {
+    const worker = getSpatialWorker();
+    if (!worker) {
+      callback?.({ error: 'Worker not available' });
+      return;
+    }
+    
+    const id = Math.random().toString(36).substr(2, 9);
+    const message = { id, type, data };
+    
+    const handleMessage = (event) => {
+      const response = event.data;
+      if (response.id === id) {
+        callback?.(response);
+        worker.removeEventListener('message', handleMessage);
+      }
+    };
+    
+    worker.addEventListener('message', handleMessage);
+    worker.postMessage(message);
+  }
+
   // No runtime Babel: SpatialView3D + VIAImpl are registered as globals by the
   // prebuilt bundle itself. We only wait for Mapbox GL JS, then let the UI mount.
   window.kedisComponentsReady = (async () => {

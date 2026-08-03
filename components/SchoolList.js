@@ -1,4 +1,4 @@
-const { useState, useMemo } = React;
+const { useState, useMemo, useRef, useCallback, useEffect } = React;
 
 const STATUS_COLORS = { good: '#10B981', warning: '#F59E0B', critical: '#DC2626' };
 const STATUS_LABELS = { good: 'Good', warning: 'Fair', critical: 'Critical' };
@@ -8,6 +8,11 @@ const SOURCE_STYLES = {
   'MOE 2016': 'bg-amber-500/10 text-amber-300 border-amber-500/25',
   'OSM 2026': 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25',
 };
+
+// Virtualization constants - render only visible rows
+const VIRTUAL_BUFFER = 20;
+const MAX_RENDERED_ROWS = 500;
+const ROW_HEIGHT = 56; // approximate row height in pixels (including border)
 
 function SchoolList({ schools = [], onSelect, searchQuery: externalSearch = '' }) {
   const [sortKey, setSortKey] = useState('name');
@@ -54,11 +59,26 @@ function SchoolList({ schools = [], onSelect, searchQuery: externalSearch = '' }
   const paged = filtered.slice(page * pageSize, (page + 1) * pageSize);
   const hasFilters = search || filterConst || filterHealth;
 
-  const toggleSort = (key) => {
+  // Virtualization: track scroll to render only visible rows
+  const [scrollTop, setScrollTop] = useState(0);
+  const listRef = useRef(null);
+  const handleScroll = useCallback((e) => {
+    setScrollTop(e.target.scrollTop);
+  }, []);
+
+  const { startIndex, endIndex } = useMemo(() => {
+    const start = Math.max(0, Math.floor(scrollTop / ROW_HEIGHT) - VIRTUAL_BUFFER);
+    const end = Math.min(filtered.length, start + Math.ceil(MAX_RENDERED_ROWS / ROW_HEIGHT) + VIRTUAL_BUFFER);
+    return { startIndex: start, endIndex: end };
+  }, [scrollTop, filtered.length]);
+
+  const visibleRows = useMemo(() => filtered.slice(startIndex, endIndex), [filtered, startIndex, endIndex]);
+
+  const toggleSort = useCallback((key) => {
     if (sortKey === key) setSortDir(d => d === 'asc' ? 'desc' : 'asc');
     else { setSortKey(key); setSortDir('asc'); }
     setPage(0);
-  };
+  }, [sortKey, setSortDir, setSortKey, setPage]);
 
   const sortIndicator = (key) => {
     if (sortKey !== key) return '';
@@ -156,7 +176,7 @@ function SchoolList({ schools = [], onSelect, searchQuery: externalSearch = '' }
       </div>
 
       {/* Table */}
-      <div className="flex-1 overflow-x-auto overflow-y-auto scrollbar-thin">
+      <div className="flex-1 overflow-x-auto overflow-y-auto scrollbar-thin" ref={listRef} onScroll={handleScroll}>
         {paged.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full text-center py-16">
             <i className="icon-search-x text-4xl text-text-muted mb-3"></i>
@@ -177,7 +197,11 @@ function SchoolList({ schools = [], onSelect, searchQuery: externalSearch = '' }
               </tr>
             </thead>
             <tbody>
-              {paged.map(s => {
+              {/* Virtual spacer to maintain scroll height */}
+              {startIndex > 0 && (
+                <tr style={{ height: startIndex * ROW_HEIGHT }}><td colSpan="6" /></tr>
+              )}
+              {visibleRows.map(s => {
                 const hc = STATUS_COLORS[s.health] || '#6B7280';
                 return (
                   <tr key={s.id}
@@ -212,6 +236,10 @@ function SchoolList({ schools = [], onSelect, searchQuery: externalSearch = '' }
                   </tr>
                 );
               })}
+              {/* End spacer */}
+              {endIndex < filtered.length && (
+                <tr style={{ height: (filtered.length - endIndex) * ROW_HEIGHT }}><td colSpan="6" /></tr>
+              )}
             </tbody>
           </table>
         )}

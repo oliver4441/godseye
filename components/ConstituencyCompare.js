@@ -1,15 +1,26 @@
 /* KEDIS Constituency Compare — floating comparison panel */
-const { useMemo, useState } = React;
+const { useMemo, useState, useRef } = React;
 
 function ConstituencyCompare({ schools = [], constituencies = [], visible, onClose }) {
   const [selected, setSelected] = useState([]);
+  const schoolMapRef = useRef(null);
 
   const stats = useMemo(() => {
+    schoolMapRef.current = new Map();
+    schools.forEach(s => {
+      if (s.constituency) {
+        if (!schoolMapRef.current.has(s.constituency)) {
+          schoolMapRef.current.set(s.constituency, []);
+        }
+        schoolMapRef.current.get(s.constituency).push(s);
+      }
+    });
+
     return constituencies.map(c => {
-      const rows = schools.filter(s => String(s.constituency) === String(c.id));
+      const rows = schoolMapRef.current.get(String(c.id)) || [];
       const students = rows.reduce((a, s) => a + Number(s.capacity?.students || 0), 0);
       const teachers = rows.reduce((a, s) => a + Number(s.capacity?.teachers || 0), 0);
-      const ratio = teachers > 0 ? (students / teachers).toFixed(1) : '—';
+      const ratio = teachers > 0 ? (students / teachers) : 0;
       const avgScore = rows.length ? Math.round(rows.reduce((a, s) => a + Number(s.score || 0), 0) / rows.length) : 0;
       const good = rows.filter(s => s.health === 'good').length;
       const warning = rows.filter(s => s.health === 'warning').length;

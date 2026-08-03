@@ -1,5 +1,5 @@
 /* KEDIS School Popup — bottom-left floating school detail card */
-const { useMemo } = React;
+const { useMemo, useCallback } = React;
 
 function SchoolPopup({ school, onClose }) {
   if (!school) return null;
@@ -10,14 +10,19 @@ function SchoolPopup({ school, onClose }) {
     critical: { label: 'Critical', color: 'text-red-300', bg: 'bg-red-500/15', border: 'border-red-500/25', dot: 'bg-red-400' },
   };
 
-  const hc = healthConfig[school.health] || healthConfig.warning;
+  const hc = useMemo(() => healthConfig[school.health] || healthConfig.warning, [school.health]);
 
-  const stats = [
+  const stats = useMemo(() => [
     { label: 'Students', value: school.capacity?.students || 0, color: 'text-blue-300' },
     { label: 'Teachers', value: school.capacity?.teachers || 0, color: 'text-purple-300' },
     { label: 'Ratio', value: school.capacity?.ratio || '—', color: Number(school.capacity?.ratio) > 30 ? 'text-amber-300' : 'text-cyan-300' },
     { label: 'Score', value: `${school.score || 0}%`, color: Number(school.score) >= 75 ? 'text-emerald-300' : Number(school.score) >= 50 ? 'text-amber-300' : 'text-red-300' },
-  ];
+  ], [school.capacity?.students, school.capacity?.teachers, school.capacity?.ratio, school.score]);
+
+  const handleFlyTo = useCallback((e) => {
+    e.preventDefault();
+    window.kedisMapController?.flyTo?.({ lat: school.lat, lng: school.lng, zoom: 16 });
+  }, [school.lat, school.lng]);
 
   return (
     <div className="hidden sm:block fixed left-3 sm:left-4 bottom-24 z-[55] w-[280px] sm:w-[300px] pointer-events-auto animate-slide-up">
