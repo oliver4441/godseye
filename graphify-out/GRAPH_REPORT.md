@@ -1,16 +1,16 @@
 # Graph Report - godseye  (2026-08-03)
 
 ## Corpus Check
-- 109 files · ~283,045 words
+- 124 files · ~308,196 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 701 nodes · 884 edges · 100 communities (73 shown, 27 thin omitted)
+- 832 nodes · 1132 edges · 107 communities (80 shown, 27 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 19 edges (avg confidence: 0.73)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `4c12b324`
+- Built from commit: `948a886f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -86,18 +86,24 @@
 - KEDIS — AI + Map Feature Coverage Audit
 - clean_locations.js
 - audit_coordinates.js
+- KEDIS — Spatial Intelligence Roadmap (HDX · WorldPop · Sentinel-2 · Buildings · Weather · Satellites)
+- load_hdx.js
+- worldpop.js
+- schools.js
+- enable_postgis.js
+- live-proxy.mjs
 
 ## God Nodes (most connected - your core abstractions)
-1. `verifySession()` - 17 edges
-2. `tone()` - 14 edges
-3. `KEDIS 9.8 Upgrade Plan` - 14 edges
-4. `executeVIA()` - 11 edges
-5. `handler()` - 10 edges
-6. `handler()` - 10 edges
-7. `🎯 KEDIS App - Production Test Report` - 10 edges
-8. `enrichPage()` - 9 edges
-9. `VIAImpl()` - 9 edges
-10. `getAuth()` - 8 edges
+1. `verifySession()` - 19 edges
+2. `executeVIA()` - 15 edges
+3. `authenticate()` - 14 edges
+4. `handler()` - 14 edges
+5. `tone()` - 14 edges
+6. `KEDIS 9.8 Upgrade Plan` - 14 edges
+7. `KEDIS — Spatial Intelligence Roadmap (HDX · WorldPop · Sentinel-2 · Buildings · Weather · Satellites)` - 13 edges
+8. `handler()` - 10 edges
+9. `handler()` - 10 edges
+10. `🎯 KEDIS App - Production Test Report` - 10 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `KEDIS Spatial Dashboard` --semantically_similar_to--> `3D Education Intelligence Map UI`  [INFERRED] [semantically similar]
@@ -121,15 +127,15 @@
 - **he_chunk02_architecture_docs** — docs_assets_architecture_svg_source, docs_assets_architecture_diagram_raster, docs_assets_flow_diagram [EXTRACTED 1.00]
 - **he_chunk02_county_branding** — assets_kericho_coat_of_arms_wikipedia_emblem, assets_kericho_coat_of_arms_emblem, assets_kericho_coat_of_arms_branding [EXTRACTED 1.00]
 
-## Communities (100 total, 27 thin omitted)
+## Communities (107 total, 27 thin omitted)
 
 ### Community 0 - "generate_real_seed.js"
 Cohesion: 0.05
 Nodes (37): args, byConst, byPhase, CONSTITUENCIES, cRows, DEFAULT_MERGE, FACILITY_TYPES, facRows (+29 more)
 
 ### Community 1 - "worker.js"
-Cohesion: 0.07
-Nodes (38): ensureSchema(), handler(), pick(), getJwtSecret(), handler(), getJwtSecret(), handler(), handler() (+30 more)
+Cohesion: 0.06
+Nodes (54): ensureSchema(), handler(), pick(), getJwtSecret(), handler(), handler(), getJwtSecret(), handler() (+46 more)
 
 ### Community 2 - "scripts"
 Cohesion: 0.06
@@ -172,8 +178,8 @@ Cohesion: 0.21
 Nodes (7): add_header_row(), add_styled_table(), add_table_row(), info_box(), KEDIS — System Documentation Generator Generates a professionally formatted…, Adds a shaded info paragraph., set_cell_shading()
 
 ### Community 12 - "VIA.js"
-Cohesion: 0.20
-Nodes (19): executeVIA(), VIA_SUGGESTED_PROMPTS, VIA_TOOLS, viaConstituencyStats(), viaCornerPos(), viaFetchGeocode(), viaFetchPois(), viaFetchWebInfo() (+11 more)
+Cohesion: 0.16
+Nodes (24): executeVIA(), VIA_SUGGESTED_PROMPTS, VIA_TOOLS, viaConstituencyStats(), viaCornerPos(), viaFetchGeocode(), viaFetchMapillary(), viaFetchPlaceWebInfo() (+16 more)
 
 ### Community 13 - "scan_new_schools.js"
 Cohesion: 0.21
@@ -204,8 +210,8 @@ Cohesion: 0.33
 Nodes (4): PAGE_SIZES, SOURCE_STYLES, STATUS_COLORS, STATUS_LABELS
 
 ### Community 21 - "SpatialView3D.js"
-Cohesion: 0.31
-Nodes (8): boundsPolygon(), G3D_HEALTH, hashRead(), hashWrite(), haversineKm(), NOTE: the dark vector base still loads underneath (needed for the, schoolSquare(), SpatialView3D()
+Cohesion: 0.29
+Nodes (9): boundsPolygon(), cameraAltitudeMeters(), G3D_HEALTH, hashRead(), hashWrite(), haversineKm(), MAPBOX_STYLES, schoolSquare() (+1 more)
 
 ### Community 22 - "vercel.json"
 Cohesion: 0.33
@@ -260,8 +266,8 @@ Cohesion: 0.10
 Nodes (19): 1.1 In-browser Babel transform on every load — the #1 CPU killer, 1.2 Two map libraries loaded, 1.3 Full dataset pushed on every request, 1.4 3D rendering is on by default, 1.5 81 coordinate clusters with 3–5 schools stacked on the exact same point, 1. Why the app is heavy (CPU crash sources), 2.1 Constituency bounds are wrong — 60% of schools fall outside their own constituency, 2.2 The Kericho county box is too small — 68 schools flagged outside it (+11 more)
 
 ### Community 88 - "management-app.js"
-Cohesion: 0.30
-Nodes (8): addLayers(), App(), features(), MapCanvas(), num(), Selected(), STYLES, summary()
+Cohesion: 0.26
+Nodes (10): addLayers(), App(), features(), MapCanvas(), mb(), mgmtAltKm(), num(), Selected() (+2 more)
 
 ### Community 89 - "test-server.mjs"
 Cohesion: 0.40
@@ -272,8 +278,8 @@ Cohesion: 0.50
 Nodes (3): common, pages, root
 
 ### Community 92 - "WidgetContent.js"
-Cohesion: 0.29
-Nodes (5): viaWidgetHealth(), viaWidgetMap(), WidgetLocation(), WidgetPois(), WidgetSchool()
+Cohesion: 0.22
+Nodes (6): viaWidgetHealth(), viaWidgetMap(), WidgetLocation(), WidgetMapillary(), WidgetPois(), WidgetSchool()
 
 ### Community 93 - ".esb-helper.js"
 Cohesion: 0.50
@@ -299,8 +305,32 @@ Nodes (7): APPLY, { Client }, deoverlap(), main(), PHASE_ORDER, pw, RING
 Cohesion: 0.11
 Nodes (20): APPLY, ARGS, fetchOsmSchools(), FORCE_FETCH, fs, haversineKm(), identityKey(), KERICHO_BOX (+12 more)
 
+### Community 100 - "KEDIS — Spatial Intelligence Roadmap (HDX · WorldPop · Sentinel-2 · Buildings · Weather · Satellites)"
+Cohesion: 0.06
+Nodes (32): 0. Executive summary, 10. Risks & fallbacks, 11. Suggested build order rationale, 1. Architecture context — where everything plugs in, 2. Phase 1 — HDX reference layers on the map, 3. Phase 2 — WorldPop population + density heatmap, 4. Phase 3 — Google Open Buildings footprints, 5. Phase 4 — CelesTrak / Space-Track satellite tracking (globe) (+24 more)
+
+### Community 101 - "load_hdx.js"
+Cohesion: 0.21
+Nodes (23): args, boxIntersects(), clipBox(), download(), ensureSource(), geomBbox(), geomCenter(), inBox() (+15 more)
+
+### Community 102 - "worldpop.js"
+Cohesion: 0.24
+Nodes (19): cachedPopulation(), clean(), env(), geojsonAreaKm2(), handler(), inflight, num(), pendingByUnit (+11 more)
+
+### Community 103 - "schools.js"
+Cohesion: 0.23
+Nodes (9): generatePolygonFromBounds(), handler(), deriveBoundsFromSchools(), deoverlapSchools(), handler(), PHASE_ORDER, RING, META (+1 more)
+
+### Community 104 - "enable_postgis.js"
+Cohesion: 0.33
+Nodes (4): { Client }, fs, path, pw
+
+### Community 105 - "live-proxy.mjs"
+Cohesion: 0.33
+Nodes (4): MIME, port, root, server
+
 ## Knowledge Gaps
-- **244 isolated node(s):** `esbuild`, `fs`, `code`, `token`, `CACHE` (+239 more)
+- **286 isolated node(s):** `esbuild`, `fs`, `code`, `token`, `CACHE` (+281 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **27 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -309,15 +339,15 @@ _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `handler()` connect `via-text.js` to `worker.js`?**
   _High betweenness centrality (0.003) - this node is a cross-community bridge._
-- **Why does `verifySession()` connect `worker.js` to `pois.js`, `via-text.js`?**
-  _High betweenness centrality (0.003) - this node is a cross-community bridge._
-- **Why does `handler()` connect `pois.js` to `worker.js`?**
-  _High betweenness centrality (0.001) - this node is a cross-community bridge._
-- **Are the 2 inferred relationships involving `KEDIS 9.8 Upgrade Plan` (e.g. with `KEDIS 9.8 Upgrade Plan (Audit Copy)` and `Spatial View Upgrade Plan — KEDIS Geospatial Module`) actually correct?**
-  _`KEDIS 9.8 Upgrade Plan` has 2 INFERRED edges - model-reasoned connections that need verification._
-- **Are the 2 inferred relationships involving `handler()` (e.g. with `overpassToPoi()` and `photonToPoi()`) actually correct?**
-  _`handler()` has 2 INFERRED edges - model-reasoned connections that need verification._
+- **Why does `verifySession()` connect `worker.js` to `worldpop.js`, `via-text.js`?**
+  _High betweenness centrality (0.002) - this node is a cross-community bridge._
+- **Why does `handler()` connect `worldpop.js` to `worker.js`?**
+  _High betweenness centrality (0.002) - this node is a cross-community bridge._
 - **What connects `esbuild`, `fs`, `code` to the rest of the system?**
-  _244 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _286 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `generate_real_seed.js` be split into smaller, more focused modules?**
   _Cohesion score 0.046511627906976744 - nodes in this community are weakly interconnected._
+- **Should `worker.js` be split into smaller, more focused modules?**
+  _Cohesion score 0.060764587525150904 - nodes in this community are weakly interconnected._
+- **Should `scripts` be split into smaller, more focused modules?**
+  _Cohesion score 0.06060606060606061 - nodes in this community are weakly interconnected._

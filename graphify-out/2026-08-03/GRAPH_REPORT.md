@@ -1,16 +1,16 @@
 # Graph Report - godseye  (2026-08-03)
 
 ## Corpus Check
-- 109 files · ~282,394 words
+- 110 files · ~287,327 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 698 nodes · 878 edges · 100 communities (73 shown, 27 thin omitted)
+- 705 nodes · 897 edges · 100 communities (73 shown, 27 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 19 edges (avg confidence: 0.73)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `4c12b324`
+- Built from commit: `42931d69`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -88,7 +88,7 @@
 - audit_coordinates.js
 
 ## God Nodes (most connected - your core abstractions)
-1. `verifySession()` - 17 edges
+1. `verifySession()` - 19 edges
 2. `tone()` - 14 edges
 3. `KEDIS 9.8 Upgrade Plan` - 14 edges
 4. `executeVIA()` - 11 edges
@@ -129,7 +129,7 @@ Nodes (37): args, byConst, byPhase, CONSTITUENCIES, cRows, DEFAULT_MERGE, FACILI
 
 ### Community 1 - "worker.js"
 Cohesion: 0.07
-Nodes (37): getJwtSecret(), handler(), getJwtSecret(), handler(), getJwtSecret(), handler(), handler(), handler() (+29 more)
+Nodes (43): ensureSchema(), getJwtSecret(), getSession(), handler(), pick(), getJwtSecret(), handler(), getJwtSecret() (+35 more)
 
 ### Community 2 - "scripts"
 Cohesion: 0.06
@@ -173,7 +173,7 @@ Nodes (7): add_header_row(), add_styled_table(), add_table_row(), info_box(), KE
 
 ### Community 12 - "VIA.js"
 Cohesion: 0.20
-Nodes (19): executeVIA(), VIA_SUGGESTED_PROMPTS, VIA_TOOLS, viaConstituencyStats(), viaCornerPos(), viaFetchGeocode(), viaFetchPois(), viaFetchWebInfo() (+11 more)
+Nodes (19): executeVIA(), VIA_SUGGESTED_PROMPTS, VIA_TOOLS, viaConstituencyStats(), viaCornerPos(), viaFetchGeocode(), viaFetchPlaceWebInfo(), viaFetchPois() (+11 more)
 
 ### Community 13 - "scan_new_schools.js"
 Cohesion: 0.21
@@ -312,7 +312,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Why does `handler()` connect `via-text.js` to `worker.js`?**
   _High betweenness centrality (0.003) - this node is a cross-community bridge._
 - **Why does `handler()` connect `pois.js` to `worker.js`?**
-  _High betweenness centrality (0.001) - this node is a cross-community bridge._
+  _High betweenness centrality (0.002) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `KEDIS 9.8 Upgrade Plan` (e.g. with `KEDIS 9.8 Upgrade Plan (Audit Copy)` and `Spatial View Upgrade Plan — KEDIS Geospatial Module`) actually correct?**
   _`KEDIS 9.8 Upgrade Plan` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Are the 2 inferred relationships involving `handler()` (e.g. with `overpassToPoi()` and `photonToPoi()`) actually correct?**
