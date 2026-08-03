@@ -83,11 +83,15 @@ for (const s of SCHOOLS) {
 if (!mismatched) console.log(`  merged const: ${SCHOOLS.length - BASE_COUNT} merged schools match geometry assignment ✓`);
 
 // 4. Merged schools (id > base count) inside Kericho broad county box
+//    Tolerance ±0.002° (~220 m): the generator's de-overlap fans same-compound
+//    phases up to ~160 m, which may nudge a near-edge school a hair outside the
+//    (approximate) county box.
 const merged = SCHOOLS.filter(s => s.id > BASE_COUNT);
 console.log(`  merged:       ${merged.length} newer-source schools (id > ${BASE_COUNT})`);
 const CLAT = [-0.62, 0.05], CLNG = [34.95, 35.68];
+const TOL = 0.002;
 for (const s of merged) {
-  if (!(CLAT[0] <= s.lat && s.lat <= CLAT[1] && CLNG[0] <= s.lng && s.lng <= CLNG[1])) {
+  if (!(CLAT[0] - TOL <= s.lat && s.lat <= CLAT[1] + TOL && CLNG[0] - TOL <= s.lng && s.lng <= CLNG[1] + TOL)) {
     fail(`merged ${s.id} ${s.name} outside Kericho box (${s.lat}, ${s.lng})`);
   }
 }

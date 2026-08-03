@@ -12,7 +12,6 @@
 
     <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
     <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
     <link href="/dist/style.css" rel="stylesheet">
     <script src="/assets/sw-register.js"></script>
     <script src="/assets/install-banner.js"></script>
@@ -57,9 +56,9 @@
 
     @layer components {
         .glass-panel {
-            background: rgba(19,24,39,0.80);
-            backdrop-filter: blur(16px);
-            border: 1px solid rgba(255,255,255,0.05);
+            background: rgba(19,24,39,0.55);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.06);
             border-radius: 12px;
             box-shadow: 0 1px 2px rgba(0,0,0,0.4);
         }
@@ -92,13 +91,8 @@
   }
 })();</script>
     <div id="root"></div>
-    <script type="text/babel" src="components/SchoolTopbar.js"></script>
-    <script type="text/babel" src="components/SchoolHero.js"></script>
-    <script type="text/babel" src="components/SchoolAIAnalysis.js"></script>
-    <script type="text/babel" src="components/SchoolWalkthrough.js"></script>
-    <script type="text/babel" src="components/SchoolInfrastructure.js"></script>
-    <script type="text/babel" src="components/SchoolTimeline.js"></script>
-    <script type="text/babel" src="school-app.js"></script>
+    <!-- Prebuilt bundle: school components + app (esbuild — no runtime Babel) -->
+    <script src="/dist/kedis-school.js"></script>
 <script>
 // ── Service Worker Registration ────────────────────────────
 if ('serviceWorker' in navigator) {

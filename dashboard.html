@@ -30,10 +30,9 @@
     <link rel="icon" href="/assets/192.png" type="image/png" sizes="192x192">
     <link rel="apple-touch-icon" href="/assets/192.png">
 
-    <!-- React + Babel (no-build architecture) -->
+    <!-- React + prebuilt bundles (no runtime Babel — see scripts/build-js.mjs) -->
     <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
     <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-    <script src="https://unpkg.com/@babel/standalone@7/babel.min.js"></script>
 
     <!-- Lucide Icons -->
     <link rel="stylesheet" href="https://unpkg.com/lucide-static@0.516.0/font/lucide.css" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/lucide-static@0.516.0/font/lucide.css';">
@@ -117,9 +116,18 @@
             --text-tertiary: #64748B;
             --text-muted: #475569;
             --shadow-color: rgba(0,0,0,0.5);
-            --glass-bg: rgba(13,17,28,0.75);
-            --glass-border: rgba(255,255,255,0.05);
+            --glass-bg: rgba(13,17,28,0.55);
+            --glass-border: rgba(255,255,255,0.06);
             --map-vignette: rgba(7,16,28,0.45);
+            --clay-bg: linear-gradient(145deg, #1B2337 0%, #101728 100%);
+            --clay-bg-deep: linear-gradient(145deg, #151C2E 0%, #0D1322 100%);
+            --clay-bg-btn: linear-gradient(145deg, #232D47 0%, #161E34 100%);
+            --clay-bg-btn-active: linear-gradient(145deg, #101828 0%, #1A2138 100%);
+            --clay-border: rgba(255,255,255,0.07);
+            --clay-highlight: rgba(255,255,255,0.08);
+            --clay-shadow: 7px 7px 14px rgba(2,6,16,0.65), -4px -4px 12px rgba(255,255,255,0.03);
+            --clay-shadow-sm: 4px 4px 9px rgba(2,6,16,0.55), -2px -2px 7px rgba(255,255,255,0.03);
+            --clay-shadow-pressed: inset 3px 3px 8px rgba(2,6,16,0.6), inset -2px -2px 6px rgba(255,255,255,0.02);
         }
         [data-theme="light"] {
             --surface-deepest: #F1F5F9;
@@ -139,6 +147,15 @@
             --glass-bg: rgba(255,255,255,0.80);
             --glass-border: rgba(0,0,0,0.06);
             --map-vignette: rgba(15,23,42,0.12);
+            --clay-bg: linear-gradient(145deg, #FFFFFF 0%, #E9EDF5 100%);
+            --clay-bg-deep: linear-gradient(145deg, #F0F3F9 0%, #DDE3EE 100%);
+            --clay-bg-btn: linear-gradient(145deg, #FFFFFF 0%, #DFE5F0 100%);
+            --clay-bg-btn-active: linear-gradient(145deg, #C9D2E2 0%, #E7ECF5 100%);
+            --clay-border: rgba(15,23,42,0.08);
+            --clay-highlight: rgba(255,255,255,0.7);
+            --clay-shadow: 7px 7px 14px rgba(15,23,42,0.14), -4px -4px 12px rgba(255,255,255,0.9);
+            --clay-shadow-sm: 4px 4px 9px rgba(15,23,42,0.12), -2px -2px 7px rgba(255,255,255,0.8);
+            --clay-shadow-pressed: inset 3px 3px 8px rgba(15,23,42,0.16), inset -2px -2px 6px rgba(255,255,255,0.6);
         }
         :root {
             --color-primary: #3B82F6;
@@ -192,6 +209,42 @@
             border-radius: var(--radius-lg);
             box-shadow: 0 1px 2px var(--shadow-color), inset 0 1px 0 rgba(255,255,255,0.02);
         }
+        .clay-panel {
+            position: relative;
+            background: var(--clay-bg);
+            border: 1px solid var(--clay-border);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--clay-shadow);
+        }
+        .clay-panel::before {
+            content: '';
+            position: absolute;
+            top: 1px;
+            left: 10%;
+            right: 10%;
+            height: 1px;
+            border-radius: 999px;
+            background: var(--clay-highlight);
+            opacity: 0.35;
+            pointer-events: none;
+        }
+        .clay-btn {
+            background: var(--clay-bg-btn);
+            border: 1px solid var(--clay-border);
+            border-radius: var(--radius-md);
+            box-shadow: var(--clay-shadow-sm);
+            transition: box-shadow 160ms cubic-bezier(0.4, 0, 0.2, 1), transform 160ms cubic-bezier(0.4, 0, 0.2, 1), filter 160ms ease;
+        }
+        .clay-btn:hover { filter: brightness(1.06); }
+        .clay-btn:active {
+            background: var(--clay-bg-btn-active);
+            box-shadow: var(--clay-shadow-pressed);
+            transform: translateY(1px);
+        }
+        .clay-btn-active {
+            background: var(--clay-bg-btn-active);
+            box-shadow: var(--clay-shadow-pressed);
+        }
         .animate-fade-in { animation: fadeIn 0.35s ease-out both; }
         .animate-slide-up { animation: slideUp 0.35s ease-out both; }
         .animate-scale-in { animation: scaleIn 0.25s ease-out both; }
@@ -242,34 +295,8 @@
 
     <div id="root"></div>
 
-    <!-- Immersive dashboard components -->
-    <script type="text/babel" src="components/sharedHooks.js"></script>
-    <script type="text/babel" src="components/SchoolSearch.js"></script>
-    <script type="text/babel" src="components/ImmersiveHeader.js"></script>
-    <script type="text/babel" src="components/FloatingMetrics.js"></script>
-    <script type="text/babel" src="components/ActivityFeed.js"></script>
-    <script type="text/babel" src="components/TranscriptionPanel.js"></script>
-    <script type="text/babel" src="components/MapControls.js"></script>
-    <script type="text/babel" src="components/SchoolPopup.js"></script>
-    <script type="text/babel" src="components/MobileDrawer.js"></script>
-    <script type="text/babel" src="components/ConstituencyCompare.js"></script>
-
-    <!-- 3D Map + VIA (loaded dynamically via SpatialView bridge) -->
-    <script type="text/babel" src="components/SpatialView.js"></script>
-    <script type="text/babel" src="components/SpatialView3D.js"></script>
-    <script type="text/babel" src="components/VIA.js"></script>
-    <script type="text/babel" src="components/intelligence-operations.js"></script>
-    <script type="text/babel" src="components/CommandCenter.js"></script>
-
-    <!-- Main app entry -->
-    <script type="text/babel" src="app.js"></script>
-
-    <!-- Babel fallback -->
-    <script>
-    if (typeof Babel !== 'undefined' && typeof Babel.transformScriptTags === 'function') {
-        setTimeout(function(){ Babel.transformScriptTags(); }, 150);
-    }
-    </script>
+    <!-- Prebuilt bundle: sharedHooks, map components, VIA, CommandCenter, app (esbuild) -->
+    <script src="/dist/kedis-dashboard.js"></script>
 
     <!-- Service Worker -->
     <script>

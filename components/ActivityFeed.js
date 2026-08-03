@@ -1,10 +1,13 @@
 /* KEDIS Activity Feed — right-side glass panel with alerts and AI insights */
 const { useState, useMemo } = React;
 
-function ActivityFeed({ schools = [], onSelectSchool }) {
-  const [expanded, setExpanded] = useState(true);
+function ActivityFeed({ schools = [], onSelectSchool, minimized = false }) {
+  const [expanded, setExpanded] = useState(!minimized);
   const [filter, setFilter] = useState('all');
   const feed = useActivityFeed(schools);
+
+  /* VIA manage_widgets minimize/maximize drive this panel's collapsed state */
+  React.useEffect(() => setExpanded(!minimized), [minimized]);
 
   const filtered = useMemo(() => {
     if (filter === 'all') return feed;
@@ -28,8 +31,7 @@ function ActivityFeed({ schools = [], onSelectSchool }) {
 
   return (
     <div className="hidden sm:block fixed right-3 sm:right-4 top-16 sm:top-20 z-[50] w-[260px] sm:w-[280px] pointer-events-auto">
-      <div className="glass-panel rounded-2xl shadow-2xl overflow-hidden transition-all duration-300"
-           style={{ boxShadow: '0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.02)' }}>
+      <div className="clay-panel overflow-hidden transition-all duration-300">
 
         {/* Header */}
         <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-surface-border-divider">
@@ -60,10 +62,10 @@ function ActivityFeed({ schools = [], onSelectSchool }) {
                 { key: 'success', label: 'Top' },
               ].map(tab => (
                 <button key={tab.key} onClick={() => setFilter(tab.key)}
-                  className={`px-2 py-1 rounded-lg text-[9px] font-semibold whitespace-nowrap transition-all ${
+                  className={`clay-btn px-2 py-1 rounded-lg text-[9px] font-semibold whitespace-nowrap transition-all ${
                     filter === tab.key
-                      ? 'bg-blue-500/20 text-blue-300 border border-blue-500/30'
-                      : 'text-slate-500 hover:text-slate-300 hover:bg-white/5 border border-transparent'
+                      ? 'clay-btn-active bg-blue-500/20 text-blue-300 border border-blue-500/30'
+                      : 'text-slate-400 hover:text-white border border-transparent'
                   }`}>
                   {tab.label}
                   {counts[tab.key] > 0 && (

@@ -64,11 +64,17 @@ function App() {
   const [error, setError] = useState(null);
   const [selected, setSelected] = useState(null);
   const [mode, setMode] = useState('health');
-  const [terrain, setTerrain] = useState(true);
+  const [terrain, setTerrain] = useState(false);
   const [pitch, setPitch] = useState(50);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
+
+  /* VIA whiteboard panels: null = default panel; set = VIA widget (sticky until reset/reload) */
+  const [widgets, setWidgets] = useState({ left: null, right: null });
+  /* VIA widget visibility: null = default; { hidden?, minimized? } per side (kedis-widget-control) */
+  const [widgetState, setWidgetState] = useState({ left: null, right: null });
+  const [locationStatus, setLocationStatus] = useState('idle'); // idle | locating | enabled | error
 
   const getInitialTheme = () => { try { return localStorage.getItem('kedis-theme') || 'dark'; } catch { return 'dark'; } };
   const [theme, setTheme] = useState(getInitialTheme);
@@ -83,7 +89,7 @@ function App() {
 
   /* Fetch school data */
   useEffect(() => {
-    fetch(`${window.KEDIS_API_BASE || ''}/api/schools`, {
+    fetch(`${window.KEDIS_API_BASE || ''}/api/schools?view=map`, {
       credentials: 'include',
       headers: { ...(window.kedisAuthHeaders ? window.kedisAuthHeaders() : {}) }
     })
@@ -101,6 +107,82 @@ function App() {
     window.addEventListener('kedis-select-school', handler);
     return () => window.removeEventListener('kedis-select-school', handler);
   }, [data]);
+
+  /* VIA whiteboard event bus: kedis-widget-update → panel content (sticky until reset) */
+  useEffect(() => {
+    const handler = e => {
+      const d = e.detail || {};
+      const panel = d.panel === 'right' ? 'right' : 'left';
+      const content = d.content;
+      if (!content || typeof content !== 'object') return;
+      setWidgets(w => ({ ...w, [panel]: content }));
+    };
+    window.addEventListener('kedis-widget-update', handler);
+    return () => window.removeEventListener('kedis-widget-update', handler);
+  }, []);
+
+  /* VIA widget-control bus: manage_widgets tool → minimize/maximize/hide/show/reset the
+   * left (metrics) and right (feed) floating panels. 'via'/'all'/'none' sweeps are
+   * handled inside VIAImpl for her own panel. */
+  useEffect(() => {
+    const handler = e => {
+      const d = e.detail || {};
+      const target = String(d.target || 'all').toLowerCase();
+      const action = String(d.action || 'toggle').toLowerCase();
+      const apply = (prev, side) => {
+        const cur = prev[side] || {};
+        switch (action) {
+          case 'minimize': return { ...prev, [side]: { hidden: cur.hidden, minimized: true } };
+          case 'maximize': return { ...prev, [side]: { hidden: false, minimized: false } };
+          case 'toggle': return { ...prev, [side]: { hidden: false, minimized: !cur.minimized } };
+          case 'hide': return { ...prev, [side]: { hidden: true, minimized: cur.minimized } };
+          case 'show': return { ...prev, [side]: { hidden: false, minimized: cur.minimized } };
+          case 'reset': return { ...prev, [side]: null };
+          default: return prev;
+        }
+      };
+      setWidgetState(prev => {
+        if (action === 'reset') return { left: null, right: null };
+        let next = { ...prev };
+        if (target === 'metrics' || target === 'left') next = apply(next, 'left');
+        if (target === 'feed' || target === 'right') next = apply(next, 'right');
+        if (target === 'both' || target === 'all' || target === 'none') {
+          next = apply(next, 'left');
+          next = apply(next, 'right');
+        }
+        return next;
+      });
+    };
+    window.addEventListener('kedis-widget-control', handler);
+    return () => window.removeEventListener('kedis-widget-control', handler);
+  }, []);
+
+  /* On-demand geolocation — never auto-prompts; driven by the header crosshair button */
+  const handleLocationClick = useCallback(() => {
+    const map = window.kedisMapController || window.godseyeMapController;
+    if (window.kedisUserLocation) {
+      map?.clearUserLocation?.();
+      setLocationStatus('idle');
+      return;
+    }
+    if (!navigator.geolocation) { setLocationStatus('error'); return; }
+    setLocationStatus('locating');
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        const r = map?.setUserLocation?.({ lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy });
+        setLocationStatus(r?.ok ? 'enabled' : 'error');
+      },
+      () => setLocationStatus('error'),
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 }
+    );
+  }, []);
+
+  /* Sync location status if VIA turns the dot on/off via controller */
+  useEffect(() => {
+    const h = () => setLocationStatus(window.kedisUserLocation ? 'enabled' : 'idle');
+    window.addEventListener('kedis-via-response', h);
+    return () => window.removeEventListener('kedis-via-response', h);
+  }, []);
 
   /* Map mode sync */
   useEffect(() => {
@@ -202,8 +284,6 @@ function App() {
 
       {/* ── Desktop Floating Panels ──────────────────────────────── */}
 
-n      {/* School Search */}
-      <SchoolSearch schools={schools} onSelectSchool={handleSelectSchool} />
       {/* Floating Header */}
       <ImmersiveHeader
         stats={{ schools: schools.length, students: totalStudents, critical: criticalCount }}
@@ -213,21 +293,37 @@ n      {/* School Search */}
         onSettings={() => setSettingsOpen(true)}
         onToggleSidebar={() => setSidebarOpen(o => !o)}
         sidebarOpen={sidebarOpen}
+        locationStatus={locationStatus}
+        onLocationClick={handleLocationClick}
       />
 
-      {/* Floating Metrics Panel (left) — desktop only */}
-      <FloatingMetrics
-        schools={schools}
-        nationalBenchmarkRatio={nationalBenchmarkRatio}
-        mode={mode}
-        onModeChange={setMode}
-      />
+      {/* Floating Metrics Panel (left) — desktop only; VIA can replace or hide/minimize it */}
+      {!widgetState.left?.hidden && (
+        widgets.left ? (
+          <VIAWidgetPanel side="left" content={widgets.left} minimized={widgetState.left?.minimized} onReset={() => setWidgets(w => ({ ...w, left: null }))} />
+        ) : (
+          <FloatingMetrics
+            schools={schools}
+            nationalBenchmarkRatio={nationalBenchmarkRatio}
+            mode={mode}
+            onModeChange={setMode}
+            minimized={widgetState.left?.minimized}
+          />
+        )
+      )}
 
-      {/* Activity Feed (right) — desktop only */}
-      <ActivityFeed
-        schools={schools}
-        onSelectSchool={handleSelectSchool}
-      />
+      {/* Activity Feed (right) — desktop only; VIA can replace or hide/minimize it */}
+      {!widgetState.right?.hidden && (
+        widgets.right ? (
+          <VIAWidgetPanel side="right" content={widgets.right} minimized={widgetState.right?.minimized} onReset={() => setWidgets(w => ({ ...w, right: null }))} />
+        ) : (
+          <ActivityFeed
+            schools={schools}
+            onSelectSchool={handleSelectSchool}
+            minimized={widgetState.right?.minimized}
+          />
+        )
+      )}
 
       {/* Transcription Panel (right, below feed) — desktop only */}
       {/* REMOVED Aug 2026 — VIA renders its own single chat panel; this was the duplicate overlapping mount */}
@@ -271,6 +367,7 @@ n      {/* School Search */}
         schools={schools}
         constituencies={constituencies}
         currentView="spatial_view"
+        selectedSchool={selected}
         onNavigate={() => {}}
       />
 

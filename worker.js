@@ -14,9 +14,10 @@ import authLogoutHandler from './api/auth/logout.js';
 import authMeHandler from './api/auth/me.js';
 import authSetupHandler from './api/auth/setup.js';
 import authUsersHandler from './api/auth/users.js';
-import geminiTokenHandler from './api/gemini-token.js';
 import viaTextHandler from './api/via-text.js';
 import schoolWebInfoHandler from './api/school-web-info.js';
+import poisHandler from './api/pois.js';
+import geocodeHandler from './api/geocode.js';
 
 const ROUTES = [
   { path: '/api/schools', handler: schoolsHandler },
@@ -32,9 +33,10 @@ const ROUTES = [
   { path: '/api/auth/me', handler: authMeHandler },
   { path: '/api/auth/setup', handler: authSetupHandler },
   { path: '/api/auth/users', handler: authUsersHandler },
-  { path: '/api/gemini-token', handler: geminiTokenHandler },
   { path: '/api/via-text', handler: viaTextHandler },
   { path: '/api/school-web-info', handler: schoolWebInfoHandler },
+  { path: '/api/pois', handler: poisHandler },
+  { path: '/api/geocode', handler: geocodeHandler },
 ];
 
 function createReqAdapter(request, urlObj) {
@@ -61,6 +63,8 @@ function createResAdapter() {
   const responseHeaders = {};
   let bodySent = false;
   let pendingBody = null;
+  let streamController = null; // engaged once res.write() is called → streaming mode
+  const encoder = new TextEncoder();
 
   const res = {
     status(code) {
@@ -70,6 +74,21 @@ function createResAdapter() {
     setHeader(key, value) {
       responseHeaders[key] = value;
       return res;
+    },
+    writeHead(status, headers) {
+      statusCode = status;
+      if (headers) Object.assign(responseHeaders, headers);
+      return res;
+    },
+    write(chunk) {
+      if (!streamController) {
+        const readable = new ReadableStream({ start(c) { streamController = c; } });
+        res._stream = { readable, headers: responseHeaders, status: statusCode }; // live refs — later writeHead/setHeader calls still apply
+        bodySent = true;
+        res._bodySent = true;
+      }
+      streamController.enqueue(encoder.encode(String(chunk)));
+      return true;
     },
     json(data) {
       if (bodySent) return;
@@ -94,6 +113,11 @@ function createResAdapter() {
       res._bodySent = true;
     },
     end(data) {
+      if (streamController) {
+        if (data !== undefined) streamController.enqueue(encoder.encode(String(data)));
+        streamController.close();
+        return;
+      }
       if (bodySent) return;
       if (data !== undefined) {
         pendingBody = data;
@@ -217,6 +241,19 @@ export default {
       return new Response(JSON.stringify(errorBody), {
         status,
         headers: { 'Content-Type': 'application/json', ...corsHeaders },
+      });
+    }
+
+    // Streaming mode: handler called res.writeHead/res.write/res.end — return the
+    // ReadableStream as the response body (used by VIA SSE streaming).
+    if (res._stream) {
+      const mergedHeaders = new Headers(res._stream.headers || {});
+      for (const [k, v] of Object.entries(corsHeaders)) {
+        mergedHeaders.set(k, v);
+      }
+      return new Response(res._stream.readable, {
+        status: res._stream.status || 200,
+        headers: mergedHeaders,
       });
     }
 

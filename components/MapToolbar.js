@@ -52,7 +52,7 @@ function MapToolbar({
   ];
 
   const toolBtn = (extra = '') =>
-    `w-11 h-11 bg-surface-base/90 backdrop-blur-md border border-surface-border-medium rounded-xl flex items-center justify-center text-text-tertiary hover:text-text-primary hover:bg-surface-hover transition-all shadow-lg touch-target ${extra}`;
+    `w-11 h-11 bg-surface-base/70 backdrop-blur-xl border border-surface-border-medium rounded-xl flex items-center justify-center text-text-tertiary hover:text-text-primary hover:bg-surface-hover transition-all shadow-lg touch-target ${extra}`;
 
   // On mobile the toolbar is a horizontal scrollable bar at the bottom;
   // on desktop it stays a vertical stack at top-left.
@@ -131,10 +131,10 @@ function MapToolbar({
 
         {/* Measure */}
         <button onClick={onMeasureToggle}
-          className={`w-11 h-11 backdrop-blur-md border rounded-xl flex items-center justify-center transition-all shadow-lg touch-target ${
+          className={`w-11 h-11 backdrop-blur-xl border rounded-xl flex items-center justify-center transition-all shadow-lg touch-target ${
             measuring
               ? 'bg-brand-blue/20 border-brand-blue/40 text-brand-blue'
-              : 'bg-surface-base/90 border-surface-border-medium text-text-tertiary hover:text-text-primary hover:bg-surface-hover'
+              : 'bg-surface-base/70 border-surface-border-medium text-text-tertiary hover:text-text-primary hover:bg-surface-hover'
           }`}
           title={measuring ? 'Stop measuring' : 'Measure distance'} aria-label={measuring ? 'Stop measuring' : 'Measure distance'}>
           <i className="icon-ruler text-sm"></i>
@@ -155,7 +155,7 @@ function MapToolbar({
       </div>
 
       {/* Mobile: horizontal bottom bar */}
-      <div className="sm:hidden fixed bottom-0 left-0 right-0 z-[1000] flex items-center gap-1.5 bg-surface-base/95 backdrop-blur-md border-t border-surface-border py-2.5 px-3 overflow-x-auto scrollbar-thin">
+      <div className="sm:hidden fixed bottom-0 left-0 right-0 z-[1000] flex items-center gap-1.5 bg-surface-base/70 backdrop-blur-xl border-t border-surface-border py-2.5 px-3 overflow-x-auto scrollbar-thin">
         <button onClick={onSearchToggle} className={toolBtn()} title="Search" aria-label="Search map">
           <i className="icon-search text-sm"></i>
         </button>
@@ -216,10 +216,10 @@ function MapToolbar({
           )}
         </div>
         <button onClick={onMeasureToggle}
-          className={`w-11 h-11 backdrop-blur-md border rounded-xl flex items-center justify-center transition-all shadow-lg touch-target ${
+          className={`w-11 h-11 backdrop-blur-xl border rounded-xl flex items-center justify-center transition-all shadow-lg touch-target ${
             measuring
               ? 'bg-brand-blue/20 border-brand-blue/40 text-brand-blue'
-              : 'bg-surface-base/90 border-surface-border-medium text-text-tertiary hover:text-text-primary hover:bg-surface-hover'
+              : 'bg-surface-base/70 border-surface-border-medium text-text-tertiary hover:text-text-primary hover:bg-surface-hover'
           }`}
           title={measuring ? 'Stop measuring' : 'Measure distance'} aria-label={measuring ? 'Stop measuring' : 'Measure distance'}>
           <i className="icon-ruler text-sm"></i>

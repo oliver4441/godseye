@@ -281,6 +281,35 @@ const seeded = schools.map((s, idx) => {
   return { ...s, id: idx + 1, health, score, facilities, capacity };
 });
 
+/* ── De-overlap colocated schools (same compound, multiple phases) ──────
+ * Census phases share identical coordinates, stacking pins. Fan exact
+ * duplicates out deterministically (ECDE keeps the center, others ring out)
+ * so every school renders as its own selectable pin. Idempotent: only exact
+ * duplicates are moved. Mirrors deoverlapSchools() in api/schools.js. */
+const PHASE_ORDER = { ECDE: 0, Primary: 1, Secondary: 2, 'Adult Education': 3, College: 4, Polytechnic: 5, 'Non-Formal': 6 };
+const RING = [[0,0],[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[-1,-1],[1,-1],[2,0],[0,2],[-2,0],[0,-2]];
+(function deoverlapSeeded() {
+  const groups = new Map();
+  seeded.forEach(s => {
+    const key = s.lat.toFixed(6) + ',' + s.lng.toFixed(6);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(s);
+  });
+  groups.forEach(group => {
+    if (group.length < 2) return;
+    group.sort((a, b) => (PHASE_ORDER[a.phase] ?? 9) - (PHASE_ORDER[b.phase] ?? 9) || a.id - b.id);
+    const baseLat = group[0].lat, baseLng = group[0].lng;
+    group.forEach((s, i) => {
+      if (i === 0) return;
+      const [dx, dy] = RING[i % RING.length];
+      const ring = Math.floor(i / RING.length);
+      const scale = 0.0004 * (ring + 1);
+      s.lat = +(baseLat + dy * scale).toFixed(6);
+      s.lng = +(baseLng + dx * scale).toFixed(6);
+    });
+  });
+})();
+
 /* ── Build SQL ── */
 const esc = (v) => String(v).replace(/'/g, "''");
 const linesOut = [];

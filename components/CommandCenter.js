@@ -90,6 +90,27 @@ function CommandCenter({ schools = [], constituencies = [] }) {
     if (open) setTimeout(() => inputRef.current?.focus(), 30);
   }, [open]);
 
+  /* Focus trap: keep Tab/Shift+Tab cycling inside the palette while open */
+  useEffect(() => {
+    if (!open) return;
+    const onTab = e => {
+      if (e.key !== 'Tab') return;
+      const panel = listRef.current?.closest('[role="dialog"]') || document.querySelector('[role="dialog"]');
+      if (!panel) return;
+      const focusables = panel.querySelectorAll('button, input, [href], [tabindex]:not([tabindex="-1"])');
+      if (!focusables.length) return;
+      const first = focusables[0], last = focusables[focusables.length - 1];
+      const active = document.activeElement;
+      if (e.shiftKey) {
+        if (active === first || !panel.contains(active)) { e.preventDefault(); last.focus(); }
+      } else if (active === last || !panel.contains(active)) {
+        e.preventDefault(); first.focus();
+      }
+    };
+    document.addEventListener('keydown', onTab, true);
+    return () => document.removeEventListener('keydown', onTab, true);
+  }, [open]);
+
   /* Result bus — normalize string and object payloads */
   useEffect(() => {
     const onResult = e => {

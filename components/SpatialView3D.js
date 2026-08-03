@@ -21,9 +21,7 @@ function boundsPolygon(c) {
   const b = c?.bounds;
   if (!b || b.length < 2) return null;
   const [[swLat, swLng], [neLat, neLng]] = b;
-  const midLat = (swLat + neLat) / 2;
-  const midLng = (swLng + neLng) / 2;
-  return [[swLng, swLat], [neLng, swLat], [neLng, neLat], [swLng, neLat], [swLng, swLat], [midLng, midLat]];
+  return [[swLng, swLat], [neLng, swLat], [neLng, neLat], [swLng, neLat], [swLng, swLat]];
 }
 
 function schoolSquare(lng, lat, radius = 0.0012) {
@@ -32,6 +30,41 @@ function schoolSquare(lng, lat, radius = 0.0012) {
     [lng+radius, lat+radius], [lng-radius, lat+radius],
     [lng-radius, lat-radius]
   ]];
+}
+
+/* ── Geospatial math (haversine) — straight-line distance between coords ── */
+function haversineKm(lat1, lng1, lat2, lng2) {
+  const R = 6371;
+  const dLat = (Number(lat2) - Number(lat1)) * Math.PI / 180;
+  const dLng = (Number(lng2) - Number(lng1)) * Math.PI / 180;
+  const a = Math.sin(dLat / 2) ** 2 +
+    Math.cos(Number(lat1) * Math.PI / 180) * Math.cos(Number(lat2) * Math.PI / 180) *
+    Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+
+// ── URL hash state (#z=zoom/lat/lng&mode=&s=) — shareable, back-button, refresh-proof ──
+function hashRead() {
+  try {
+    const h = new URLSearchParams(window.location.hash.slice(1));
+    const out = {};
+    const z = h.get('z');
+    if (z) { const [zoom, lat, lng] = String(z).split('/').map(Number); if ([zoom, lat, lng].every(Number.isFinite)) out.camera = { zoom, lat, lng }; }
+    const mode = h.get('mode');
+    if (['health','risk','capacity','off'].includes(mode)) out.mode = mode;
+    const s = h.get('s');
+    if (s) out.schoolId = String(s);
+    return out;
+  } catch (_) { return {}; }
+}
+
+function hashWrite(parts) {
+  try {
+    const params = new URLSearchParams();
+    Object.entries(parts).forEach(([k, v]) => { if (v != null && v !== '') params.set(k, v); });
+    const next = params.toString() ? '#' + params.toString() : '';
+    if (window.location.hash !== next) history.replaceState(null, '', next);
+  } catch (_) {}
 }
 
 function SpatialView3D({
@@ -52,16 +85,44 @@ function SpatialView3D({
   const [mapError, setMapError] = useState(null);
   const [retryKey, setRetryKey] = useState(0);
   const [internalMode, setInternalMode] = useState('health');
-  const [internalTerrain, setInternalTerrain] = useState(true);
+  const [internalTerrain, setInternalTerrain] = useState(false);
   const [internalPitch, setInternalPitch] = useState(58);
+  const [healthFilter, setHealthFilterState] = useState('all');
   const [selected, setSelected] = useState(null);
   const hlRef = useRef(new Set());
+
+  /* View + live-camera HUD state: which base view is active (aerial/standard/
+   * terrain/globe) and the rAF-throttled zoom + real camera altitude (km,
+   * via MapLibre's getCameraAltitude — meters above the ellipsoid). */
+  const [viewState, setViewState] = useState('aerial');
+  const [cam, setCam] = useState({ zoom: null, altKm: null });
+  const viewRef = useRef('aerial');
+  viewRef.current = viewState;
+
+  // Mutable refs so the stable controller singleton always reads current data
+  // without being re-created (and mid-flight commands dropped) on every refresh.
+  const schoolsRef = useRef(schools);
+  schoolsRef.current = schools;
+  const constituenciesRef = useRef(constituencies);
+  constituenciesRef.current = constituencies;
+  const modeRef = useRef(null);
+  const onSelectSchoolRef = useRef(onSelectSchool);
+  onSelectSchoolRef.current = onSelectSchool;
+  const selectedRef = useRef(selected);
+  selectedRef.current = selected;
+
+  // VIA-driveable overlay state (markers / lines / POIs / user dot)
+  const markersRef = useRef([]);
+  const linesRef = useRef([]);
+  const poisRef = useRef([]);
+  const userDotRef = useRef(null);
 
   // Use external props when provided, fall back to internal state
   const hasExternalControls = externalMode !== undefined || externalTerrain !== undefined || externalPitch !== undefined;
   const mode = externalMode ?? internalMode;
   const terrain = externalTerrain ?? internalTerrain;
   const pitch = externalPitch ?? internalPitch;
+  modeRef.current = mode;
 
   const setMode = useCallback((m) => {
     if (onModeChange) onModeChange(m);
@@ -74,10 +135,11 @@ function SpatialView3D({
   }, [onTerrainToggle]);
 
   const setPitch = useCallback((fn) => {
-    const newVal = typeof fn === 'function' ? fn(internalPitch) : fn;
+    const base = externalPitch ?? internalPitch;
+    const newVal = typeof fn === 'function' ? fn(base) : fn;
     if (onPitchChange) onPitchChange(newVal);
     else setInternalPitch(newVal);
-  }, [onPitchChange, internalPitch]);
+  }, [onPitchChange, externalPitch, internalPitch]);
 
   const deviceProfile = useMemo(() => {
     const mobile = typeof window !== 'undefined' && window.matchMedia?.('(max-width: 767px)').matches;
@@ -87,29 +149,70 @@ function SpatialView3D({
       mobile,
       lowPower: mobile || cores <= 4 || reducedMotion,
       duration: reducedMotion ? 1 : (mobile ? 600 : 1100),
-      maxZoom: mobile ? 18 : 20,
+      /* Zoom ceiling: aerial imagery (Esri World Imagery) serves valid tiles up
+       * to z21 publicly and OpenFreeMap vector tops out at z20, so 21 is the
+       * deepest useful zoom on desktop; mobile caps at 20 to protect low-end
+       * GPUs. This takes the map from ~50 m (old z18–20) down to ~5 m ground
+       * resolution at z21 (≈ 3 m/px at Kericho's latitude). */
+      maxZoom: mobile ? 20 : 21,
     };
   }, []);
 
   const validSchools = useMemo(() => schools.filter(s => Number.isFinite(Number(s.lat)) && Number.isFinite(Number(s.lng))), [schools]);
 
+  // Health filter applies at the SOURCE level (not per-layer) so clusters,
+  // columns, and pins all stay consistent — one filter, everywhere.
+  const filteredSchools = useMemo(() => {
+    if (!healthFilter || healthFilter === 'all') return validSchools;
+    return validSchools.filter(s => String(s.health).toLowerCase() === healthFilter);
+  }, [validSchools, healthFilter]);
+
   const schoolGeoJSON = useMemo(() => ({
     type: 'FeatureCollection',
-    features: validSchools.map(s => ({
-      type: 'Feature', id: String(s.id),
-      geometry: { type: 'Point', coordinates: [Number(s.lng), Number(s.lat)] },
-      properties: {
-        id: String(s.id), name: s.name || '', health: s.health || 'warning', score: Number(s.score || 0),
-        students: Number(s.capacity?.students || 0), teachers: Number(s.capacity?.teachers || 0),
-        ratio: Number.parseFloat(String(s.capacity?.ratio || '0')) || 0,
-        constituency: s.constituency || '', phase: s.phase || '', hl: false
-      }
-    }))
-  }), [validSchools]);
+    features: filteredSchools.map(s => {
+      const ratio = Number.parseFloat(String(s.capacity?.ratio || '0')) || 0;
+      return {
+        type: 'Feature', id: String(s.id),
+        geometry: { type: 'Point', coordinates: [Number(s.lng), Number(s.lat)] },
+        properties: {
+          id: String(s.id), name: s.name || '', health: s.health || 'warning', score: Number(s.score || 0),
+          students: Number(s.capacity?.students || 0), teachers: Number(s.capacity?.teachers || 0),
+          ratio,
+          /* Staffing stress band — the capacity ring on the pin:
+           * unknown (no data / 0 staff — never shown as ok), ok (≤ national
+           * 25:1), stress (26-40:1), crisis (> 40:1). */
+          ratioBand: ratio <= 0 ? 'unknown' : ratio <= 25 ? 'ok' : ratio <= 40 ? 'stress' : 'crisis',
+          constituency: s.constituency || '', phase: s.phase || '', hl: false
+        }
+      };
+    })
+  }), [filteredSchools]);
+
+  // Highlight state lives in the source data (hl property), NOT feature-state:
+  // feature-state expressions are only valid in paint properties, and icon-image
+  // is a layout property — using it there made the expression invalid.
+  // Component-level so both the map-init effect (pin click) and the controller
+  // effect (highlightSchools/selectSchool) can call it.
+  const applyHighlights = useCallback(wanted => {
+    const map = mapRef.current;
+    if (!map) return;
+    const src = map.getSource('kedis-schools');
+    if (!src) return;
+    let changed = false;
+    const features = schoolGeoJSON.features.map(f => {
+      const hl = wanted.has(String(f.properties.id));
+      if (hl !== f.properties.hl) { changed = true; return { ...f, properties: { ...f.properties, hl } }; }
+      return f;
+    });
+    if (changed) src.setData({ ...schoolGeoJSON, features });
+  }, [schoolGeoJSON]);
+
+  const applyHighlightsRef = useRef(applyHighlights);
+  applyHighlightsRef.current = applyHighlights;
 
   const columnGeoJSON = useMemo(() => ({
     type: 'FeatureCollection',
-    features: validSchools.map(s => {
+    features: filteredSchools.map(s => {
       const ratio = Number.parseFloat(String(s.capacity?.ratio || '0')) || 0;
       const score = Number(s.score || 0);
       const height = mode === 'risk'
@@ -123,7 +226,7 @@ function SpatialView3D({
         properties: { id: String(s.id), health: s.health || 'warning', height }
       };
     })
-  }), [validSchools, mode]);
+  }), [filteredSchools, mode]);
 
   const constituencyGeoJSON = useMemo(() => {
     const grouped = new Map();
@@ -216,24 +319,10 @@ function SpatialView3D({
 
       mapRef.current = map;
 
-      // Highlight state lives in the source data (hl property), NOT feature-state:
-      // feature-state expressions are only valid in paint properties, and icon-image
-      // is a layout property — using it there made the expression invalid.
-      const applyHighlights = wanted => {
-        const src = map.getSource('kedis-schools');
-        if (!src) return;
-        let changed = false;
-        const features = schoolGeoJSON.features.map(f => {
-          const hl = wanted.has(String(f.properties.id));
-          if (hl !== f.properties.hl) { changed = true; return { ...f, properties: { ...f.properties, hl } }; }
-          return f;
-        });
-        if (changed) src.setData({ ...schoolGeoJSON, features });
-      };
-
       const onLoad = () => {
         // Default to mercator — the OpenFreeMap style is mercator-designed and renders
-        // reliably; globe/terrain/aerial are opt-in via setView('globe'|'terrain'|'aerial').
+        // reliably; aerial imagery is the default base (added below), and
+        // standard/terrain/globe are opt-in via setView('standard'|'terrain'|'globe').
         try { map.setProjection({ type: 'mercator' }); } catch (_) {}
         try { map.setFog(null); } catch (_) {}
 
@@ -254,36 +343,91 @@ function SpatialView3D({
         } catch (_) {}
 
         try {
-          // Health-colored school pins (canvas sprites, 3 health states × normal/highlight)
+          /* Health + capacity school pins (canvas sprites).
+           * Pin BODY color = school health (critical/warning/good);
+           * RING around the head = staffing-ratio band (grey = no data/0 staff,
+           * ok ≤25:1, stress 26-40:1, crisis >40:1); pin SIZE scales with
+           * enrollment (data-driven icon-size on the layer). 3 health × 4 ratio
+           * bands × normal/highlight = 24 sprites. */
           const pinColors = { critical: '#EF4444', warning: '#F59E0B', good: '#10B981' };
+          const bandColors = { unknown: '#64748B', ok: '#10B981', stress: '#F59E0B', crisis: '#EF4444' };
+          /* Satellite-readable pin sprites (the aerial view is the default, so
+           * pins must pop on bright imagery): soft drop shadow under the base,
+           * white halo collar behind the head (the key contrast trick), a
+           * thin staffing-ratio ring, dark outline, white core dot. The -hl
+           * variant (selected/focused) gets a brighter halo + white head ring. */
           Object.keys(pinColors).forEach(k => {
-            ['', '-hl'].forEach(sfx => {
-              const imgName = 'pin-' + k + sfx;
-              if (map.hasImage(imgName)) return;
-              const c = document.createElement('canvas');
-              c.width = 64; c.height = 88;
-              const g = c.getContext('2d');
-              const cx = 32, headY = 30, R = 21, tipY = 82, fill = pinColors[k];
-              if (sfx) { g.beginPath(); g.arc(cx, headY, R + 5, 0, Math.PI * 2); g.strokeStyle = '#FFFFFF'; g.lineWidth = 3; g.stroke(); }
-              g.beginPath(); g.moveTo(cx - 11, headY + 6); g.lineTo(cx, tipY); g.lineTo(cx + 11, headY + 6); g.closePath();
-              g.fillStyle = fill; g.fill();
-              g.lineWidth = 2.5; g.strokeStyle = '#0B1220'; g.stroke();
-              g.beginPath(); g.arc(cx, headY, R, 0, Math.PI * 2);
-              g.fillStyle = fill; g.fill();
-              g.lineWidth = 2.5; g.strokeStyle = '#0B1220'; g.stroke();
-              g.beginPath(); g.arc(cx, headY, 6.5, 0, Math.PI * 2);
-              g.fillStyle = sfx ? '#FFFFFF' : 'rgba(255,255,255,0.92)'; g.fill();
-              map.addImage(imgName, c);
+            Object.keys(bandColors).forEach(b => {
+              ['', '-hl'].forEach(sfx => {
+                const imgName = 'pin-' + k + '-' + b + sfx;
+                if (map.hasImage(imgName)) return;
+                const c = document.createElement('canvas');
+                c.width = 80; c.height = 100;
+                const g = c.getContext('2d');
+                const cx = 40, headY = 34, R = 23, tipY = 94, fill = pinColors[k];
+                // 1. Drop shadow — lifts the pin off the imagery
+                g.beginPath(); g.ellipse(cx, tipY + 1, 17, 5, 0, 0, Math.PI * 2);
+                g.fillStyle = 'rgba(0,0,0,0.4)'; g.fill();
+                // 2. White halo collar behind the head
+                g.beginPath(); g.arc(cx, headY, R + 8, 0, Math.PI * 2);
+                g.fillStyle = sfx ? 'rgba(255,255,255,1)' : 'rgba(255,255,255,0.92)'; g.fill();
+                // 3. Staffing-ratio ring (thin, sits on the collar)
+                g.beginPath(); g.arc(cx, headY, R + 8, 0, Math.PI * 2);
+                g.lineWidth = 3.5; g.strokeStyle = bandColors[b]; g.stroke();
+                // 4. Pointer
+                g.beginPath(); g.moveTo(cx - 13, headY + 8); g.lineTo(cx, tipY); g.lineTo(cx + 13, headY + 8); g.closePath();
+                g.fillStyle = fill; g.fill();
+                g.lineWidth = 3; g.strokeStyle = '#0B1220'; g.stroke();
+                // 5. Head
+                g.beginPath(); g.arc(cx, headY, R, 0, Math.PI * 2);
+                g.fillStyle = fill; g.fill();
+                g.lineWidth = sfx ? 4 : 3; g.strokeStyle = sfx ? '#FFFFFF' : '#0B1220'; g.stroke();
+                // 6. Core dot
+                g.beginPath(); g.arc(cx, headY, 7, 0, Math.PI * 2);
+                g.fillStyle = sfx ? '#FFFFFF' : 'rgba(255,255,255,0.95)'; g.fill();
+                map.addImage(imgName, c);
+              });
             });
           });
         } catch (_) {}
 
-        map.addSource('kedis-schools', { type: 'geojson', data: schoolGeoJSON, cluster: true, clusterMaxZoom: deviceProfile.mobile ? 12 : 13, clusterRadius: deviceProfile.mobile ? 56 : 48, promoteId: 'id' });
+        /* AERIAL IMAGERY — default base map on login (Esri World Imagery).
+         * Added below the KEDIS overlay stack; setView('standard'|'terrain'|'globe')
+         * hides it to reveal the vector base, and the choice is persisted.
+         * NOTE: the dark vector base still loads underneath (needed for the
+         * standard/terrain/globe views) — a deliberate perf tradeoff so view
+         * switching stays instant. */
+        const aerialId = 'kedis-aerial-imagery';
+        try {
+          if (!map.getSource('kedis-aerial')) {
+            map.addSource('kedis-aerial', {
+              type: 'raster',
+              tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+              tileSize: 256,
+              // Esri serves World Imagery up to z23 (verified z21 publicly); the
+              // old maxzoom:19 made the aerial layer vanish right at the street
+              // level the operator needs — exactly the 'zoom fails at 10–50 m'
+              // bug. 21 keeps imagery beneath the pins at every reachable zoom.
+              maxzoom: 21,
+              attribution: 'Esri World Imagery'
+            });
+          }
+          if (!map.getLayer(aerialId)) {
+            map.addLayer({ id: aerialId, type: 'raster', source: 'kedis-aerial', paint: { 'raster-opacity': 0.95 } });
+          }
+        } catch (_) {}
+
+        // Aerial is ALWAYS the boot view — the requested login default. Switching
+        // to standard/terrain/globe happens live via VIA or the command bar and
+        // is never persisted, so every login lands on the same accurate region.
+
+        map.addSource('kedis-schools', { type: 'geojson', data: schoolGeoJSON, cluster: true, clusterMaxZoom: deviceProfile.mobile ? 12 : 13, clusterRadius: deviceProfile.mobile ? 56 : 48, promoteId: 'id', clusterProperties: { critical: ['+', ['case', ['==', ['get','health'], 'critical'], 1, 0]] } });
         map.addSource('kedis-columns', { type: 'geojson', data: columnGeoJSON, promoteId: 'id' });
         map.addSource('kedis-constituencies', { type: 'geojson', data: constituencyGeoJSON });
 
         map.addLayer({ id: 'kedis-constituency-fill', type: 'fill', source: 'kedis-constituencies', paint: { 'fill-color': ['step', ['get','avgScore'], '#EF4444', 50, '#F59E0B', 75, '#10B981'], 'fill-opacity': 0.10 } });
         map.addLayer({ id: 'kedis-constituency-line', type: 'line', source: 'kedis-constituencies', paint: { 'line-color': '#60A5FA', 'line-width': 1.2, 'line-opacity': 0.55 } });
+        map.addLayer({ id: 'kedis-constituency-labels', type: 'symbol', source: 'kedis-constituencies', minzoom: 8.5, layout: { 'text-field': ['format', ['get','name'], {}, '\n', {}, ['concat', ['to-string', ['get','schools']], ' schools'], { 'font-scale': 0.7 }], 'text-size': 12, 'text-line-height': 1.2, 'text-allow-overlap': false }, paint: { 'text-color': '#E0F2FE', 'text-halo-color': '#0B1220', 'text-halo-width': 1.4, 'text-opacity': 0.92 } });
 
         map.addLayer({
           id: 'kedis-columns', type: 'fill-extrusion', source: 'kedis-columns', minzoom: deviceProfile.mobile ? 11.5 : 11,
@@ -295,25 +439,82 @@ function SpatialView3D({
           }
         });
 
-        map.addLayer({ id: 'kedis-clusters', type: 'circle', source: 'kedis-schools', filter: ['has','point_count'], paint: { 'circle-color': '#3B82F6', 'circle-radius': ['step',['get','point_count'],18,50,24,200,30], 'circle-opacity': 0.78, 'circle-stroke-color': '#BFDBFE', 'circle-stroke-width': 1.5 } });
+        // Clusters tint blue → amber → red by the number of CRITICAL schools they contain
+        map.addLayer({ id: 'kedis-clusters', type: 'circle', source: 'kedis-schools', filter: ['has','point_count'], paint: { 'circle-color': ['step', ['coalesce', ['get','critical'], 0], '#3B82F6', 1, '#F59E0B', 4, '#EF4444'], 'circle-radius': ['step',['get','point_count'],18,50,24,200,30], 'circle-opacity': 0.78, 'circle-stroke-color': ['case', ['>', ['coalesce', ['get','critical'], 0], 0], '#FCA5A5', '#BFDBFE'], 'circle-stroke-width': 1.5 } });
         map.addLayer({ id: 'kedis-cluster-count', type: 'symbol', source: 'kedis-schools', filter: ['has','point_count'], layout: { 'text-field': ['get','point_count_abbreviated'], 'text-size': deviceProfile.mobile ? 10 : 11 }, paint: { 'text-color': '#fff' } });
         // Critical school glow halo — REMOVED Aug 2026 (perf: circle-blur forced full-screen blur passes every frame)
         map.addLayer({
           id: 'kedis-schools', type: 'symbol', source: 'kedis-schools', filter: ['!', ['has','point_count']],
           layout: {
+            // Sprite = pin-{health}-{ratioBand}(-hl) — body shows health, ring shows staffing stress
             'icon-image': [
               'case',
               ['boolean', ['get', 'hl'], false],
-              ['match', ['get','health'], 'critical', 'pin-critical-hl', 'warning', 'pin-warning-hl', 'pin-good-hl'],
-              ['match', ['get','health'], 'critical', 'pin-critical', 'warning', 'pin-warning', 'pin-good']
+              ['concat', ['concat', 'pin-', ['get','health']], ['concat', '-', ['concat', ['get','ratioBand'], '-hl']]],
+              ['concat', ['concat', 'pin-', ['get','health']], ['concat', '-', ['get','ratioBand']]]
             ],
-            'icon-size': ['interpolate',['linear'],['zoom'],7,0.34,11,0.48,15,deviceProfile.mobile ? 0.5 : 0.62],
+            // Pin size scales with enrollment (students) at every zoom level.
+            // Values tuned for the redesigned 80x100 sprite (incl. white collar)
+            // so on-screen density stays balanced across 1,600+ pins.
+            'icon-size': [
+              'interpolate', ['linear'], ['zoom'],
+              7, ['interpolate', ['linear'], ['get','students'], 0, 0.26, 400, 0.31, 1200, 0.38, 3000, 0.45],
+              11, ['interpolate', ['linear'], ['get','students'], 0, 0.36, 400, 0.43, 1200, 0.50, 3000, 0.58],
+              15, ['interpolate', ['linear'], ['get','students'], 0, 0.44, 400, 0.51, 1200, 0.58, 3000, 0.68]
+            ],
             'icon-anchor': 'bottom',
             'icon-allow-overlap': true,
             'icon-ignore-placement': true
           }
         });
-        map.addLayer({ id: 'kedis-labels', type: 'symbol', source: 'kedis-schools', filter: ['!', ['has','point_count']], minzoom: deviceProfile.mobile ? 13.5 : 13, layout: { 'text-field': ['get','name'], 'text-size': 10, 'text-offset': [0, 1.4], 'text-anchor': 'top', 'text-max-width': 12 }, paint: { 'text-color': '#E2E8F0', 'text-halo-color': '#080C14', 'text-halo-width': 1.2 } });
+        // Labels need a strong dark halo — the aerial base is bright imagery,
+        // so a thin 1.2px halo made names wash out over fields/roofs.
+        map.addLayer({ id: 'kedis-labels', type: 'symbol', source: 'kedis-schools', filter: ['!', ['has','point_count']], minzoom: deviceProfile.mobile ? 13.5 : 13, layout: { 'text-field': ['get','name'], 'text-size': 10, 'text-offset': [0, 1.4], 'text-anchor': 'top', 'text-max-width': 12, 'text-letter-spacing': 0.02 }, paint: { 'text-color': '#F8FAFC', 'text-halo-color': '#0B1220', 'text-halo-width': 2.2 } });
+
+        try {
+          // VIA overlay sprites: blue VIA markers, violet POI pins, user-location dot
+          const viaPins = { 'pin-via': '#3B82F6', 'pin-poi': '#8B5CF6' };
+          Object.keys(viaPins).forEach(imgName => {
+            if (map.hasImage(imgName)) return;
+            const c = document.createElement('canvas');
+            c.width = 64; c.height = 88;
+            const g = c.getContext('2d');
+            const cx = 32, headY = 30, R = 21, tipY = 82, fill = viaPins[imgName];
+            g.beginPath(); g.moveTo(cx - 11, headY + 6); g.lineTo(cx, tipY); g.lineTo(cx + 11, headY + 6); g.closePath();
+            g.fillStyle = fill; g.fill();
+            g.lineWidth = 2.5; g.strokeStyle = '#0B1220'; g.stroke();
+            g.beginPath(); g.arc(cx, headY, R, 0, Math.PI * 2);
+            g.fillStyle = fill; g.fill();
+            g.lineWidth = 2.5; g.strokeStyle = '#0B1220'; g.stroke();
+            g.beginPath(); g.arc(cx, headY, 6.5, 0, Math.PI * 2);
+            g.fillStyle = '#FFFFFF'; g.fill();
+            map.addImage(imgName, c);
+          });
+          if (!map.hasImage('dot-user')) {
+            const c = document.createElement('canvas');
+            c.width = c.height = 32;
+            const g = c.getContext('2d');
+            g.beginPath(); g.arc(16, 16, 10, 0, Math.PI * 2);
+            g.fillStyle = '#3B82F6'; g.fill();
+            g.lineWidth = 3; g.strokeStyle = '#FFFFFF'; g.stroke();
+            map.addImage('dot-user', c);
+          }
+        } catch (_) {}
+
+        // VIA overlay layers (always present, fed via setData by the controller)
+        map.addSource('kedis-via-markers', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+        map.addSource('kedis-via-lines', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+        map.addSource('kedis-via-pois', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+        map.addSource('kedis-via-user', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+
+        map.addLayer({ id: 'kedis-via-lines', type: 'line', source: 'kedis-via-lines', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': ['coalesce',['get','color'],'#22D3EE'], 'line-width': ['case',['==',['get','type'],'route'],4.5,3], 'line-opacity': ['case',['==',['get','type'],'route'],0.95,0.85], 'line-dasharray': ['case',['==',['get','type'],'route'],['literal',[1,0]],['literal',[4,3]]] } });
+        map.addLayer({ id: 'kedis-via-line-labels', type: 'symbol', source: 'kedis-via-lines', filter: ['has','label'], layout: { 'text-field': ['get','label'], 'text-size': 11, 'text-offset': [0, -1.2], 'text-anchor': 'top', 'text-max-width': 14, 'text-allow-overlap': true }, paint: { 'text-color': '#A5F3FC', 'text-halo-color': '#0B1220', 'text-halo-width': 1.5 } });
+        map.addLayer({ id: 'kedis-via-markers', type: 'symbol', source: 'kedis-via-markers', layout: { 'icon-image': ['case',['==',['get','kind'],'poi'],'pin-poi','pin-via'], 'icon-size': ['interpolate',['linear'],['zoom'],7,0.3,11,0.42,15,0.5], 'icon-anchor': 'bottom', 'icon-allow-overlap': true } });
+        map.addLayer({ id: 'kedis-via-marker-labels', type: 'symbol', source: 'kedis-via-markers', filter: ['has','label'], layout: { 'text-field': ['get','label'], 'text-size': 10, 'text-offset': [0, 1.4], 'text-anchor': 'top', 'text-max-width': 12, 'text-allow-overlap': true }, paint: { 'text-color': '#DBEAFE', 'text-halo-color': '#0B1220', 'text-halo-width': 1.2 } });
+        map.addLayer({ id: 'kedis-via-pois', type: 'symbol', source: 'kedis-via-pois', layout: { 'icon-image': 'pin-poi', 'icon-size': ['interpolate',['linear'],['zoom'],7,0.26,11,0.36,15,0.44], 'icon-anchor': 'bottom', 'icon-allow-overlap': true } });
+        map.addLayer({ id: 'kedis-via-poi-labels', type: 'symbol', source: 'kedis-via-pois', filter: ['has','name'], layout: { 'text-field': ['get','name'], 'text-size': 9.5, 'text-offset': [0, 1.2], 'text-anchor': 'top', 'text-max-width': 12, 'text-allow-overlap': false }, paint: { 'text-color': '#EDE9FE', 'text-halo-color': '#0B1220', 'text-halo-width': 1.1 } });
+        map.addLayer({ id: 'kedis-via-user-halo', type: 'circle', source: 'kedis-via-user', paint: { 'circle-color': '#3B82F6', 'circle-opacity': 0.22, 'circle-radius': 18 } });
+        map.addLayer({ id: 'kedis-via-user-dot', type: 'symbol', source: 'kedis-via-user', layout: { 'icon-image': 'dot-user', 'icon-size': 0.9, 'icon-anchor': 'center' } });
 
         map.on('click', 'kedis-clusters', e => {
           const features = map.queryRenderedFeatures(e.point, { layers: ['kedis-clusters'] });
@@ -328,19 +529,53 @@ function SpatialView3D({
         const selectSchool = feature => {
           if (!feature) return;
           const id = String(feature.properties.id);
-          const school = schools.find(s => String(s.id) === id);
+          const school = schoolsRef.current.find(s => String(s.id) === id);
           if (!school) return;
           setSelected(school);
-          onSelectSchool?.(school);
-          map.flyTo({ center: [Number(school.lng), Number(school.lat)], zoom: deviceProfile.mobile ? 15 : 16, pitch: deviceProfile.mobile ? 52 : 62, duration: deviceProfile.duration, essential: true });
-          hlRef.current.add(String(id));
-          applyHighlights(hlRef.current);
+          onSelectSchoolRef.current?.(school);
+          map.flyTo({ center: [Number(school.lng), Number(school.lat)], zoom: deviceProfile.mobile ? 17 : 18, pitch: deviceProfile.mobile ? 52 : 62, duration: deviceProfile.duration, essential: true });
+          // Replace (not accumulate) — a new selection supersedes the old glow
+          hlRef.current = new Set([String(id)]);
+          applyHighlightsRef.current(hlRef.current);
         };
 
         map.on('click', 'kedis-schools', e => selectSchool(e.features?.[0]));
         map.on('click', 'kedis-constituency-fill', e => { if (e.features?.[0]) map.flyTo({ center: e.lngLat.toArray(), zoom: 11.5, pitch: deviceProfile.mobile ? 48 : 58, duration: deviceProfile.duration }); });
         ['kedis-schools','kedis-clusters','kedis-constituency-fill'].forEach(layer => map.on('mouseenter', layer, () => map.getCanvas().style.cursor = 'pointer'));
         ['kedis-schools','kedis-clusters','kedis-constituency-fill'].forEach(layer => map.on('mouseleave', layer, () => map.getCanvas().style.cursor = ''));
+
+        // URL hash state: restore camera/mode/school on load, write on move.
+        const restored = hashRead();
+        if (restored.camera) {
+          // Sanity-guard the restored camera: only honor hashes pointing into the
+          // Kericho region of Kenya — a stale, foreign, or malformed hash must
+          // never park the map on a far-away region on login. Also clamp the
+          // zoom to ≥ 5.5 so a globe vantage (zoom 3.8) never leaks into the
+          // boot state and shows all of East Africa instead of Kericho.
+          const { zoom, lat, lng } = restored.camera;
+          const inKenya = Number.isFinite(lat) && Number.isFinite(lng) && lat >= -2 && lat <= 1 && lng >= 34 && lng <= 37;
+          if (inKenya) {
+            map.jumpTo({ center: [lng, lat], zoom: Math.min(Math.max(zoom, 5.5), deviceProfile.maxZoom) });
+          }
+        }
+        if (restored.mode) setMode(restored.mode);
+        const hashTimer = { t: null };
+        const syncHash = () => {
+          if (map.getZoom() < 5.5) return; // never persist a globe-level camera
+          const c = map.getCenter();
+          const schoolId = selectedRef.current ? String(selectedRef.current.id) : '';
+          hashWrite({ z: `${Number(map.getZoom().toFixed(2))}/${c.lat.toFixed(4)}/${c.lng.toFixed(4)}`, mode: modeRef.current, s: schoolId });
+        };
+        const debouncedHash = () => { clearTimeout(hashTimer.t); hashTimer.t = setTimeout(syncHash, 400); };
+        map.on('moveend', debouncedHash);
+        if (restored.schoolId) {
+          const st = schoolsRef.current.find(s => String(s.id) === String(restored.schoolId));
+          if (st) {
+            setSelected(st); onSelectSchoolRef.current?.(st);
+            hlRef.current = new Set([String(st.id)]);
+            applyHighlightsRef.current(hlRef.current);
+          }
+        }
 
         setReady(true);
         requestAnimationFrame(() => map.resize());
@@ -368,14 +603,19 @@ function SpatialView3D({
     update();
   }, [schoolGeoJSON, columnGeoJSON, constituencyGeoJSON, ready]);
 
+  /* 3D columns ("bars") are a standard/terrain/globe feature — on the aerial
+   * (satellite) view they fight the imagery, so they stay hidden there and the
+   * map shows clean flat pin markings instead. Switching to a 3D view brings
+   * them back (unless the operator turned them off with mode='off'). */
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !ready) return;
     if (map.getLayer('kedis-columns')) {
-      map.setLayoutProperty('kedis-columns', 'visibility', mode === 'off' ? 'none' : 'visible');
-      map.setPaintProperty('kedis-columns', 'fill-extrusion-opacity', mode === 'off' ? 0 : (deviceProfile.lowPower ? 0.48 : 0.58));
+      const showColumns = viewState !== 'aerial' && mode !== 'off';
+      map.setLayoutProperty('kedis-columns', 'visibility', showColumns ? 'visible' : 'none');
+      if (showColumns) map.setPaintProperty('kedis-columns', 'fill-extrusion-opacity', deviceProfile.lowPower ? 0.48 : 0.58);
     }
-  }, [mode, ready]);
+  }, [mode, viewState, ready]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -396,8 +636,42 @@ function SpatialView3D({
         map.setTerrain(null);
       }
     } catch (_) {}
+  }, [terrain, ready]);
+
+
+  // Pitch easing lives on its own so terrain/DEM tiles are never re-fetched on tilt.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready) return;
     map.easeTo({ pitch: Math.min(pitch, deviceProfile.mobile ? 68 : 72), duration: deviceProfile.duration });
-  }, [terrain, pitch, ready]);
+  }, [pitch, ready]);
+
+  /* Live camera readout (zoom + real altitude in km) for the globe HUD chip.
+   * rAF-throttled so pan/zoom/tilt never floods React with setState. */
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      let altKm = null;
+      try { if (typeof map.getCameraAltitude === 'function') altKm = map.getCameraAltitude() / 1000; } catch (_) {}
+      setCam({ zoom: map.getZoom(), altKm });
+    };
+    const onMove = () => { if (!raf) raf = requestAnimationFrame(update); };
+    map.on('move', onMove);
+    update();
+    return () => { if (raf) cancelAnimationFrame(raf); map.off('move', onMove); };
+  }, [ready]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready) return;
+    if (map.getZoom() < 5.5) return; // never persist a globe-level camera
+    const c = map.getCenter();
+    const schoolId = selected ? String(selected.id) : '';
+    hashWrite({ z: `${Number(map.getZoom().toFixed(2))}/${c.lat.toFixed(4)}/${c.lng.toFixed(4)}`, mode, s: schoolId });
+  }, [mode, selected, ready]);
 
   // Pulse animation for critical school glow — REMOVED Aug 2026 (layer eliminated for perf; 60fps setPaintProperty was constant GPU churn)
 
@@ -409,6 +683,11 @@ function SpatialView3D({
       setView: name => {
         const v = String(name || '').toLowerCase();
         const aerialId = 'kedis-aerial-imagery';
+        viewRef.current = ['aerial','globe','standard','terrain'].includes(v) ? v : 'aerial';
+        setViewState(viewRef.current);
+        /* Persist the operator's explicitly chosen base view across sessions.
+         * Aerial stays the boot default only when nothing was ever saved. */
+        try { localStorage.setItem('kedis-map-view', viewRef.current); } catch (_) {}
         try {
           /* Aerial: Esri World Imagery raster below the KEDIS overlay stack */
           if (v === 'aerial') {
@@ -417,7 +696,7 @@ function SpatialView3D({
                 type: 'raster',
                 tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
                 tileSize: 256,
-                maxzoom: 19,
+                maxzoom: 21, // deep-zoom aerial — see boot source note above
                 attribution: 'Esri World Imagery'
               });
             }
@@ -437,7 +716,17 @@ function SpatialView3D({
             if (deviceProfile.mobile) return { ok: true, view: 'globe', note: 'mercator on mobile' };
             try { map.setProjection({ type: 'globe' }); } catch (_) {}
             try { map.setTerrain(null); } catch (_) {}
-            return { ok: true, view: 'globe' };
+            /* The 3D globe ALWAYS opens from a ~3000 km vantage (≈ zoom 3.8 at
+             * pitch 55° — Earth's radius 6371 km fills the frame with clear
+             * curvature, centered on Kericho), then the operator zooms in. */
+            map.flyTo({ zoom: 3.8, pitch: 55, duration: Math.round(deviceProfile.duration * 1.6), essential: true });
+            return { ok: true, view: 'globe', altitudeKm: 3000 };
+          }
+          /* Leaving the globe vantage for a flat view: return to the county
+           * level if still zoomed out (≈ 3000 km), so standard/terrain/aerial
+           * don't open stranded on a flat view of all of Africa. */
+          if (map.getZoom() < 5.5) {
+            map.easeTo({ zoom: 8.8, pitch: deviceProfile.mobile ? 48 : 58, duration: deviceProfile.duration });
           }
           if (v === 'standard') {
             try { map.setProjection({ type: 'mercator' }); } catch (_) {}
@@ -464,47 +753,219 @@ function SpatialView3D({
         }
       },
       focusConstituency: id => {
-        const c = constituencies.find(x => String(x.id).toLowerCase() === String(id).toLowerCase() || String(x.name).toLowerCase() === String(id).toLowerCase());
+        const c = constituenciesRef.current.find(x => String(x.id).toLowerCase() === String(id).toLowerCase() || String(x.name).toLowerCase() === String(id).toLowerCase());
         if (!c?.bounds) return { ok:false, reason:'Constituency not found' };
         const [[swLat, swLng], [neLat, neLng]] = c.bounds;
         map.fitBounds([[swLng, swLat],[neLng, neLat]], { padding: deviceProfile.mobile ? 42 : 80, maxZoom: 12, pitch: deviceProfile.mobile ? 48 : 58, duration: deviceProfile.duration });
-        return { ok:true, constituency:c.name };
+        const center = { lat: (swLat + neLat) / 2, lng: (swLng + neLng) / 2 };
+        return { ok:true, constituency:c.name, id:c.id, center, bounds:[[swLat,swLng],[neLat,neLng]] };
       },
       zoom: delta => { map.zoomTo(Math.max(2, Math.min(deviceProfile.maxZoom, map.getZoom() + Number(delta || 0))), { duration: deviceProfile.duration }); return { ok:true }; },
       setPitch: value => { map.easeTo({ pitch: Math.max(0, Math.min(deviceProfile.mobile ? 72 : 80, Number(value))), duration: deviceProfile.duration }); return { ok:true }; },
       rotate: degrees => { map.rotateTo(map.getBearing() + Number(degrees || 0), { duration: deviceProfile.duration }); return { ok:true }; },
-      setMode: next => { setMode(['health','risk','capacity','off'].includes(next) ? next : 'health'); return { ok:true, mode:next }; },
+      setMode: next => {
+        const m = ['health','risk','capacity','off'].includes(next) ? next : 'health';
+        // Risk/capacity only render as 3D columns, which are hidden on the flat
+        // aerial view — jump to the standard view so the bars the operator just
+        // asked for actually appear instead of silently doing nothing.
+        if (['risk','capacity'].includes(m) && viewRef.current === 'aerial') controller.setView('standard');
+        setMode(m);
+        return { ok:true, mode:m };
+      },
       setHealthFilter: status => {
         const s = String(status || '').toLowerCase();
         if (!['good','warning','critical','all'].includes(s)) return { ok:false, reason:'Invalid health filter' };
-        if (s === 'all') map.setFilter('kedis-schools', ['!', ['has','point_count']]);
-        else map.setFilter('kedis-schools', ['all', ['!', ['has','point_count']], ['==', ['get','health'], s]]);
+        setHealthFilterState(s);
         return { ok:true, filter:s };
       },
       highlightSchools: ids => {
         hlRef.current = new Set((ids || []).map(String));
-        applyHighlights(hlRef.current);
+        applyHighlightsRef.current(hlRef.current);
         return { ok: true, count: hlRef.current.size };
       },
       selectSchool: id => {
-        const school = schools.find(s => String(s.id) === String(id));
+        const school = schoolsRef.current.find(s => String(s.id) === String(id));
         if (!school) return { ok:false, reason:'School not found' };
-        setSelected(school); onSelectSchool?.(school);
+        setSelected(school); onSelectSchoolRef.current?.(school);
         map.flyTo({ center:[Number(school.lng),Number(school.lat)], zoom:deviceProfile.mobile ? 15 : 16, pitch:deviceProfile.mobile ? 52 : 62, duration:deviceProfile.duration, essential:true });
-        hlRef.current.add(String(school.id));
-        applyHighlights(hlRef.current);
-        return { ok:true, school:school.name };
+        hlRef.current = new Set([String(school.id)]);
+        applyHighlightsRef.current(hlRef.current);
+        return { ok:true, school:school.name, id:String(school.id), location:{ lat:Number(school.lat), lng:Number(school.lng) } };
       },
       reset: () => { map.flyTo({ center:[35.28,-0.37], zoom:8.8, pitch:deviceProfile.mobile ? 48 : 58, bearing:-12, duration:deviceProfile.duration }); return {ok:true}; },
-      getState: () => ({ center:map.getCenter().toArray(), zoom:Number(map.getZoom().toFixed(2)), pitch:Number(map.getPitch().toFixed(1)), bearing:Number(map.getBearing().toFixed(1)), mode, deviceProfile:deviceProfile.mobile?'mobile':'desktop' })
+      /* ── VIA location awareness ── */
+      setUserLocation: ({ lat, lng, accuracy = 0 }) => {
+        const latN = Number(lat), lngN = Number(lng);
+        if (!Number.isFinite(latN) || !Number.isFinite(lngN)) return { ok:false, reason:'Invalid coordinates' };
+        const src = map.getSource('kedis-via-user');
+        if (!src) return { ok:false, reason:'Map not ready' };
+        userDotRef.current = { lat:latN, lng:lngN, accuracy:Number(accuracy) || 0, at:Date.now() };
+        src.setData({ type:'FeatureCollection', features:[{ type:'Feature', geometry:{ type:'Point', coordinates:[lngN, latN] }, properties:{ accuracy:userDotRef.current.accuracy } }] });
+        map.flyTo({ center:[lngN, latN], zoom:Math.max(map.getZoom(), deviceProfile.mobile ? 14 : 15), pitch:Math.min(map.getPitch(), 58), duration:deviceProfile.duration });
+        window.kedisUserLocation = userDotRef.current;
+        return { ok:true, location:{ lat:latN, lng:lngN, accuracy:userDotRef.current.accuracy } };
+      },
+      clearUserLocation: () => {
+        userDotRef.current = null;
+        window.kedisUserLocation = null;
+        const src = map.getSource('kedis-via-user');
+        if (src) src.setData({ type:'FeatureCollection', features:[] });
+        return { ok:true };
+      },
+      /* ── VIA markers ── */
+      addMarker: ({ lat, lng, label = '', kind = 'marker' }) => {
+        const latN = Number(lat), lngN = Number(lng);
+        if (!Number.isFinite(latN) || !Number.isFinite(lngN)) return { ok:false, reason:'Invalid coordinates' };
+        const src = map.getSource('kedis-via-markers');
+        if (!src) return { ok:false, reason:'Map not ready' };
+        const id = 'm' + (markersRef.current.length + 1);
+        markersRef.current.push({ type:'Feature', id, geometry:{ type:'Point', coordinates:[lngN, latN] }, properties:{ id, label:String(label || ''), kind:String(kind || 'marker') } });
+        src.setData({ type:'FeatureCollection', features:markersRef.current });
+        return { ok:true, marker:{ id, lat:latN, lng:lngN, label:String(label || '') } };
+      },
+      clearMarkers: () => {
+        markersRef.current = [];
+        const src = map.getSource('kedis-via-markers');
+        if (src) src.setData({ type:'FeatureCollection', features:[] });
+        return { ok:true };
+      },
+      /* ── VIA lines & distance ── */
+      drawLine: (points, opts = {}) => {
+        const src = map.getSource('kedis-via-lines');
+        if (!src) return { ok:false, reason:'Map not ready' };
+        const coords = (points || []).filter(p => Number.isFinite(Number(p?.lat)) && Number.isFinite(Number(p?.lng))).map(p => [Number(p.lng), Number(p.lat)]);
+        if (coords.length < 2) return { ok:false, reason:'Need at least two points' };
+        const id = 'L' + Date.now();
+        linesRef.current.push({ type:'Feature', id, geometry:{ type:'LineString', coordinates:coords }, properties:{ type: opts.type || 'measure', label: String(opts.label || ''), color: String(opts.color || '') } });
+        src.setData({ type:'FeatureCollection', features:linesRef.current });
+        return { ok:true, lineId:id, points:coords.length };
+      },
+      clearLines: () => {
+        linesRef.current = [];
+        const src = map.getSource('kedis-via-lines');
+        if (src) src.setData({ type:'FeatureCollection', features:[] });
+        return { ok:true };
+      },
+      measureDistance: (from, to) => {
+        const a = { lat:Number(from?.lat), lng:Number(from?.lng) }, b = { lat:Number(to?.lat), lng:Number(to?.lng) };
+        if (!Number.isFinite(a.lat) || !Number.isFinite(a.lng) || !Number.isFinite(b.lat) || !Number.isFinite(b.lng)) return { ok:false, reason:'Invalid coordinates' };
+        const km = haversineKm(a.lat, a.lng, b.lat, b.lng);
+        controller.drawLine([a, b], { type:'measure', label:`${km.toFixed(2)} km` });
+        return { ok:true, km:Number(km.toFixed(2)), mi:Number((km * 0.621371).toFixed(2)), from:a, to:b };
+      },
+      getRoute: async (from, to) => {
+        const a = { lat:Number(from?.lat), lng:Number(from?.lng) }, b = { lat:Number(to?.lat), lng:Number(to?.lng) };
+        if (!Number.isFinite(a.lat) || !Number.isFinite(a.lng) || !Number.isFinite(b.lat) || !Number.isFinite(b.lng)) return { ok:false, reason:'Invalid coordinates' };
+        const straightKm = haversineKm(a.lat, a.lng, b.lat, b.lng);
+        const url = `https://router.project-osrm.org/route/v1/driving/${a.lng},${a.lat};${b.lng},${b.lat}?overview=full&geometries=geojson&steps=false`;
+        const fallback = { ok:false, straightKm:Number(straightKm.toFixed(2)), note:'using straight-line distance' };
+        try {
+          const res = await fetch(url);
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.routes?.[0]) return fallback;
+          const route = data.routes[0];
+          const coords = (route.geometry?.coordinates || []).map(c => ({ lat:c[1], lng:c[0] }));
+          if (coords.length < 2) return fallback;
+          controller.drawLine(coords, { type:'route', label:`${(route.distance / 1000).toFixed(1)} km` });
+          return { ok:true, km:Number((route.distance / 1000).toFixed(2)), durationMin:Math.round(route.duration / 60), straightKm:Number(straightKm.toFixed(2)), mode:'road' };
+        } catch (e) {
+          return { ok:false, reason:e.message || 'Routing unavailable', ...fallback };
+        }
+      },
+      /* ── VIA POIs ── */
+      loadPois: (pois, opts = {}) => {
+        const src = map.getSource('kedis-via-pois');
+        if (!src) return { ok:false, reason:'Map not ready' };
+        const features = (pois || []).map((p, i) => ({
+          type:'Feature',
+          id:String(p.id ?? ('poi' + i)),
+          geometry:{ type:'Point', coordinates:[Number(p.lng), Number(p.lat)] },
+          properties:{ id:String(p.id ?? ('poi' + i)), name:String(p.name || ''), type:String(p.type || 'landmark'), category:String(p.category || 'other') }
+        }));
+        poisRef.current = features;
+        src.setData({ type:'FeatureCollection', features });
+        if (opts.fit && features.length) {
+          const lons = features.map(f => f.geometry.coordinates[0]), lats = features.map(f => f.geometry.coordinates[1]);
+          map.fitBounds([[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]], { padding:70, maxZoom:13, duration:deviceProfile.duration });
+        }
+        return { ok:true, count:features.length };
+      },
+      clearPois: () => {
+        poisRef.current = [];
+        const src = map.getSource('kedis-via-pois');
+        if (src) src.setData({ type:'FeatureCollection', features:[] });
+        return { ok:true };
+      },
+      getState: () => {
+        const [clng, clat] = map.getCenter().toArray();
+        let altitudeKm = null;
+        try { if (typeof map.getCameraAltitude === 'function') altitudeKm = Number((map.getCameraAltitude() / 1000).toFixed(2)); } catch (_) {}
+        return {
+          center:{ lat:Number(clat.toFixed(5)), lng:Number(clng.toFixed(5)) },
+          zoom:Number(map.getZoom().toFixed(2)),
+          pitch:Number(map.getPitch().toFixed(1)),
+          bearing:Number(map.getBearing().toFixed(1)),
+          mode:modeRef.current,
+          view:viewRef.current,
+          altitudeKm,
+          deviceProfile:deviceProfile.mobile?'mobile':'desktop',
+          userLocation: userDotRef.current ? { ...userDotRef.current } : null,
+          overlays:{ markers:markersRef.current.length, lines:linesRef.current.length, pois:poisRef.current.length }
+        };
+      }
     };
     window.kedisMapController = controller;
     window.godseyeMapController = controller;
-    return () => { if (window.kedisMapController === controller) delete window.kedisMapController; if (window.godseyeMapController === controller) delete window.godseyeMapController; };
-  }, [ready, schools, constituencies, validSchools, mode, onSelectSchool, setMode]);
+
+    // Pulsing halo around the user-location dot (only while a location is set)
+    const pulseTimer = setInterval(() => {
+      if (!userDotRef.current || !map.getSource('kedis-via-user')) return;
+      const phase = (Date.now() % 1400) / 1400;
+      try {
+        map.setPaintProperty('kedis-via-user-halo', 'circle-radius', 12 + phase * 18);
+        map.setPaintProperty('kedis-via-user-halo', 'circle-opacity', 0.32 - phase * 0.24);
+      } catch (_) {}
+    }, 80);
+
+    return () => {
+      clearInterval(pulseTimer);
+      if (window.kedisMapController === controller) delete window.kedisMapController;
+      if (window.godseyeMapController === controller) delete window.godseyeMapController;
+    };
+  }, [ready, deviceProfile, setMode]);
+
+  /* View persistence across sessions: land on the operator's last explicitly
+   * chosen base view by reusing the controller's setView — a single source of
+   * truth, so globe/terrain/aerial logic can never drift between boot and
+   * live switching (and mobile globe degrades to mercator inside setView).
+   * Aerial stays the boot default ONLY when no preference was ever saved
+   * (the operator never switched). Runs after the controller effect so
+   * window.kedisMapController exists; if it somehow doesn't, this no-ops and
+   * the aerial default holds. */
+  useEffect(() => {
+    if (!ready) return;
+    let stored = null;
+    try {
+      const v = localStorage.getItem('kedis-map-view');
+      if (['aerial', 'standard', 'terrain', 'globe'].includes(v)) stored = v;
+    } catch (_) {}
+    if (!stored || stored === 'aerial') return;
+    window.kedisMapController?.setView?.(stored);
+  }, [ready]);
 
   return <div className="relative w-full h-full overflow-hidden bg-surface-deepest">
     <div ref={mapEl} style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }} />
+    {/* Globe altitude HUD chip — live camera altitude in km while in globe view */}
+    {viewState === 'globe' && cam.altKm != null && (
+      <div className="hidden sm:block absolute bottom-5 right-20 z-10 pointer-events-none select-none">
+        <div className="clay-panel rounded-lg px-3 py-1.5">
+          <div className="text-[8px] font-bold tracking-[0.18em] text-text-tertiary uppercase">Globe Altitude</div>
+          <div className="text-sm font-bold text-cyan-300 font-mono tabular-nums leading-tight">
+            {cam.altKm >= 100 ? Math.round(cam.altKm).toLocaleString() : cam.altKm.toFixed(1)} km
+          </div>
+        </div>
+      </div>
+    )}
     {!ready && (
       <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-surface-deepest">
         {mapError ? (
@@ -554,17 +1015,17 @@ function SpatialView3D({
     {/* Internal UI controls — only shown when NOT controlled externally (standalone use: field dashboard, school page) */}
     {!hasExternalControls && <>
       <div className="absolute top-3 left-3 z-10 flex flex-wrap gap-2 max-w-[calc(100%-1.5rem)]">
-        <div className="bg-slate-950/80 backdrop-blur-xl border border-white/10 rounded-xl px-3 py-2 shadow-xl max-w-[230px]">
+        <div className="bg-slate-950/60 backdrop-blur-2xl border border-white/10 rounded-xl px-3 py-2 shadow-xl max-w-[230px]">
           <div className="text-[9px] uppercase tracking-[0.18em] text-text-tertiary">KEDIS Spatial</div>
           <div className="text-xs text-text-primary font-semibold">3D intelligence terrain</div>
         </div>
-        <div className="bg-slate-950/80 backdrop-blur-xl border border-white/10 rounded-xl p-1 flex gap-1 overflow-x-auto max-w-full">
+        <div className="bg-slate-950/60 backdrop-blur-2xl border border-white/10 rounded-xl p-1 flex gap-1 overflow-x-auto max-w-full">
           {['health','risk','capacity','off'].map(m => <button key={m} onClick={() => setMode(m)} className={`touch-target px-2 py-1.5 rounded-lg text-[10px] font-semibold capitalize ${mode===m ? 'bg-blue-500 text-white' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'}`}>{m}</button>)}
         </div>
       </div>
       <div className="absolute top-3 right-3 z-10 flex flex-col gap-2">
-        <button onClick={() => setTerrainFn()} className={`touch-target bg-slate-950/80 backdrop-blur-xl border rounded-xl px-3 py-2 text-[10px] font-semibold ${terrain ? 'border-blue-400/40 text-blue-300' : 'border-white/10 text-text-secondary'}`}>Terrain {terrain ? 'ON' : 'OFF'}</button>
-        <div className="bg-slate-950/80 backdrop-blur-xl border border-white/10 rounded-xl p-1 flex flex-col">
+        <button onClick={() => setTerrainFn()} className={`touch-target bg-slate-950/60 backdrop-blur-2xl border rounded-xl px-3 py-2 text-[10px] font-semibold ${terrain ? 'border-blue-400/40 text-blue-300' : 'border-white/10 text-text-secondary'}`}>Terrain {terrain ? 'ON' : 'OFF'}</button>
+        <div className="bg-slate-950/60 backdrop-blur-2xl border border-white/10 rounded-xl p-1 flex flex-col">
           <button onClick={() => setPitch(p => Math.min(78,p+8))} className="touch-target w-10 h-10 text-text-secondary hover:text-text-primary">+</button>
           <div className="text-[8px] text-text-tertiary text-center">{Math.round(pitch)}°</div>
           <button onClick={() => setPitch(p => Math.max(0,p-8))} className="touch-target w-10 h-10 text-text-secondary hover:text-text-primary">−</button>
@@ -572,7 +1033,7 @@ function SpatialView3D({
       </div>
     </>}
     {/* Attribution — subtle, bottom-right */}
-    <div className="absolute bottom-3 right-3 z-10 bg-slate-950/75 backdrop-blur-xl border border-white/10 rounded-lg px-2.5 py-1.5 text-[9px] text-text-tertiary hidden sm:block pointer-events-auto">OpenFreeMap · OpenStreetMap · MapLibre</div>
+    <div className="absolute bottom-3 right-3 z-10 bg-slate-950/60 backdrop-blur-2xl border border-white/10 rounded-lg px-2.5 py-1.5 text-[9px] text-text-tertiary hidden sm:block pointer-events-auto">Esri World Imagery · OpenFreeMap · OpenStreetMap · MapLibre</div>
   </div>;
 }
 

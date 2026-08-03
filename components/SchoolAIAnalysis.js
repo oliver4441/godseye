@@ -106,3 +106,5 @@ function SchoolAIAnalysis({ school }) {
     </div>
   );
 }
+
+window.SchoolAIAnalysis = SchoolAIAnalysis;

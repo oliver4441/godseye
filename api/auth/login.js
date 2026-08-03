@@ -7,7 +7,8 @@ import { neon } from '@neondatabase/serverless';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'kedis-dev-secret-change-in-production';
+/* Lazy getter — see auth-utils.js note (Worker env is request-time only). */
+const getJwtSecret = () => process.env.JWT_SECRET || 'kedis-dev-secret-change-in-production';
 const COOKIE_NAME = 'kedis_token';
 const SESSION_HOURS = 8;
 
@@ -55,7 +56,7 @@ export default async function handler(req, res) {
         role: user.role,
         displayName: user.display_name,
       },
-      JWT_SECRET,
+      getJwtSecret(),
       { expiresIn: `${SESSION_HOURS}h` }
     );
 

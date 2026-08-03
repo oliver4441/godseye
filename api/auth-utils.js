@@ -3,7 +3,10 @@
 
 import jwt from 'jsonwebtoken';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'kedis-dev-secret-change-in-production';
+/* Lazy getter — Cloudflare Workers populate process.env only at request time,
+   so a module-level read here would always see the dev fallback in the Worker.
+   Use getJwtSecret() inside handlers/functions instead. */
+const getJwtSecret = () => process.env.JWT_SECRET || 'kedis-dev-secret-change-in-production';
 const COOKIE_NAME = 'kedis_token';
 
 export function getTokenFromRequest(req) {
@@ -26,7 +29,7 @@ export function verifySession(req) {
     const token = getTokenFromRequest(req);
     if (!token) return null;
 
-    const decoded = jwt.verify(token, JWT_SECRET);
+    const decoded = jwt.verify(token, getJwtSecret());
     return decoded;
   } catch {
     return null;

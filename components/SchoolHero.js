@@ -91,3 +91,5 @@ function SchoolHero({ school }) {
     </div>
   );
 }
+
+window.SchoolHero = SchoolHero;

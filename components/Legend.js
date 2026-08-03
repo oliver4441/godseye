@@ -7,7 +7,7 @@
 function Legend({ filterHealth, onToggleHealth, schools, legendOpen, onToggleOpen }) {
   return (
     <div className="absolute bottom-3 left-3 z-[1000]">
-      <div className="glass-panel px-3 py-2.5 min-w-[150px]">
+      <div className="clay-panel px-3 py-2.5 min-w-[150px]">
         <div className="flex items-center justify-between mb-1.5">
           <span className="text-[9px] text-text-tertiary uppercase tracking-wider font-semibold">School Health</span>
           <button
@@ -32,9 +32,9 @@ function Legend({ filterHealth, onToggleHealth, schools, legendOpen, onToggleOpe
                 <button
                   key={key}
                   onClick={() => onToggleHealth(key)}
-                  className={`flex items-center gap-2 w-full transition-all duration-150 text-left rounded px-1 py-0.5 ${
+                  className={`clay-btn flex items-center gap-2 w-full transition-all duration-150 text-left rounded px-1 py-0.5 ${
                     filterHealth[key] !== false
-                      ? 'opacity-100 hover:bg-white/[0.03]'
+                      ? 'opacity-100'
                       : 'opacity-40 hover:opacity-60'
                   }`}
                   aria-pressed={filterHealth[key] !== false}

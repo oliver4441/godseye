@@ -877,7 +877,7 @@
             mapInstance = L.map($('mobileMap'), {
                 center: [-0.38, 35.2],
                 zoom: 10,
-                maxZoom: 18,
+                maxZoom: 20, // CartoDB dark_all serves tiles to z20 — matches the tile layer below
                 zoomControl: true,
                 attributionControl: false,
             });

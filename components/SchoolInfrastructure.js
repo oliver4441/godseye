@@ -46,3 +46,5 @@ function SchoolInfrastructure({ school }) {
     </div>
   );
 }
+
+window.SchoolInfrastructure = SchoolInfrastructure;

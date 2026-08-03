@@ -7,6 +7,43 @@ import { verifySession } from './auth-utils.js';
 import { META } from './seed-meta.js';
 import { SOURCE_MAP } from './seed-sources.js';
 
+/* ── Deterministic de-overlap for colocated schools ──────────────────────
+ * The census lists each compound's phases (ECDE / Primary / Secondary / …)
+ * at identical coordinates, so ~650 schools stack on the same pin. This fans
+ * exact-duplicate coordinates out into a small deterministic ring (~40–160 m)
+ * so every school is individually selectable.
+ *
+ * - Deterministic: same input → same output (stable across requests/clients).
+ * - Idempotent / self-healing: only schools that share EXACT coordinates are
+ *   moved, so a database that is already cleaned (or re-seeded with the
+ *   generator fix) is left untouched.
+ * - Phase-aware: ECDE keeps the compound center, then Primary/Secondary/etc
+ *   fan outward — mirrors the on-the-ground campus layout. */
+const PHASE_ORDER = { ECDE: 0, Primary: 1, Secondary: 2, 'Adult Education': 3, College: 4, Polytechnic: 5, 'Non-Formal': 6 };
+const RING = [[0,0],[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[-1,-1],[1,-1],[2,0],[0,2],[-2,0],[0,-2]];
+function deoverlapSchools(schools) {
+  const groups = new Map();
+  schools.forEach(s => {
+    const key = Number(s.lat).toFixed(6) + ',' + Number(s.lng).toFixed(6);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(s);
+  });
+  groups.forEach(group => {
+    if (group.length < 2) return;
+    group.sort((a, b) => (PHASE_ORDER[a.phase] ?? 9) - (PHASE_ORDER[b.phase] ?? 9) || (Number(a.id) - Number(b.id)));
+    const baseLat = Number(group[0].lat), baseLng = Number(group[0].lng);
+    group.forEach((s, i) => {
+      if (i === 0) return; // ECDE / first phase keeps the true compound center
+      const [dx, dy] = RING[i % RING.length];
+      const ring = Math.floor(i / RING.length);
+      const scale = 0.0004 * (ring + 1); // ≈ 44 m per ring step at Kericho's latitude
+      s.lat = Number((baseLat + dy * scale).toFixed(6));
+      s.lng = Number((baseLng + dx * scale).toFixed(6));
+    });
+  });
+  return schools;
+}
+
 export default async function handler(req, res) {
   const sql = neon(process.env.DATABASE_URL);
 
@@ -82,14 +119,56 @@ export default async function handler(req, res) {
     return;
   }
 
-  // ── GET: Full listing (unchanged) ─────────────────────────
+  // ── GET: Dashboard payload ────────────────────────────────
+  // Query params:
+  //   ?view=map   → lightweight payload (map-only fields; skips facilities/photos/contact)
+  //   ?constituency=<id> → limit to one constituency
+  //   ?health=good|warning|critical → limit to one health status
+  //   ?bbox=swLat,swLng,neLat,neLng → spatial cull to a bounding box
+  //   ?limit=N    → cap the number of schools returned
   if (req.method !== 'GET') return res.status(405).end();
 
   try {
+    const view = String(req.query.view || '').toLowerCase();
+    const mapView = view === 'map';
+    const where = [];
+    const params = [];
+    if (req.query.constituency) {
+      params.push(String(req.query.constituency));
+      where.push(`constituency_id = $${params.length}`);
+    }
+    if (req.query.health && ['good','warning','critical'].includes(String(req.query.health).toLowerCase())) {
+      params.push(String(req.query.health).toLowerCase());
+      where.push(`health = $${params.length}`);
+    }
+    const bbox = String(req.query.bbox || '').split(',').map(Number);
+    if (bbox.length === 4 && bbox.every(Number.isFinite)) {
+      const [swLat, swLng, neLat, neLng] = bbox;
+      params.push(swLat, swLng, neLat, neLng);
+      where.push(`lat BETWEEN $${params.length - 3} AND $${params.length - 1} AND lng BETWEEN $${params.length - 2} AND $${params.length}`);
+    }
+    const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : '';
+    const limit = Math.max(1, Math.min(5000, parseInt(req.query.limit, 10) || 5000));
+
     const [constituencies, schools] = await Promise.all([
       sql`SELECT * FROM constituencies ORDER BY name`,
-      sql`SELECT * FROM school_overview ORDER BY name`
+      mapView
+        ? sql.query(`
+            SELECT s.id, s.name, s.phase, s.constituency_id, s.lat, s.lng, s.health, s.score,
+                   COALESCE(cap.students, 0) AS students, COALESCE(cap.teachers, 0) AS teachers,
+                   CASE WHEN cap.teachers > 0 THEN ROUND(cap.students::DECIMAL / cap.teachers) ELSE 0 END AS student_teacher_ratio
+            FROM schools s
+            LEFT JOIN capacity cap ON cap.school_id = s.id
+            ${whereSql} ORDER BY s.name LIMIT ${limit}`, params)
+        : sql.query(`
+            SELECT * FROM school_overview
+            ${whereSql} ORDER BY name LIMIT ${limit}`, params)
     ]);
+
+    // Location cleanup: fan out same-compound phases so every pin is selectable.
+    deoverlapSchools(schools);
+
+    const constituencyName = new Map(constituencies.map(c => [c.id, c.name]));
 
     const payload = {
       nationalBenchmarkRatio: 25,
@@ -101,26 +180,43 @@ export default async function handler(req, res) {
         bounds: [[c.bounds_sw_lat, c.bounds_sw_lng], [c.bounds_ne_lat, c.bounds_ne_lng]],
         schools: schools.filter(s => s.constituency_id === c.id).map(s => s.id)
       })),
-      schools: schools.map(s => ({
-        id: s.id,
-        name: s.name,
-        phase: s.phase,
-        constituency: s.constituency_id,
-        lat: s.lat,
-        lng: s.lng,
-        health: s.health,
-        score: s.score,
-        address: s.address,
-        contact: s.contact,
-        photos: s.photos || '',
-        source: SOURCE_MAP[String(s.id)] || (s.id > (META?.totalSchools || 1608) ? 'Newly Added' : 'Census 2010'),
-        facilities: s.facilities,
-        capacity: {
-          students: s.students,
-          teachers: s.teachers,
-          ratio: s.student_teacher_ratio + ':1'
-        }
-      }))
+      schools: mapView
+        ? schools.map(s => ({
+            id: s.id,
+            name: s.name,
+            phase: s.phase,
+            constituency: s.constituency_id,
+            constituencyName: constituencyName.get(s.constituency_id) || s.constituency_id,
+            lat: s.lat,
+            lng: s.lng,
+            health: s.health,
+            score: s.score,
+            capacity: {
+              students: s.students,
+              teachers: s.teachers,
+              ratio: s.student_teacher_ratio + ':1'
+            }
+          }))
+        : schools.map(s => ({
+            id: s.id,
+            name: s.name,
+            phase: s.phase,
+            constituency: s.constituency_id,
+            lat: s.lat,
+            lng: s.lng,
+            health: s.health,
+            score: s.score,
+            address: s.address,
+            contact: s.contact,
+            photos: s.photos || '',
+            source: SOURCE_MAP[String(s.id)] || (s.id > (META?.totalSchools || 1608) ? 'Newly Added' : 'Census 2010'),
+            facilities: s.facilities,
+            capacity: {
+              students: s.students,
+              teachers: s.teachers,
+              ratio: s.student_teacher_ratio + ':1'
+            }
+          }))
     };
 
     const fetchedAt = new Date().toISOString();

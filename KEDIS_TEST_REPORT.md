@@ -63,7 +63,7 @@ Deployed: 2026-08-01 20:03 UTC
 ✅ /api/auth/logout    → Session termination
 ✅ /api/assessment     → Data submission
 ✅ /api/upload         → File upload handler
-✅ /api/gemini-token   → AI integration token
+✅ /api/geocode        → Geoapify/LocationIQ geocoding proxy
 ✅ /api/via-text       → VIA protocol handler
 ✅ /api/school-web-info → School metadata lookup
 ```

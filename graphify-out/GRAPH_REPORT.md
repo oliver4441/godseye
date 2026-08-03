@@ -1,23 +1,23 @@
-# Graph Report - godseye  (2026-08-01)
+# Graph Report - godseye  (2026-08-03)
 
 ## Corpus Check
-- 92 files · ~221,541 words
+- 109 files · ~283,045 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 494 nodes · 589 edges · 86 communities (60 shown, 26 thin omitted)
-- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 18 edges (avg confidence: 0.77)
+- 701 nodes · 884 edges · 100 communities (73 shown, 27 thin omitted)
+- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 19 edges (avg confidence: 0.73)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `183241d2`
+- Built from commit: `4c12b324`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - generate_real_seed.js
 - worker.js
-- package.json
+- scripts
 - KEDIS 9.8 Upgrade Plan
 - kedis-sounds.js
 - intelligence-operations.js
@@ -30,11 +30,13 @@
 - VIA.js
 - scan_new_schools.js
 - verify_seed.js
+- 🎯 KEDIS App - Production Test Report
 - install-banner.js
 - AnalyticsView.js
 - ErrorBoundary
 - sw-register.js
 - SchoolList.js
+- SpatialView3D.js
 - vercel.json
 - app.js
 - CommandCenter.js
@@ -71,18 +73,31 @@
 - God's Eye — KEDIS README
 - School Digital Twin
 - Rotation Checklist
+- pois.js
+- 1. Why the app is heavy (CPU crash sources)
+- management-app.js
+- test-server.mjs
+- build-js.mjs
+- ManagementCRM.js
+- WidgetContent.js
+- .esb-helper.js
+- via-text.js
+- check-via-tools.mjs
+- KEDIS — AI + Map Feature Coverage Audit
+- clean_locations.js
+- audit_coordinates.js
 
 ## God Nodes (most connected - your core abstractions)
-1. `verifySession()` - 14 edges
+1. `verifySession()` - 17 edges
 2. `tone()` - 14 edges
 3. `KEDIS 9.8 Upgrade Plan` - 14 edges
-4. `enrichPage()` - 9 edges
-5. `getAuth()` - 8 edges
-6. `searchWeb()` - 7 edges
-7. `investigate()` - 7 edges
-8. `render()` - 7 edges
-9. `clean()` - 6 edges
-10. `safeUrl()` - 6 edges
+4. `executeVIA()` - 11 edges
+5. `handler()` - 10 edges
+6. `handler()` - 10 edges
+7. `🎯 KEDIS App - Production Test Report` - 10 edges
+8. `enrichPage()` - 9 edges
+9. `VIAImpl()` - 9 edges
+10. `getAuth()` - 8 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `KEDIS Spatial Dashboard` --semantically_similar_to--> `3D Education Intelligence Map UI`  [INFERRED] [semantically similar]
@@ -93,8 +108,8 @@
   management-cyberpunk.html → desired/photo_2026-08-01_11-04-57.jpg
 - `KEDIS 9.8 Upgrade Plan (Audit Copy)` --semantically_similar_to--> `KEDIS 9.8 Upgrade Plan`  [INFERRED] [semantically similar]
   docs/audit/next-phase.txt → .opencode/plans/KEDIS-9.8-UPGRADE-PLAN.md
-- `handler()` --indirect_call--> `error()`  [INFERRED]
-  api/gemini-token.js → assets/kedis-sounds.js
+- `KEDIS 9.8 Upgrade Plan` --conceptually_related_to--> `Spatial View Upgrade Plan — KEDIS Geospatial Module`  [INFERRED]
+  .opencode/plans/KEDIS-9.8-UPGRADE-PLAN.md → .hermes/plans/spatial-view-upgrade.md
 
 ## Import Cycles
 - None detected.
@@ -106,19 +121,19 @@
 - **he_chunk02_architecture_docs** — docs_assets_architecture_svg_source, docs_assets_architecture_diagram_raster, docs_assets_flow_diagram [EXTRACTED 1.00]
 - **he_chunk02_county_branding** — assets_kericho_coat_of_arms_wikipedia_emblem, assets_kericho_coat_of_arms_emblem, assets_kericho_coat_of_arms_branding [EXTRACTED 1.00]
 
-## Communities (86 total, 26 thin omitted)
+## Communities (100 total, 27 thin omitted)
 
 ### Community 0 - "generate_real_seed.js"
 Cohesion: 0.05
-Nodes (35): args, byConst, byPhase, CONSTITUENCIES, cRows, DEFAULT_MERGE, FACILITY_TYPES, facRows (+27 more)
+Nodes (37): args, byConst, byPhase, CONSTITUENCIES, cRows, DEFAULT_MERGE, FACILITY_TYPES, facRows (+29 more)
 
 ### Community 1 - "worker.js"
-Cohesion: 0.09
-Nodes (26): handler(), handler(), handler(), handler(), handler(), handler(), handler(), getTokenFromRequest() (+18 more)
+Cohesion: 0.07
+Nodes (38): ensureSchema(), handler(), pick(), getJwtSecret(), handler(), getJwtSecret(), handler(), handler() (+30 more)
 
-### Community 2 - "package.json"
-Cohesion: 0.08
-Nodes (25): autoprefixer, bcryptjs, jsonwebtoken, @neondatabase/serverless, author, dependencies, bcryptjs, jsonwebtoken (+17 more)
+### Community 2 - "scripts"
+Cohesion: 0.06
+Nodes (32): autoprefixer, bcryptjs, esbuild, jsonwebtoken, @neondatabase/serverless, author, dependencies, bcryptjs (+24 more)
 
 ### Community 3 - "KEDIS 9.8 Upgrade Plan"
 Cohesion: 0.09
@@ -157,8 +172,8 @@ Cohesion: 0.21
 Nodes (7): add_header_row(), add_styled_table(), add_table_row(), info_box(), KEDIS — System Documentation Generator Generates a professionally formatted…, Adds a shaded info paragraph., set_cell_shading()
 
 ### Community 12 - "VIA.js"
-Cohesion: 0.31
-Nodes (4): viaConstituencyStats(), viaFindConstituency(), viaNum(), viaSummary()
+Cohesion: 0.20
+Nodes (19): executeVIA(), VIA_SUGGESTED_PROMPTS, VIA_TOOLS, viaConstituencyStats(), viaCornerPos(), viaFetchGeocode(), viaFetchPois(), viaFetchWebInfo() (+11 more)
 
 ### Community 13 - "scan_new_schools.js"
 Cohesion: 0.21
@@ -167,6 +182,10 @@ Nodes (11): args, files, fs, KERICHO_BOX, loadSeed(), main(), normName(), out (+
 ### Community 14 - "verify_seed.js"
 Cohesion: 0.20
 Nodes (10): boundsHit(), CLAT, CLNG, __dirname, geomConst(), knownIds, merged, nearestConst() (+2 more)
+
+### Community 15 - "🎯 KEDIS App - Production Test Report"
+Cohesion: 0.08
+Nodes (23): 1️⃣ Frontend Status, 2️⃣ Backend API Status, 3️⃣ Data Validation, 4️⃣ CORS & Security, 5️⃣ Performance Analysis, 6️⃣ Error Handling, Dashboard Features (Not Visible Without Auth), ✅ Deployment Checklist (+15 more)
 
 ### Community 16 - "install-banner.js"
 Cohesion: 0.42
@@ -183,6 +202,10 @@ Nodes (5): applyToastStyles(), register(), removeToast(), showUpdateApplied(), s
 ### Community 20 - "SchoolList.js"
 Cohesion: 0.33
 Nodes (4): PAGE_SIZES, SOURCE_STYLES, STATUS_COLORS, STATUS_LABELS
+
+### Community 21 - "SpatialView3D.js"
+Cohesion: 0.31
+Nodes (8): boundsPolygon(), G3D_HEALTH, hashRead(), hashWrite(), haversineKm(), NOTE: the dark vector base still loads underneath (needed for the, schoolSquare(), SpatialView3D()
 
 ### Community 22 - "vercel.json"
 Cohesion: 0.33
@@ -228,25 +251,73 @@ Nodes (3): exportToCSV(), REPORT_TYPES, ReportsView()
 Cohesion: 0.67
 Nodes (3): KEDIS Spatial Dashboard, 3D Education Intelligence Map UI, Spatial Dashboard Overview UI
 
+### Community 86 - "pois.js"
+Cohesion: 0.18
+Nodes (18): buildQuery(), CACHE, classify(), clean(), escapeRegex(), handler(), haversineKm(), KERICHO_BBOX (+10 more)
+
+### Community 87 - "1. Why the app is heavy (CPU crash sources)"
+Cohesion: 0.10
+Nodes (19): 1.1 In-browser Babel transform on every load — the #1 CPU killer, 1.2 Two map libraries loaded, 1.3 Full dataset pushed on every request, 1.4 3D rendering is on by default, 1.5 81 coordinate clusters with 3–5 schools stacked on the exact same point, 1. Why the app is heavy (CPU crash sources), 2.1 Constituency bounds are wrong — 60% of schools fall outside their own constituency, 2.2 The Kericho county box is too small — 68 schools flagged outside it (+11 more)
+
+### Community 88 - "management-app.js"
+Cohesion: 0.30
+Nodes (8): addLayers(), App(), features(), MapCanvas(), num(), Selected(), STYLES, summary()
+
+### Community 89 - "test-server.mjs"
+Cohesion: 0.40
+Nodes (4): mapSchools, MIME, root, server
+
+### Community 90 - "build-js.mjs"
+Cohesion: 0.50
+Nodes (3): common, pages, root
+
+### Community 92 - "WidgetContent.js"
+Cohesion: 0.29
+Nodes (5): viaWidgetHealth(), viaWidgetMap(), WidgetLocation(), WidgetPois(), WidgetSchool()
+
+### Community 93 - ".esb-helper.js"
+Cohesion: 0.50
+Nodes (3): code, esbuild, fs
+
+### Community 95 - "via-text.js"
+Cohesion: 0.21
+Nodes (17): callOpenRouter(), callZen(), contentsToOpenAIMessages(), getNemotronModel(), getZenModels(), handler(), isAuthorized(), respondFallback() (+9 more)
+
+### Community 96 - "check-via-tools.mjs"
+Cohesion: 0.20
+Nodes (7): clientSet, FILES, lists, onlyClient, onlyServer, root, serverSet
+
+### Community 97 - "KEDIS — AI + Map Feature Coverage Audit"
+Cohesion: 0.40
+Nodes (4): 🧠 AI Features, KEDIS — AI + Map Feature Coverage Audit, 🗺️ Map Features, Summary
+
+### Community 98 - "clean_locations.js"
+Cohesion: 0.29
+Nodes (7): APPLY, { Client }, deoverlap(), main(), PHASE_ORDER, pw, RING
+
+### Community 99 - "audit_coordinates.js"
+Cohesion: 0.11
+Nodes (20): APPLY, ARGS, fetchOsmSchools(), FORCE_FETCH, fs, haversineKm(), identityKey(), KERICHO_BOX (+12 more)
+
 ## Knowledge Gaps
-- **151 isolated node(s):** `SCHEMA_SQL`, `DATA_SQL`, `TOOLS`, `FloatingMetricsInline`, `ActivityFeedInline` (+146 more)
+- **244 isolated node(s):** `esbuild`, `fs`, `code`, `token`, `CACHE` (+239 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **26 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **27 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `error()` connect `kedis-sounds.js` to `worker.js`?**
-  _High betweenness centrality (0.009) - this node is a cross-community bridge._
-- **Why does `handler()` connect `worker.js` to `kedis-sounds.js`?**
-  _High betweenness centrality (0.009) - this node is a cross-community bridge._
+- **Why does `handler()` connect `via-text.js` to `worker.js`?**
+  _High betweenness centrality (0.003) - this node is a cross-community bridge._
+- **Why does `verifySession()` connect `worker.js` to `pois.js`, `via-text.js`?**
+  _High betweenness centrality (0.003) - this node is a cross-community bridge._
+- **Why does `handler()` connect `pois.js` to `worker.js`?**
+  _High betweenness centrality (0.001) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `KEDIS 9.8 Upgrade Plan` (e.g. with `KEDIS 9.8 Upgrade Plan (Audit Copy)` and `Spatial View Upgrade Plan — KEDIS Geospatial Module`) actually correct?**
   _`KEDIS 9.8 Upgrade Plan` has 2 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `SCHEMA_SQL`, `DATA_SQL`, `TOOLS` to the rest of the system?**
-  _151 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Are the 2 inferred relationships involving `handler()` (e.g. with `overpassToPoi()` and `photonToPoi()`) actually correct?**
+  _`handler()` has 2 INFERRED edges - model-reasoned connections that need verification._
+- **What connects `esbuild`, `fs`, `code` to the rest of the system?**
+  _244 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `generate_real_seed.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.04878048780487805 - nodes in this community are weakly interconnected._
-- **Should `worker.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.08859357696567 - nodes in this community are weakly interconnected._
-- **Should `package.json` be split into smaller, more focused modules?**
-  _Cohesion score 0.07692307692307693 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.046511627906976744 - nodes in this community are weakly interconnected._

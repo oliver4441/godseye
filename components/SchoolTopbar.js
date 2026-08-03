@@ -28,3 +28,5 @@ function SchoolTopbar({ schoolName, schoolId }) {
     </div>
   );
 }
+
+window.SchoolTopbar = SchoolTopbar;

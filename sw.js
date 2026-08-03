@@ -1,12 +1,12 @@
 /**
- * KEDIS — Service Worker v20260802a
+ * KEDIS — Service Worker v20260803b
  *
  * Cache-first for static assets, network-first for API/navigation.
  * The management shell receives the lightweight sound runtime without
  * changing its large inline dashboard bundle.
  */
 
-const CACHE_NAME = 'kedis-v20260802a';
+const CACHE_NAME = 'kedis-v20260803b';
 
 // Map CDN assets for the mobile dashboard's 2D map (Leaflet + markercluster)
 // — precached so the map works offline after first install (unpkg primary,
@@ -37,43 +37,13 @@ const PRECACHE_URLS = [
   ...LEAFLET_CDN_URLS,
   '/school.html',
   '/field-dashboard.html',
+  '/management-cyberpunk.html',
   '/privacy.html',
   '/terms.html',
-  '/app.js',
-  '/school-app.js',
-  '/components/Sidebar.js',
-  '/components/Topbar.js',
-  '/components/SpatialView.js',
-  '/components/Legend.js',
-  '/components/MapToolbar.js',
-  '/components/ExportUtils.js',
-  '/components/SchoolList.js',
-  '/components/RightDrawer.js',
-  '/components/KPIWidgets.js',
-  '/components/AnalyticsView.js',
-  '/components/HRView.js',
-  '/components/InspectionsView.js',
-  '/components/ReportsView.js',
-  '/components/CRMView.js',
-  '/components/AlertsView.js',
-  '/components/UserManagementView.js',
-  '/components/SettingsModal.js',
-  '/components/SchoolTopbar.js',
-  '/components/SchoolHero.js',
-  '/components/sharedHooks.js',
-  '/components/SchoolSearch.js',
-  '/components/ImmersiveHeader.js',
-  '/components/FloatingMetrics.js',
-  '/components/ActivityFeed.js',
-  '/components/TranscriptionPanel.js',
-  '/components/MapControls.js',
-  '/components/SchoolPopup.js',
-  '/components/MobileDrawer.js',
-  '/components/ConstituencyCompare.js',
-  '/components/SchoolAIAnalysis.js',
-  '/components/SchoolWalkthrough.js',
-  '/components/SchoolInfrastructure.js',
-  '/components/SchoolTimeline.js',
+  // Prebuilt JS bundles (esbuild — replaces runtime Babel + raw JSX components)
+  '/dist/kedis-dashboard.js',
+  '/dist/kedis-school.js',
+  '/dist/kedis-mgmt.js',
   '/dist/style.css',
   '/manifest.json',
   '/favicon.ico',
@@ -154,7 +124,7 @@ self.addEventListener('fetch', event => {
 
 async function managementWithSounds(request) {
   // POST/PUT/etc. must never touch the cache — return them untouched (VIA's
-  // /api/gemini-token and /api/via-text are POSTs and Cache.put() rejects them).
+  // /api/via-text is a POST and Cache.put() rejects it).
   if (request.method !== 'GET') return fetch(request);
   let response;
   try {

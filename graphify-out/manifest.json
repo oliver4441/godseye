@@ -1,18 +1,18 @@
 {
   "api/assessment.js": {
-    "mtime": 1785504852.2406678,
-    "ast_hash": "fdab2ecae914962f69feff101ba2d187",
-    "semantic_hash": "fdab2ecae914962f69feff101ba2d187"
+    "mtime": 1785744213.708785,
+    "ast_hash": "f3d3504dd63c0f73e6102ebb9a31347d",
+    "semantic_hash": ""
   },
   "api/auth/account.js": {
-    "mtime": 1785535617.2745233,
-    "ast_hash": "544d899eba3d7f53d8749495964958d6",
-    "semantic_hash": "544d899eba3d7f53d8749495964958d6"
+    "mtime": 1785660385.2148945,
+    "ast_hash": "f7430fb5b2039cb83ac730cf086dc9ed",
+    "semantic_hash": ""
   },
   "api/auth/login.js": {
-    "mtime": 1785535367.110406,
-    "ast_hash": "db75cb25a97da0b9b8bf7fec4da43ccc",
-    "semantic_hash": "db75cb25a97da0b9b8bf7fec4da43ccc"
+    "mtime": 1785660384.1988993,
+    "ast_hash": "b968eda8cd37ba46fe3957f6c954bd98",
+    "semantic_hash": ""
   },
   "api/auth/logout.js": {
     "mtime": 1785279091.2369838,
@@ -45,9 +45,9 @@
     "semantic_hash": "5b02357dffd9f8cce09f0952aa40ed42"
   },
   "api/schools.js": {
-    "mtime": 1785535672.9782667,
-    "ast_hash": "fdd87e0148e704fa2a60b7fcc0500b37",
-    "semantic_hash": "fdd87e0148e704fa2a60b7fcc0500b37"
+    "mtime": 1785671691.0388641,
+    "ast_hash": "0c2aa3294bff0db8f77950f9151caf55",
+    "semantic_hash": ""
   },
   "api/seed-real-data.js": {
     "mtime": 1785508772.3477113,
@@ -60,13 +60,13 @@
     "semantic_hash": "cb6954fece5f4f589617b0530a4aad3e"
   },
   "api/upload.js": {
-    "mtime": 1785505291.0502918,
-    "ast_hash": "4767d19c2fb887afcf3640220f901bca",
-    "semantic_hash": "4767d19c2fb887afcf3640220f901bca"
+    "mtime": 1785660385.3728938,
+    "ast_hash": "0935020a7c9eb8ccb71cd7486dc70510",
+    "semantic_hash": ""
   },
   "app.js": {
-    "mtime": 1785587415.6821764,
-    "ast_hash": "534b02da5f6b5e5ce7e5800fdcc5e46f",
+    "mtime": 1785743667.6654124,
+    "ast_hash": "c1e7db6017a2edd7f309b1a713b8ff32",
     "semantic_hash": ""
   },
   "assets/auth.js": {
@@ -95,8 +95,8 @@
     "semantic_hash": ""
   },
   "components/CommandCenter.js": {
-    "mtime": 1785587490.6441054,
-    "ast_hash": "9180ac669918c999c8468f3966a40b10",
+    "mtime": 1785650477.1923678,
+    "ast_hash": "cb29015890afb7951988f7425dfa23ab",
     "semantic_hash": ""
   },
   "components/ExportUtils.js": {
@@ -120,14 +120,14 @@
     "semantic_hash": "399f3dae8dfa865d31f32573855cea7c"
   },
   "components/Legend.js": {
-    "mtime": 1785439510.6988847,
-    "ast_hash": "8fa2a6003e7d1de1295d3b9f9afaa553",
-    "semantic_hash": "8fa2a6003e7d1de1295d3b9f9afaa553"
+    "mtime": 1785654332.5213323,
+    "ast_hash": "0537019ef21c7c9d2444051d34b8ac9b",
+    "semantic_hash": ""
   },
   "components/MapToolbar.js": {
-    "mtime": 1785525424.053087,
-    "ast_hash": "0147a9639032e799115aa3e68d4d8e87",
-    "semantic_hash": "0147a9639032e799115aa3e68d4d8e87"
+    "mtime": 1785652404.1213505,
+    "ast_hash": "d266a1033fd3bc45d97bc938695d87ec",
+    "semantic_hash": ""
   },
   "components/ReportsView.js": {
     "mtime": 1785512971.6185508,
@@ -140,18 +140,18 @@
     "semantic_hash": "b3d1dd9b3dc6799847ad354d1d98bffc"
   },
   "components/SchoolAIAnalysis.js": {
-    "mtime": 1785425567.2010396,
-    "ast_hash": "21fd1a889e3788597306bb3823292151",
-    "semantic_hash": "21fd1a889e3788597306bb3823292151"
+    "mtime": 1785636357.7933774,
+    "ast_hash": "a60565868ac936b7d80042361a84c117",
+    "semantic_hash": ""
   },
   "components/SchoolHero.js": {
-    "mtime": 1785585328.2942467,
-    "ast_hash": "11e5ab5ff77a0e02ae173e01ca96dd13",
+    "mtime": 1785636357.7933774,
+    "ast_hash": "7926428f95041de551317aa22c26e4ca",
     "semantic_hash": ""
   },
   "components/SchoolInfrastructure.js": {
-    "mtime": 1785585290.7287023,
-    "ast_hash": "1e52a52eda279451c0d7222a10a439af",
+    "mtime": 1785636357.7933774,
+    "ast_hash": "bf32f0a15ac5c79d56aea32c5d78941f",
     "semantic_hash": ""
   },
   "components/SchoolList.js": {
@@ -160,19 +160,19 @@
     "semantic_hash": "8ebe0b7c69b76a04cbd272bc6e80b80c"
   },
   "components/SchoolTimeline.js": {
-    "mtime": 1785585290.1906943,
-    "ast_hash": "9e98ccef145f57f6b4b1e9aa080a671c",
+    "mtime": 1785636357.8133779,
+    "ast_hash": "8a4481756d43e88d58eacd07d8594cc6",
     "semantic_hash": ""
   },
   "components/SchoolTopbar.js": {
-    "mtime": 1785425567.3190408,
-    "ast_hash": "b85d22e9e3cf4bb714023d2d9e41f60f",
-    "semantic_hash": "b85d22e9e3cf4bb714023d2d9e41f60f"
+    "mtime": 1785636357.7933774,
+    "ast_hash": "622ea9211c0b57f9f4a5cdf43379c518",
+    "semantic_hash": ""
   },
   "components/SchoolWalkthrough.js": {
-    "mtime": 1785425567.324041,
-    "ast_hash": "222160df7722cc1512fbae25b0244ddf",
-    "semantic_hash": "222160df7722cc1512fbae25b0244ddf"
+    "mtime": 1785636357.8133779,
+    "ast_hash": "73f88dd18af1caf6fbb48639fdd2f6a7",
+    "semantic_hash": ""
   },
   "components/SettingsModal.js": {
     "mtime": 1785585312.7540216,
@@ -185,8 +185,8 @@
     "semantic_hash": "382a0e980796a31294a7a17ac97cccc7"
   },
   "components/SpatialView.js": {
-    "mtime": 1785584117.2636883,
-    "ast_hash": "10227556ce416ab699bd475347063cc1",
+    "mtime": 1785634067.3697612,
+    "ast_hash": "e08c1f762fdf57fc55c6e2895668168d",
     "semantic_hash": ""
   },
   "components/Topbar.js": {
@@ -210,9 +210,9 @@
     "semantic_hash": "b769c7ac03f078abff279612833c2cb8"
   },
   "db/generate_real_seed.js": {
-    "mtime": 1785508499.6899772,
-    "ast_hash": "72b4f9418ccc31715ddb5bb2b6a62e5b",
-    "semantic_hash": "72b4f9418ccc31715ddb5bb2b6a62e5b"
+    "mtime": 1785671270.0297334,
+    "ast_hash": "9c339c33fcbf95531e7f0772e64a8651",
+    "semantic_hash": ""
   },
   "db/schema.sql": {
     "mtime": 1785497320.5049384,
@@ -245,9 +245,9 @@
     "semantic_hash": "ac6772a46084452cd67e597c992f1f0e"
   },
   "package.json": {
-    "mtime": 1785432740.9966676,
-    "ast_hash": "37b50ec357c610bd803775c93b18c450",
-    "semantic_hash": "37b50ec357c610bd803775c93b18c450"
+    "mtime": 1785658398.705318,
+    "ast_hash": "74439deb689a57eb78cd79e45eae651d",
+    "semantic_hash": ""
   },
   "postcss.config.js": {
     "mtime": 1785274417.0525472,
@@ -260,8 +260,8 @@
     "semantic_hash": "b7d279e3c3a9391e07b637f83cfea730"
   },
   "sw.js": {
-    "mtime": 1785589126.7468476,
-    "ast_hash": "33bf4df87b2acb7206d7f3674a285929",
+    "mtime": 1785743930.0947392,
+    "ast_hash": "12a2c602a7ec092fd7e5c6f99723f73f",
     "semantic_hash": ""
   },
   "tailwind.config.js": {
@@ -270,9 +270,9 @@
     "semantic_hash": "3e0b30ec1ba119c0862a847b59dcf086"
   },
   "vercel.json": {
-    "mtime": 1785471856.1784062,
-    "ast_hash": "a1866684e9f5ce05b73dc7632dffea4b",
-    "semantic_hash": "a1866684e9f5ce05b73dc7632dffea4b"
+    "mtime": 1785651864.3071978,
+    "ast_hash": "4a824ed789b170715e1ff24f7a7ea87a",
+    "semantic_hash": ""
   },
   ".github/workflows/npm-publish.yml": {
     "mtime": 1785269577.3634846,
@@ -305,8 +305,8 @@
     "semantic_hash": "ea055991e8f8bdd38db7860e63fcb58e"
   },
   "dashboard.html": {
-    "mtime": 1785587355.0294352,
-    "ast_hash": "57dea9eccf57f21ca592463b85a70aac",
+    "mtime": 1785654278.7153962,
+    "ast_hash": "9c0714d943dc4ec467b86b5dfe49694b",
     "semantic_hash": ""
   },
   "docs/README.md": {
@@ -345,9 +345,9 @@
     "semantic_hash": "851ce088324d72b5c7b6942fac39674a"
   },
   "school.html": {
-    "mtime": 1785526615.8762062,
-    "ast_hash": "4f85c1f76dda6b5be93b2b4ea30bedd3",
-    "semantic_hash": "4f85c1f76dda6b5be93b2b4ea30bedd3"
+    "mtime": 1785652435.4952762,
+    "ast_hash": "28bf9ea879533909d9f9d6982c00842a",
+    "semantic_hash": ""
   },
   "terms.html": {
     "mtime": 1785425567.5210428,
@@ -420,14 +420,9 @@
     "semantic_hash": "1e0429aa93ef96b59698b021057da36b"
   },
   "api/auth-utils.js": {
-    "mtime": 1785535357.9383001,
-    "ast_hash": "f7bb3c83cc1d6dc889976fc753eba31e",
-    "semantic_hash": "f7bb3c83cc1d6dc889976fc753eba31e"
-  },
-  "api/gemini-token.js": {
-    "mtime": 1785565464.5763497,
-    "ast_hash": "e182a5cc8a3f4f573a52362844907e44",
-    "semantic_hash": "e182a5cc8a3f4f573a52362844907e44"
+    "mtime": 1785660384.1518996,
+    "ast_hash": "62bee2671d631ce81a14def303044c7e",
+    "semantic_hash": ""
   },
   "api/school-web-info.js": {
     "mtime": 1785534230.5346801,
@@ -455,13 +450,13 @@
     "semantic_hash": "2d27681f1a3fcb21e07e232a88e49a35"
   },
   "components/SpatialView3D.js": {
-    "mtime": 1785587534.8536594,
-    "ast_hash": "465fee99a30c26a352f343b2a6d6a010",
+    "mtime": 1785744121.1845179,
+    "ast_hash": "72dd016586266ff13ff143bc9c84e9de",
     "semantic_hash": ""
   },
   "components/VIA.js": {
-    "mtime": 1785587532.1496255,
-    "ast_hash": "7af6ff6adc6239c6f41a1ada71893a9a",
+    "mtime": 1785743691.980846,
+    "ast_hash": "827c768f7c41520161b8320168e836e8",
     "semantic_hash": ""
   },
   "components/intelligence-operations.js": {
@@ -480,14 +475,14 @@
     "semantic_hash": "8692de9e0489aee92d8fafc0009634bf"
   },
   "db/scan_new_schools.js": {
-    "mtime": 1785507062.4903305,
-    "ast_hash": "b2bbaccbc361df53a4139f4709f69947",
-    "semantic_hash": "b2bbaccbc361df53a4139f4709f69947"
+    "mtime": 1785743692.1458488,
+    "ast_hash": "8d959e70014671112cc4a71f93af0d24",
+    "semantic_hash": ""
   },
   "db/verify_seed.js": {
-    "mtime": 1785508751.7774239,
-    "ast_hash": "f5a150fef45582e6eaa3893e20643ae7",
-    "semantic_hash": "f5a150fef45582e6eaa3893e20643ae7"
+    "mtime": 1785671710.2611475,
+    "ast_hash": "05df6dc52511550a588af122bf57a250",
+    "semantic_hash": ""
   },
   "scripts/secret-scan.sh": {
     "mtime": 1785506209.4994466,
@@ -495,9 +490,9 @@
     "semantic_hash": "f682d457aa94b747c9113a1730bcad3e"
   },
   "worker.js": {
-    "mtime": 1785565464.59635,
-    "ast_hash": "d6c0774a79b6810eeef5bb7b098cb2d0",
-    "semantic_hash": "d6c0774a79b6810eeef5bb7b098cb2d0"
+    "mtime": 1785744061.039669,
+    "ast_hash": "4ee070651817c5d7441a605875c220dc",
+    "semantic_hash": ""
   },
   ".github/workflows/refresh-census.yml": {
     "mtime": 1785509094.2952929,
@@ -505,8 +500,8 @@
     "semantic_hash": "3ec336d0ee5d066a15bd3a7b8beaeb8b"
   },
   "management-cyberpunk.html": {
-    "mtime": 1785587761.7015588,
-    "ast_hash": "89a9e40ac35aa015bbfaf1c1854cfb69",
+    "mtime": 1785667284.2830648,
+    "ast_hash": "bdd96ddd431371c4ee6f9b9f14e6ba41",
     "semantic_hash": ""
   },
   "scripts/rotate-keys.md": {
@@ -525,8 +520,8 @@
     "semantic_hash": "70670cebcbbc900b748a1bdf5794d47a"
   },
   "components/ActivityFeed.js": {
-    "mtime": 1785587511.5833673,
-    "ast_hash": "88c59e49fb22600c6e76f8cfe3718cda",
+    "mtime": 1785673789.1994884,
+    "ast_hash": "8a32ccb58fe5c143936e7360f0b62d02",
     "semantic_hash": ""
   },
   "components/ConstituencyCompare.js": {
@@ -535,18 +530,18 @@
     "semantic_hash": "feb5d803b7307aa8318ccb506ba1ebe4"
   },
   "components/FloatingMetrics.js": {
-    "mtime": 1785587514.591405,
-    "ast_hash": "a8fab8750eaac724a3d81a905f9970c2",
+    "mtime": 1785673789.1134875,
+    "ast_hash": "b8cc858b94d08253fb5379031d2c1ad7",
     "semantic_hash": ""
   },
   "components/ImmersiveHeader.js": {
-    "mtime": 1785587476.3689275,
-    "ast_hash": "ae23c136fe6a74fe0eccb9d14973ab4a",
+    "mtime": 1785655429.0383222,
+    "ast_hash": "b95765077ba15a0ec8fd66399449e42a",
     "semantic_hash": ""
   },
   "components/MapControls.js": {
-    "mtime": 1785585344.6764834,
-    "ast_hash": "542908ab436ad03582f77fa2269ba7f0",
+    "mtime": 1785674756.4814987,
+    "ast_hash": "a15da25cf1e951d50bf50c0090e4b67d",
     "semantic_hash": ""
   },
   "components/MobileDrawer.js": {
@@ -555,13 +550,13 @@
     "semantic_hash": ""
   },
   "components/SchoolPopup.js": {
-    "mtime": 1785587495.888171,
-    "ast_hash": "bf87c1822871395fe8774a71ee0124a8",
+    "mtime": 1785654253.6324651,
+    "ast_hash": "97069e24263a7199f36629a3d2e5a305",
     "semantic_hash": ""
   },
   "components/TranscriptionPanel.js": {
-    "mtime": 1785587517.300439,
-    "ast_hash": "6c3c1771ee7913a876e8e8101a6637bd",
+    "mtime": 1785631011.7019587,
+    "ast_hash": "957df537431da3b7ee313c6fdf8e10da",
     "semantic_hash": ""
   },
   "components/sharedHooks.js": {
@@ -584,19 +579,114 @@
     "ast_hash": "e050263a8fb9da4c758e1845df7af168",
     "semantic_hash": "e050263a8fb9da4c758e1845df7af168"
   },
-  "components/SchoolSearch.js": {
-    "mtime": 1785581786.4126942,
-    "ast_hash": "33163f6f10c23677965255eabd476d35",
-    "semantic_hash": ""
-  },
   "mobile.html": {
-    "mtime": 1785589126.7268472,
-    "ast_hash": "c790b56cfb462c003574ac72b83f271f",
+    "mtime": 1785742662.7866597,
+    "ast_hash": "889962393fcc8fb2a417f3e6035eedbb",
     "semantic_hash": ""
   },
   "api/via-text.js": {
-    "mtime": 1785586168.9341526,
-    "ast_hash": "eaaf4dee00fba8b1f46a5250ce7aa489",
+    "mtime": 1785744130.1136422,
+    "ast_hash": "e5b2a7c39ff52b3a84f8d036f6796175",
+    "semantic_hash": ""
+  },
+  "components/management-app.js": {
+    "mtime": 1785743674.3065317,
+    "ast_hash": "7b4cacdcc6835a096d2a6a9495acbc05",
+    "semantic_hash": ""
+  },
+  "scripts/build-js.mjs": {
+    "mtime": 1785655265.8574593,
+    "ast_hash": "ef7b5683e25dae3cb113f2a4b3cce84c",
+    "semantic_hash": ""
+  },
+  "test-server.mjs": {
+    "mtime": 1785634579.473189,
+    "ast_hash": "3f441314aa1aad956ccb2f8ab6516018",
+    "semantic_hash": ""
+  },
+  "KEDIS_TEST_REPORT.md": {
+    "mtime": 1785666697.544859,
+    "ast_hash": "47d4b0e5a3fdb5830e002819f6e6e2a8",
+    "semantic_hash": ""
+  },
+  "_e2e.html": {
+    "mtime": 1785654093.1800096,
+    "ast_hash": "f56fc1361ade4dba915a19065b27a527",
+    "semantic_hash": ""
+  },
+  "docs/PERF-DATA-AUDIT.md": {
+    "mtime": 1785633694.4401016,
+    "ast_hash": "7bda082aa18ac0058e277c594a6c26ac",
+    "semantic_hash": ""
+  },
+  "api/pois.js": {
+    "mtime": 1785742826.0922587,
+    "ast_hash": "0412ffe61a4cc186ed4e65a1903028cb",
+    "semantic_hash": ""
+  },
+  "components/ManagementCRM.js": {
+    "mtime": 1785658795.5021305,
+    "ast_hash": "bb917769a1e9a6acff514acecf103d7d",
+    "semantic_hash": ""
+  },
+  ".esb-helper.js": {
+    "mtime": 1785657339.8257947,
+    "ast_hash": "afb2e088714499c67eaf46d3f3bfd5b8",
+    "semantic_hash": ""
+  },
+  "components/VIAWidgetPanel.js": {
+    "mtime": 1785673789.2304888,
+    "ast_hash": "f9a822c0ebaaabc378c64706397c2689",
+    "semantic_hash": ""
+  },
+  "components/WidgetContent.js": {
+    "mtime": 1785655182.5474458,
+    "ast_hash": "6a8302510408a2a11dd147c92b283cc3",
+    "semantic_hash": ""
+  },
+  "scripts/check-via-tools.mjs": {
+    "mtime": 1785658589.5844047,
+    "ast_hash": "ac6218feb39407a2eadf150017cb4b8b",
+    "semantic_hash": ""
+  },
+  ".tmp-zen-test.mjs": {
+    "mtime": 1785663640.9533439,
+    "ast_hash": "df326fe07c609303394a59c44fe1dabd",
+    "semantic_hash": ""
+  },
+  "api/geocode.js": {
+    "mtime": 1785666697.6958673,
+    "ast_hash": "9ac3ce6d61605d8a6a378929e148d941",
+    "semantic_hash": ""
+  },
+  "docs/FEATURE-COVERAGE.md": {
+    "mtime": 1785667317.4982,
+    "ast_hash": "ad1ca601cc3dec36a8da89a12f2ac433",
+    "semantic_hash": ""
+  },
+  "db/clean_locations.js": {
+    "mtime": 1785671304.0072212,
+    "ast_hash": "2fd084364d84d0837dfba6d8e3817250",
+    "semantic_hash": ""
+  },
+  "db/audit_coordinates.js": {
+    "mtime": 1785743532.5928485,
+    "ast_hash": "837067d0a0b056efb10bc2148bab5b1c",
+    "semantic_hash": ""
+  },
+  "db/coordinate_audit_report.json": {
+    "mtime": 1785743554.701288,
+    "ast_hash": "384ae18c28ef323e5b5db628dfc964e5",
+    "semantic_hash": ""
+  },
+  "db/coordinate_corrections.sql": {
+    "mtime": 1785743555.2402985,
+    "ast_hash": "705b476de6b153ee8c156974a64f6cc7",
+    "semantic_hash": ""
+  },
+  "db/osm_schools_cache.json": {
+    "mtime": 1785743058.9775083,
+    "ast_hash": "63774be14fa578870a7f36b2c03a06f9",
     "semantic_hash": ""
   }
 }

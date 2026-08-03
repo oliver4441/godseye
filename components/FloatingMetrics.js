@@ -1,9 +1,12 @@
 /* KEDIS Floating Metrics — left-side glass panel with live KPIs */
 const { useState, useMemo } = React;
 
-function FloatingMetrics({ schools = [], nationalBenchmarkRatio = 25, onModeChange, mode }) {
-  const [expanded, setExpanded] = useState(true);
+function FloatingMetrics({ schools = [], nationalBenchmarkRatio = 25, onModeChange, mode, minimized = false }) {
+  const [expanded, setExpanded] = useState(!minimized);
   const metrics = useSchoolMetrics(schools);
+
+  /* VIA manage_widgets minimize/maximize drive this panel's collapsed state */
+  React.useEffect(() => setExpanded(!minimized), [minimized]);
 
   const healthPercent = useMemo(() => {
     const t = Math.max(metrics.total, 1);
@@ -24,8 +27,7 @@ function FloatingMetrics({ schools = [], nationalBenchmarkRatio = 25, onModeChan
 
   return (
     <div className="hidden sm:block fixed left-3 sm:left-4 top-16 sm:top-20 z-[50] w-[240px] pointer-events-auto">
-      <div className="glass-panel rounded-2xl shadow-2xl overflow-hidden transition-all duration-300"
-           style={{ boxShadow: '0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.02)' }}>
+      <div className="clay-panel overflow-hidden transition-all duration-300">
 
         {/* Header */}
         <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-surface-border-divider">
@@ -47,7 +49,7 @@ function FloatingMetrics({ schools = [], nationalBenchmarkRatio = 25, onModeChan
             {/* KPI Cards */}
             {kpiCards.map((kpi, i) => (
               <div key={kpi.label}
-                   className={`flex items-center gap-2.5 px-3 py-2 rounded-xl bg-white/[0.02] hover:bg-white/[0.04] border border-white/[0.04] hover:border-white/[0.08] transition-all group animate-fade-in stagger-${i + 1}`}>
+                   className={`clay-btn flex items-center gap-2.5 px-3 py-2 rounded-xl transition-all group animate-fade-in stagger-${i + 1}`}>
                 <div className={`w-7 h-7 rounded-lg ${kpi.bg} flex items-center justify-center shrink-0`}>
                   <i className={`${kpi.icon} text-xs ${kpi.color}`}></i>
                 </div>
@@ -60,7 +62,7 @@ function FloatingMetrics({ schools = [], nationalBenchmarkRatio = 25, onModeChan
             ))}
 
             {/* Health Distribution */}
-            <div className="mt-2 px-3 py-2.5 rounded-xl bg-surface-elevated border border-surface-border-divider">
+            <div className="mt-2 px-3 py-2.5 rounded-xl clay-btn">
               <div className="text-[9px] text-text-tertiary uppercase tracking-wider mb-2">Health Distribution</div>
               <div className="flex h-2 rounded-full overflow-hidden bg-surface-elevated mb-2">
                 <div className="transition-all duration-700" style={{ width: `${healthPercent.good}%`, background: '#10B981' }}></div>
@@ -87,15 +89,15 @@ function FloatingMetrics({ schools = [], nationalBenchmarkRatio = 25, onModeChan
             </div>
 
             {/* Map Mode Quick Switch */}
-            <div className="mt-1 px-2 py-2 rounded-xl bg-surface-elevated border border-surface-border-divider">
+            <div className="mt-1 px-2 py-2 rounded-xl clay-btn">
               <div className="text-[9px] text-text-tertiary uppercase tracking-wider mb-1.5 px-1">Visualization Layer</div>
               <div className="flex gap-1">
                 {['health', 'risk', 'capacity', 'off'].map(m => (
                   <button key={m} onClick={() => onModeChange?.(m)}
-                    className={`flex-1 py-1.5 rounded-lg text-[9px] font-semibold capitalize transition-all ${
+                    className={`flex-1 py-1.5 rounded-lg text-[9px] font-semibold capitalize transition-all clay-btn ${
                       mode === m
-                        ? 'bg-blue-500 text-white shadow-lg shadow-blue-500/20'
-                        : 'text-slate-500 hover:text-white hover:bg-white/5'
+                        ? 'clay-btn-active bg-blue-500/20 text-blue-300'
+                        : 'text-slate-400 hover:text-white'
                     }`}>
                     {m === 'off' ? 'None' : m}
                   </button>

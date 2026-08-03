@@ -62,3 +62,5 @@ function SchoolWalkthrough({ school }) {
     </div>
   );
 }
+
+window.SchoolWalkthrough = SchoolWalkthrough;

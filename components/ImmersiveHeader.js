@@ -1,7 +1,7 @@
 /* KEDIS Immersive Header — floating glass bar over the 3D map */
 const { useState, useEffect, useCallback } = React;
 
-function ImmersiveHeader({ stats = {}, theme, onThemeToggle, onSignOut, onSettings, onToggleSidebar, sidebarOpen }) {
+function ImmersiveHeader({ stats = {}, theme, onThemeToggle, onSignOut, onSettings, onToggleSidebar, sidebarOpen, locationStatus = 'idle', onLocationClick }) {
   const [time, setTime] = useState(() => new Date());
   const [now, setNow] = useState(Date.now());
 
@@ -73,6 +73,20 @@ function ImmersiveHeader({ stats = {}, theme, onThemeToggle, onSignOut, onSettin
 
           {/* Controls */}
           <div className="flex items-center gap-1 glass-panel rounded-2xl p-1 shadow-xl">
+            <button
+              onClick={onLocationClick}
+              className={`w-8 h-8 rounded-xl flex items-center justify-center transition-all ${
+                locationStatus === 'enabled'
+                  ? 'text-blue-300 bg-blue-500/15 border border-blue-500/30'
+                  : locationStatus === 'locating'
+                    ? 'text-amber-300 animate-pulse'
+                    : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
+              }`}
+              title={locationStatus === 'enabled' ? 'Location on — click to disable' : 'Enable my location'}
+              aria-label="Enable or disable my location"
+            >
+              <i className="icon-crosshair text-sm"></i>
+            </button>
             <button
               onClick={() => window.dispatchEvent(new CustomEvent('kedis-open-command'))}
               className="w-8 h-8 rounded-xl flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-surface-hover transition-all"

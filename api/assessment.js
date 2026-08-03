@@ -1,13 +1,25 @@
 // KEDIS — Field Agent Assessment Submission
 // POST /api/assessment
-// Body: { schoolId, facilities, capacity, contact, address, photos }
+// Body: {
+//   schoolId, facilities, capacity, contact, address, photos,
+//   inspection: { status, type, result, scheduledAt },
+//   gps: { lat, lng }
+// }
 // Returns updated school data
 
 import { neon } from '@neondatabase/serverless';
+import { getTokenFromRequest } from './auth-utils.js';
 import jwt from 'jsonwebtoken';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'kedis-dev-secret-change-in-production';
-const COOKIE_NAME = 'kedis_token';
+/* Lazy getter — see auth-utils.js note (Worker env is request-time only). */
+const getJwtSecret = () => process.env.JWT_SECRET || 'kedis-dev-secret-change-in-production';
+
+// Normalise allowed lifecycle values (fall back to sensible defaults if malformed).
+function pick(allowed, value, fallback) {
+  if (value == null) return fallback;
+  const s = String(value).toLowerCase();
+  return allowed.includes(s) ? s : fallback;
+}
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -18,38 +30,24 @@ export default async function handler(req, res) {
   }
 
   try {
-    // Verify session (require field-agent or management)
-    const cookies = (req.headers.cookie || '').split(';').map(c => c.trim());
-    const tokenCookie = cookies.find(c => c.startsWith(COOKIE_NAME + '='));
-    if (!tokenCookie) {
+    // Verify session — require field-agent or management. Server-side identity
+    // (JWT) is authoritative; the client-supplied name is only a display fallback.
+    const session = getSession(req);
+    if (!session) {
       return res.status(401).json({ error: 'Not authenticated' });
     }
-    const token = tokenCookie.split('=')[1];
-    let decoded;
-    try {
-      decoded = jwt.verify(token, JWT_SECRET);
-    } catch (err) {
-      return res.status(401).json({ error: 'Invalid or expired session' });
-    }
-    if (!decoded || (decoded.role !== 'field-agent' && decoded.role !== 'management')) {
+    if (session.role !== 'field-agent' && session.role !== 'management') {
       return res.status(403).json({ error: 'Insufficient role to submit assessments' });
     }
+    const userId = session.userId != null ? Number(session.userId) : null;
+    const agentName = session.displayName || 'Field Agent';
 
     const sql = neon(process.env.DATABASE_URL);
 
-    // Auto-create tables if they don't exist (idempotent)
-    await sql`
-      CREATE TABLE IF NOT EXISTS inspection_log (
-        id SERIAL PRIMARY KEY,
-        school_id INTEGER NOT NULL REFERENCES schools(id),
-        submitted_by TEXT NOT NULL DEFAULT 'Field Agent',
-        submitted_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
-        data JSONB NOT NULL DEFAULT '{}'
-      )
-    `;
-    await sql`
-      ALTER TABLE schools ADD COLUMN IF NOT EXISTS photos TEXT DEFAULT ''
-    `;
+    // Auto-create / migrate tables (idempotent). inspection_log carries the
+    // full inspection lifecycle + the agent attribution + GPS evidence, while
+    // facilities carries objective counts/utility source captured on-site.
+    await ensureSchema(sql);
 
     const body = req.body || {};
     const schoolId = parseInt(body.schoolId);
@@ -57,25 +55,36 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'schoolId required' });
     }
 
-    const { facilities, capacity, contact, address, photos } = body;
+    const { facilities, capacity, contact, address, photos, inspection, gps } = body;
 
-    // 1. Update facilities
+    // ── Inspection lifecycle ───────────────────────────────────
+    const status = pick(['planned', 'in_progress', 'completed', 'rescheduled'], inspection?.status, 'completed');
+    const type = pick(['routine', 'follow_up', 'conditional'], inspection?.type, 'routine');
+    const result = status === 'completed' ? pick(['pass', 'conditional', 'fail', 'refer'], inspection?.result, 'conditional') : null;
+    const scheduledTs = inspection?.scheduledAt ? new Date(inspection.scheduledAt).toISOString() : null;
+    const capturedTs = body.capturedAt ? new Date(body.capturedAt).toISOString() : new Date().toISOString();
+
+    // ── 1. Update facilities (with optional counts + utility fields) ──
     if (facilities) {
       for (const [type, data] of Object.entries(facilities)) {
         if (!['classrooms', 'washrooms', 'sportsFields'].includes(type)) continue;
-        const rating = data.rating || 'warning';
+        const rating = pick(['good', 'warning', 'critical', 'fair'], data.rating, 'warning');
         const notes = data.notes || '';
+        const count = Math.max(0, parseInt(data.count) || 0) || null;
+        const capacityPer = Math.max(0, parseInt(data.capacity) || 0) || null;
+        // Utility status fields live on the classroom record (piped water, power).
+        const waterSource = type === 'classrooms' ? String(data.waterSource || '') : '';
+        const electricity = type === 'classrooms' ? String(data.electricity || '') : '';
 
-        // Upsert: delete existing, then insert fresh
         await sql`DELETE FROM facilities WHERE school_id = ${schoolId} AND type = ${type}`;
         await sql`
-          INSERT INTO facilities (school_id, type, rating, notes)
-          VALUES (${schoolId}, ${type}, ${rating}, ${notes})
+          INSERT INTO facilities (school_id, type, rating, notes, count, capacity, water_source, electricity)
+          VALUES (${schoolId}, ${type}, ${rating}, ${notes}, ${count}, ${capacityPer}, ${waterSource}, ${electricity})
         `;
       }
     }
 
-    // 2. Update capacity
+    // ── 2. Update capacity ─────────────────────────────────────
     if (capacity) {
       const students = parseInt(capacity.students) || 0;
       const teachers = parseInt(capacity.teachers) || 0;
@@ -86,9 +95,8 @@ export default async function handler(req, res) {
       `;
     }
 
-    // 3. Update contact / address on school
+    // ── 3. Update contact / address on school ──────────────────
     if (contact !== undefined || address !== undefined) {
-      // Fetch current values so we only update provided fields
       const current = await sql`SELECT contact, address FROM schools WHERE id = ${schoolId}`;
       const cur = current?.[0] || {};
       const newContact = contact !== undefined ? contact : cur.contact;
@@ -99,51 +107,143 @@ export default async function handler(req, res) {
       `;
     }
 
-    // 4. Recalculate health & score from facility ratings
+    // ── 4. Recalculate health & score ──────────────────────────
+    // Score now weighs the facility ratings (primary) and, if reported, room
+    // counts/capacity so a physically full school isn't scored as healthy.
     const updatedFacs = await sql`
-      SELECT type, rating FROM facilities WHERE school_id = ${schoolId}
+      SELECT type, rating, count, capacity FROM facilities WHERE school_id = ${schoolId}
     `;
-    const scoreMap = { good: 90, warning: 55, critical: 25 };
+    const scoreMap = { good: 90, warning: 55, critical: 25, fair: 45 };
+    let scoreAdjust = 0;
     const ratings = updatedFacs.map(f => f.rating);
-    const avgScore = ratings.length > 0
+    updatedFacs.forEach(f => {
+      if (f.count || f.capacity) {
+        // Over-capacity classrooms drag the score down slightly.
+        if (f.type === 'classrooms' && f.capacity > 0 && f.count > f.capacity) scoreAdjust -= 8;
+      }
+    });
+    const base = ratings.length > 0
       ? Math.round(ratings.reduce((a, r) => a + (scoreMap[r] || 50), 0) / ratings.length)
       : 50;
+    const avgScore = Math.max(10, Math.min(99, base + scoreAdjust));
     let health = 'warning';
-    if (ratings.length > 0 && ratings.every(r => r === 'good')) health = 'good';
-    else if (ratings.some(r => r === 'critical')) health = 'critical';
+    if (ratings.length > 0 && ratings.every(r => r === 'good')) health = scoreAdjust < 0 ? 'warning' : 'good';
+    if (ratings.some(r => r === 'critical')) health = 'critical';
 
     await sql`UPDATE schools SET health = ${health}, score = ${avgScore} WHERE id = ${schoolId}`;
 
-    // 5. Log the photos if provided (stored as JSON array on school or separate table)
+    // ── 5. Photos ──────────────────────────────────────────────
     if (photos && Array.isArray(photos) && photos.length > 0) {
-      // Store in a simple comma-separated field — or use a photos table
-      // For now, add to school record
-      const photoStr = photos.join(',');
-      await sql`UPDATE schools SET photos = ${photoStr} WHERE id = ${schoolId}`;
+      const existing = (await sql`SELECT photos FROM schools WHERE id = ${schoolId}`)?.[0]?.photos || '';
+      // Avoid re-appending the same URLs — dedupe.
+      const merged = Array.from(new Set([
+        ...String(existing).split(',').map(x => x.trim()).filter(Boolean),
+        ...photos.map(x => String(x).trim()).filter(Boolean),
+      ]));
+      await sql`UPDATE schools SET photos = ${merged.join(',')} WHERE id = ${schoolId}`;
     }
 
-    // 6. Log to inspection log
-    const submittedBy = body.submittedBy || 'Field Agent';
-    const submittedAt = body.submittedAt || new Date().toISOString();
-    await sql`
-      INSERT INTO inspection_log (school_id, submitted_by, submitted_at, data)
-      VALUES (${schoolId}, ${submittedBy}, ${submittedAt}, ${JSON.stringify({
-        facilities, capacity, contact, address, photos: photos || []
-      })})
+    // ── 6. Log the inspection with lifecycle + attribution ─────
+    const gpsLat = gps?.lat != null && isFinite(Number(gps.lat)) ? Number(gps.lat) : null;
+    const gpsLng = gps?.lng != null && isFinite(Number(gps.lng)) ? Number(gps.lng) : null;
+    const submitted = await sql`
+      INSERT INTO inspection_log (
+        school_id, user_id, submitted_by, submitted_at, status, inspection_type, result,
+        scheduled_at, captured_at, lat, lng, score, health, data
+      )
+      VALUES (
+        ${schoolId}, ${userId}, ${agentName}, ${capturedTs}, ${status},
+        ${type}, ${result}, ${scheduledTs}, ${capturedTs},
+        ${gpsLat}, ${gpsLng}, ${avgScore}, ${health},
+        ${JSON.stringify({
+          facilities: facilities || {},
+          capacity: capacity || {},
+          contact, address,
+          photos: photos || [],
+          inspection: { status, type, result },
+          gps: { lat: gpsLat, lng: gpsLng },
+          user_id: userId,
+        })}
+      )
+      RETURNING *
     `;
 
-    // Return updated school
+    // Return updated school + the stored inspection
     const updatedSchool = await sql`
       SELECT * FROM school_overview WHERE id = ${schoolId}
     `;
+    const inspectionRow = submitted[0] || null;
 
     res.json({
       status: 'ok',
       school: updatedSchool?.[0] || null,
-      message: `Assessment submitted for school #${schoolId}. Score: ${avgScore}% — ${health.toUpperCase()}`,
+      inspection: inspectionRow
+        ? {
+            id: inspectionRow.id,
+            status: inspectionRow.status,
+            type: inspectionRow.inspection_type,
+            result: inspectionRow.result,
+            submittedAt: inspectionRow.submitted_at,
+            scheduledAt: inspectionRow.scheduled_at,
+            score: inspectionRow.score,
+            health: inspectionRow.health,
+            gps: { lat: inspectionRow.lat, lng: inspectionRow.lng },
+          }
+        : null,
+      message: `Assessment submitted for school #${schoolId} (${status}). Score: ${avgScore}% — ${health.toUpperCase()}`,
     });
   } catch (err) {
     console.error('[assessment] Error:', err);
     res.status(500).json({ error: err.message });
   }
+}
+
+function getSession(req) {
+  try {
+    const token = getTokenFromRequest(req);
+    if (!token) return null;
+    return jwt.verify(token, getJwtSecret());
+  } catch {
+    return null;
+  }
+}
+
+async function ensureSchema(sql) {
+  await sql`
+    CREATE TABLE IF NOT EXISTS inspection_log (
+      id SERIAL PRIMARY KEY,
+      school_id INTEGER NOT NULL REFERENCES schools(id),
+      user_id INTEGER,
+      submitted_by TEXT NOT NULL DEFAULT 'Field Agent',
+      submitted_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+      status TEXT NOT NULL DEFAULT 'completed',
+      inspection_type TEXT NOT NULL DEFAULT 'inspection',
+      result TEXT,
+      scheduled_at TIMESTAMP WITH TIME ZONE,
+      captured_at TIMESTAMP WITH TIME ZONE,
+      lat DOUBLE PRECISION,
+      lng DOUBLE PRECISION,
+      score INTEGER,
+      health TEXT,
+      data JSONB NOT NULL DEFAULT '{}'
+    )
+  `;
+  const ALTERS = [
+    `ALTER TABLE inspection_log ADD COLUMN IF NOT EXISTS user_id INTEGER`,
+    `ALTER TABLE inspection_log ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'completed'`,
+    `ALTER TABLE inspection_log ADD COLUMN IF NOT EXISTS inspection_type TEXT NOT NULL DEFAULT 'inspection'`,
+    `ALTER TABLE inspection_log ADD COLUMN IF NOT EXISTS result TEXT`,
+    `ALTER TABLE inspection_log ADD COLUMN IF NOT EXISTS scheduled_at TIMESTAMP WITH TIME ZONE`,
+    `ALTER TABLE inspection_log ADD COLUMN IF NOT EXISTS captured_at TIMESTAMP WITH TIME ZONE`,
+    `ALTER TABLE inspection_log ADD COLUMN IF NOT EXISTS lat DOUBLE PRECISION`,
+    `ALTER TABLE inspection_log ADD COLUMN IF NOT EXISTS lng DOUBLE PRECISION`,
+    `ALTER TABLE inspection_log ADD COLUMN IF NOT EXISTS score INTEGER`,
+    `ALTER TABLE inspection_log ADD COLUMN IF NOT EXISTS health TEXT`,
+    `ALTER TABLE inspection_log ADD COLUMN IF NOT EXISTS data JSONB NOT NULL DEFAULT '{}'`,
+    `ALTER TABLE facilities ADD COLUMN IF NOT EXISTS count INTEGER`,
+    `ALTER TABLE facilities ADD COLUMN IF NOT EXISTS capacity INTEGER`,
+    `ALTER TABLE facilities ADD COLUMN IF NOT EXISTS water_source TEXT DEFAULT ''`,
+    `ALTER TABLE facilities ADD COLUMN IF NOT EXISTS electricity TEXT DEFAULT ''`,
+  ];
+  for (const a of ALTERS) await sql`${sql.unsafe(a)}`;
 }

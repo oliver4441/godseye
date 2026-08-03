@@ -70,3 +70,5 @@ function SchoolTimeline({ school }) {
     </div>
   );
 }
+
+window.SchoolTimeline = SchoolTimeline;

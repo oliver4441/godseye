@@ -1,0 +1,837 @@
+{
+  "fetchedAt": 1785743058977,
+  "schools": [
+    {
+      "id": "node/2154067057",
+      "name": "Taragonik Primary School",
+      "key": "TARAGONIKPRIMARY",
+      "lat": -0.30128,
+      "lng": 35.504728,
+      "amenity": "school"
+    },
+    {
+      "id": "node/2154095153",
+      "name": "Mwaragania Primary School",
+      "key": "MWARAGANIAPRIMARY",
+      "lat": -0.301612,
+      "lng": 35.518579,
+      "amenity": "school"
+    },
+    {
+      "id": "node/2154175621",
+      "name": "Mwaragania Secondary School",
+      "key": "MWARAGANIASECONDARY",
+      "lat": -0.301294,
+      "lng": 35.519407,
+      "amenity": "school"
+    },
+    {
+      "id": "node/2165227855",
+      "name": "Mkulima Primary",
+      "key": "MKULIMAPRIMARY",
+      "lat": -0.304967,
+      "lng": 35.550469,
+      "amenity": "school"
+    },
+    {
+      "id": "node/2165227870",
+      "name": "Mkulima Secondary",
+      "key": "MKULIMASECONDARY",
+      "lat": -0.306201,
+      "lng": 35.549313,
+      "amenity": "school"
+    },
+    {
+      "id": "node/2165227876",
+      "name": "Ruret Primary",
+      "key": "RURETPRIMARY",
+      "lat": -0.319838,
+      "lng": 35.545221,
+      "amenity": "school"
+    },
+    {
+      "id": "node/2166578021",
+      "name": "Kuresoi junior academy",
+      "key": "KURESOIJUNIORACADEMY",
+      "lat": -0.30339,
+      "lng": 35.530963,
+      "amenity": "school"
+    },
+    {
+      "id": "node/2166929764",
+      "name": "EKLC Kongoi Secondary",
+      "key": "EKLCKONGOISECONDARY",
+      "lat": -0.322539,
+      "lng": 35.534689,
+      "amenity": "school"
+    },
+    {
+      "id": "node/2393778889",
+      "name": "Highlands Primary School",
+      "key": "HIGHLANDSPRIMARY",
+      "lat": -0.370859,
+      "lng": 35.280922,
+      "amenity": "school"
+    },
+    {
+      "id": "node/2393778893",
+      "name": "KERICHO HIGH SCHOOL",
+      "key": "KERICHOHIGH",
+      "lat": -0.36665,
+      "lng": 35.27022,
+      "amenity": "school"
+    },
+    {
+      "id": "node/2393778894",
+      "name": "kERICHO REHABILITATION CENTRE",
+      "key": "KERICHOREHABILITATIONCENTRE",
+      "lat": -0.368857,
+      "lng": 35.271548,
+      "amenity": "school"
+    },
+    {
+      "id": "node/2393783103",
+      "name": "KERICHO BOYS BOARDING PRIMARY SCHOOL",
+      "key": "KERICHOBOYSBOARDINGPRIMARY",
+      "lat": -0.364592,
+      "lng": 35.272056,
+      "amenity": "school"
+    },
+    {
+      "id": "node/2394915025",
+      "name": "KERICHO TEA BOYS HIGH SCHOOL",
+      "key": "KERICHOTEABOYSHIGH",
+      "lat": -0.377369,
+      "lng": 35.278945,
+      "amenity": "school"
+    },
+    {
+      "id": "node/3957050611",
+      "name": "Kenya Forestry College",
+      "key": "KENYAFORESTRYCOLLEGE",
+      "lat": -0.152202,
+      "lng": 35.6061,
+      "amenity": "college"
+    },
+    {
+      "id": "node/5121356022",
+      "name": "Boito Primary School",
+      "key": "BOITOPRIMARY",
+      "lat": 0.022781,
+      "lng": 35.531879,
+      "amenity": "school"
+    },
+    {
+      "id": "node/5692454061",
+      "name": "God Nyithindo Primary School",
+      "key": "GODNYITHINDOPRIMARY",
+      "lat": -0.135817,
+      "lng": 35.186163,
+      "amenity": "school"
+    },
+    {
+      "id": "node/5889724248",
+      "name": "Nyamiranga S.D.A Secondary School",
+      "key": "NYAMIRANGASDASECONDARY",
+      "lat": -0.60079,
+      "lng": 35.024872,
+      "amenity": "school"
+    },
+    {
+      "id": "node/5890527863",
+      "name": "Nyamiranga D.E.B Primary School",
+      "key": "NYAMIRANGADEBPRIMARY",
+      "lat": -0.600998,
+      "lng": 35.023761,
+      "amenity": "school"
+    },
+    {
+      "id": "node/5898262129",
+      "name": "Ekerubo Gietai Technical Training Institute",
+      "key": "EKERUBOGIETAITECHNICALTRAININGINSTITUTE",
+      "lat": -0.590877,
+      "lng": 35.029109,
+      "amenity": "college"
+    },
+    {
+      "id": "node/6620504150",
+      "name": "Kapkeet Primary School",
+      "key": "KAPKEETPRIMARY",
+      "lat": -0.525499,
+      "lng": 35.631237,
+      "amenity": "school"
+    },
+    {
+      "id": "node/6620504151",
+      "name": "Chebaraa Primary School",
+      "key": "CHEBARAAPRIMARY",
+      "lat": -0.469705,
+      "lng": 35.678595,
+      "amenity": "school"
+    },
+    {
+      "id": "node/8314381517",
+      "name": "Mau Primary School",
+      "key": "MAUPRIMARY",
+      "lat": -0.092489,
+      "lng": 35.664072,
+      "amenity": "school"
+    },
+    {
+      "id": "node/8314388017",
+      "name": "Mau Secondary School",
+      "key": "MAUSECONDARY",
+      "lat": -0.094022,
+      "lng": 35.665102,
+      "amenity": "school"
+    },
+    {
+      "id": "node/9602474314",
+      "name": "St. Mary's Kananda Primary School",
+      "key": "STMARYSKANANDAPRIMARY",
+      "lat": -0.39112,
+      "lng": 34.979861,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10216897520",
+      "name": "Kaprengero pri",
+      "key": "KAPRENGEROPRIMARY",
+      "lat": -0.490919,
+      "lng": 35.585275,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10216897521",
+      "name": "Kamnanda pri",
+      "key": "KAMNANDAPRIMARY",
+      "lat": -0.481971,
+      "lng": 35.642078,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10216897522",
+      "name": "Koite pri",
+      "key": "KOITEPRIMARY",
+      "lat": -0.481486,
+      "lng": 35.643294,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10216897523",
+      "name": "Kepticha pri",
+      "key": "KEPTICHAPRIMARY",
+      "lat": -0.442732,
+      "lng": 35.566344,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10216897801",
+      "name": "Saoset pri",
+      "key": "SAOSETPRIMARY",
+      "lat": -0.561528,
+      "lng": 35.631371,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10216898291",
+      "name": "Kiptaragon secondary",
+      "key": "KIPTARAGONSECONDARY",
+      "lat": -0.567578,
+      "lng": 35.679088,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223314854",
+      "name": "Seanin primary",
+      "key": "SEANINPRIMARY",
+      "lat": -0.589303,
+      "lng": 35.663338,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223314856",
+      "name": "Cheptuech polytechnic",
+      "key": "CHEPTUECHPOLYTECHNIC",
+      "lat": -0.58999,
+      "lng": 35.645828,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223314857",
+      "name": "Cheptuech primary",
+      "key": "CHEPTUECHPRIMARY",
+      "lat": -0.599184,
+      "lng": 35.639756,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223314858",
+      "name": "Cheptuech high school",
+      "key": "CHEPTUECHHIGH",
+      "lat": -0.597778,
+      "lng": 35.639101,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223314859",
+      "name": "Kapugunot primary",
+      "key": "KAPUGUNOTPRIMARY",
+      "lat": -0.608185,
+      "lng": 35.615959,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223314866",
+      "name": "Cheptebes primary",
+      "key": "CHEPTEBESPRIMARY",
+      "lat": -0.618412,
+      "lng": 35.601256,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223314868",
+      "name": "Sugutek secondary",
+      "key": "SUGUTEKSECONDARY",
+      "lat": -0.597221,
+      "lng": 35.600945,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223314869",
+      "name": "Sugutek primary",
+      "key": "SUGUTEKPRIMARY",
+      "lat": -0.59504,
+      "lng": 35.599823,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223314870",
+      "name": "Wmkong primary",
+      "key": "WMKONGPRIMARY",
+      "lat": -0.587499,
+      "lng": 35.617711,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223314871",
+      "name": "Chemngalilo primary",
+      "key": "CHEMNGALILOPRIMARY",
+      "lat": -0.587685,
+      "lng": 35.63429,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223314872",
+      "name": "Irongo primary",
+      "key": "IRONGOPRIMARY",
+      "lat": -0.570421,
+      "lng": 35.656106,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223314873",
+      "name": "Irongo secondary",
+      "key": "IRONGOSECONDARY",
+      "lat": -0.567679,
+      "lng": 35.655981,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223314875",
+      "name": "Ainamoi primary",
+      "key": "AINAMOIPRIMARY",
+      "lat": -0.546925,
+      "lng": 35.660655,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223314876",
+      "name": "Chepotoi primary",
+      "key": "CHEPOTOIPRIMARY",
+      "lat": -0.553718,
+      "lng": 35.63641,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223314878",
+      "name": "Kiptagich girls secondary",
+      "key": "KIPTAGICHGIRLSSECONDARY",
+      "lat": -0.567679,
+      "lng": 35.610668,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223314879",
+      "name": "Kiptagich primary",
+      "key": "KIPTAGICHPRIMARY",
+      "lat": -0.568427,
+      "lng": 35.611291,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223314881",
+      "name": "Arorwet secondary",
+      "key": "ARORWETSECONDARY",
+      "lat": -0.570047,
+      "lng": 35.585737,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223314882",
+      "name": "Arorwet primary",
+      "key": "ARORWETPRIMARY",
+      "lat": -0.568552,
+      "lng": 35.583493,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223314883",
+      "name": "Konoin primary",
+      "key": "KONOINPRIMARY",
+      "lat": -0.577402,
+      "lng": 35.578382,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223314884",
+      "name": "Kiplemeiywo primary",
+      "key": "KIPLEMEIYWOPRIMARY",
+      "lat": -0.537015,
+      "lng": 35.578008,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223314885",
+      "name": "Chepkiswet primary",
+      "key": "CHEPKISWETPRIMARY",
+      "lat": -0.590771,
+      "lng": 35.59271,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223314886",
+      "name": "Ole tach asis primary",
+      "key": "OLETACHASISPRIMARY",
+      "lat": -0.571045,
+      "lng": 35.561428,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223377408",
+      "name": "Saptet ECD",
+      "key": "SAPTETECDE",
+      "lat": -0.609095,
+      "lng": 35.663239,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223424616",
+      "name": "Ogiek kwanza secondary",
+      "key": "OGIEKKWANZASECONDARY",
+      "lat": -0.488457,
+      "lng": 35.641408,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223442917",
+      "name": "Ogiek primary",
+      "key": "OGIEKPRIMARY",
+      "lat": -0.489186,
+      "lng": 35.640249,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223442918",
+      "name": "Rwanget primary",
+      "key": "RWANGETPRIMARY",
+      "lat": -0.452944,
+      "lng": 35.542929,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223442919",
+      "name": "Barau primary",
+      "key": "BARAUPRIMARY",
+      "lat": -0.452961,
+      "lng": 35.542916,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223442920",
+      "name": "Kabongoi secondary",
+      "key": "KABONGOISECONDARY",
+      "lat": -0.479917,
+      "lng": 35.541544,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223442921",
+      "name": "Kabongoi primary",
+      "key": "KABONGOIPRIMARY",
+      "lat": -0.478329,
+      "lng": 35.542831,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223442922",
+      "name": "Makicheit primary",
+      "key": "MAKICHEITPRIMARY",
+      "lat": -0.456185,
+      "lng": 35.547552,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223442923",
+      "name": "Kapngorot primary",
+      "key": "KAPNGOROTPRIMARY",
+      "lat": -0.451035,
+      "lng": 35.553303,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223442925",
+      "name": "Tilindi primary",
+      "key": "TILINDIPRIMARY",
+      "lat": -0.467944,
+      "lng": 35.563516,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223442926",
+      "name": "Tirigoi primary",
+      "key": "TIRIGOIPRIMARY",
+      "lat": -0.505107,
+      "lng": 35.553646,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223442927",
+      "name": "Timbwalo primary",
+      "key": "TIMBWALOPRIMARY",
+      "lat": -0.541412,
+      "lng": 35.614672,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223442928",
+      "name": "Sibo primary",
+      "key": "SIBOPRIMARY",
+      "lat": -0.530254,
+      "lng": 35.608492,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223442929",
+      "name": "Kimororoch primary",
+      "key": "KIMOROROCHPRIMARY",
+      "lat": -0.523774,
+      "lng": 35.60257,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223442930",
+      "name": "Kapkoi primary",
+      "key": "KAPKOIPRIMARY",
+      "lat": -0.508041,
+      "lng": 35.572813,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223442931",
+      "name": "Aoon primary",
+      "key": "AOONPRIMARY",
+      "lat": -0.515278,
+      "lng": 35.587077,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223442932",
+      "name": "Cheram primary",
+      "key": "CHERAMPRIMARY",
+      "lat": -0.525641,
+      "lng": 35.571885,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223442934",
+      "name": "Kapkoi secondary",
+      "key": "KAPKOISECONDARY",
+      "lat": -0.508249,
+      "lng": 35.572972,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223442935",
+      "name": "Kapkeet primary",
+      "key": "KAPKEETPRIMARY",
+      "lat": -0.52606,
+      "lng": 35.632442,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223442936",
+      "name": "Kapkeet secondary",
+      "key": "KAPKEETSECONDARY",
+      "lat": -0.525483,
+      "lng": 35.631523,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223442939",
+      "name": "Kipsotet primary",
+      "key": "KIPSOTETPRIMARY",
+      "lat": -0.50046,
+      "lng": 35.664004,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223442940",
+      "name": "Chepkesigen primary",
+      "key": "CHEPKESIGENPRIMARY",
+      "lat": -0.517982,
+      "lng": 35.664004,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223442942",
+      "name": "Cherokiet primary",
+      "key": "CHEROKIETPRIMARY",
+      "lat": -0.499777,
+      "lng": 35.677424,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223442944",
+      "name": "Kaber primary",
+      "key": "KABERPRIMARY",
+      "lat": -0.531402,
+      "lng": 35.662807,
+      "amenity": "school"
+    },
+    {
+      "id": "node/10223442945",
+      "name": "Ogiek sotiki secondary",
+      "key": "OGIEKSOTIKISECONDARY",
+      "lat": -0.542342,
+      "lng": 35.679903,
+      "amenity": "school"
+    },
+    {
+      "id": "way/519287090",
+      "name": "Kaplelartet Primary School",
+      "key": "KAPLELARTETPRIMARY",
+      "lat": -0.347121,
+      "lng": 35.046118,
+      "amenity": "school"
+    },
+    {
+      "id": "way/519287173",
+      "name": "Kaplelartet Secondary School",
+      "key": "KAPLELARTETSECONDARY",
+      "lat": -0.34698,
+      "lng": 35.044646,
+      "amenity": "school"
+    },
+    {
+      "id": "way/519292131",
+      "name": "Ai",
+      "key": "AI",
+      "lat": -0.357679,
+      "lng": 35.047255,
+      "amenity": "school"
+    },
+    {
+      "id": "way/632843339",
+      "name": "St. Alloys Secondary School",
+      "key": "STALLOYSSECONDARY",
+      "lat": -0.273467,
+      "lng": 34.964632,
+      "amenity": "school"
+    },
+    {
+      "id": "way/748867895",
+      "name": "Highlands Primary School",
+      "key": "HIGHLANDSPRIMARY",
+      "lat": -0.370983,
+      "lng": 35.281212,
+      "amenity": "school"
+    },
+    {
+      "id": "way/749553451",
+      "name": "Koitalel Pry School",
+      "key": "KOITALELPRY",
+      "lat": -0.356968,
+      "lng": 35.147524,
+      "amenity": "school"
+    },
+    {
+      "id": "way/894674127",
+      "name": "Kipsimotwo Primary School",
+      "key": "KIPSIMOTWOPRIMARY",
+      "lat": -0.079205,
+      "lng": 35.65818,
+      "amenity": "school"
+    },
+    {
+      "id": "way/1085042598",
+      "name": "Kenyoro Primary School",
+      "key": "KENYOROPRIMARY",
+      "lat": -0.580699,
+      "lng": 35.010492,
+      "amenity": "school"
+    },
+    {
+      "id": "way/1091069382",
+      "name": "Tonongoi Primary School",
+      "key": "TONONGOIPRIMARY",
+      "lat": -0.394238,
+      "lng": 35.047767,
+      "amenity": "school"
+    },
+    {
+      "id": "way/1091069384",
+      "name": "South Rift TTC",
+      "key": "SOUTHRIFTTTC",
+      "lat": -0.394584,
+      "lng": 35.051831,
+      "amenity": "school"
+    },
+    {
+      "id": "way/1098212439",
+      "name": "Eland Academy",
+      "key": "ELANDACADEMY",
+      "lat": -0.361426,
+      "lng": 35.28858,
+      "amenity": "school"
+    },
+    {
+      "id": "way/1123109544",
+      "name": "Nyabondo Boys High School",
+      "key": "NYABONDOBOYSHIGH",
+      "lat": -0.382676,
+      "lng": 34.981244,
+      "amenity": "school"
+    },
+    {
+      "id": "way/1123109547",
+      "name": "Nyabondo Day Primary",
+      "key": "NYABONDODAYPRIMARY",
+      "lat": -0.381625,
+      "lng": 34.979932,
+      "amenity": "school"
+    },
+    {
+      "id": "way/1123111861",
+      "name": "Rae Girls Secondary School",
+      "key": "RAEGIRLSSECONDARY",
+      "lat": -0.24178,
+      "lng": 34.955158,
+      "amenity": "school"
+    },
+    {
+      "id": "way/1124311915",
+      "name": "Agai Mixed Secondary School",
+      "key": "AGAIMIXEDSECONDARY",
+      "lat": -0.392913,
+      "lng": 35.007349,
+      "amenity": "school"
+    },
+    {
+      "id": "way/1124311916",
+      "name": "Agai Primary School",
+      "key": "AGAIPRIMARY",
+      "lat": -0.394279,
+      "lng": 35.008212,
+      "amenity": "school"
+    },
+    {
+      "id": "way/1124314198",
+      "name": "Thurgem Secondary School",
+      "key": "THURGEMSECONDARY",
+      "lat": -0.278462,
+      "lng": 35.004182,
+      "amenity": "school"
+    },
+    {
+      "id": "way/1124314459",
+      "name": "Magunga Secondary School",
+      "key": "MAGUNGASECONDARY",
+      "lat": -0.27896,
+      "lng": 34.983245,
+      "amenity": "school"
+    },
+    {
+      "id": "way/1124314461",
+      "name": "Magunga Primary School",
+      "key": "MAGUNGAPRIMARY",
+      "lat": -0.279052,
+      "lng": 34.982134,
+      "amenity": "school"
+    },
+    {
+      "id": "way/1149401085",
+      "name": "Nyabondo Boys Boarding Primary School",
+      "key": "NYABONDOBOYSBOARDINGPRIMARY",
+      "lat": -0.382543,
+      "lng": 34.980176,
+      "amenity": "school"
+    },
+    {
+      "id": "way/1155732124",
+      "name": "Our Lady of Lourdes Dirubi Primary School",
+      "key": "OURLADYOFLOURDESDIRUBIPRIMARY",
+      "lat": -0.40484,
+      "lng": 34.984069,
+      "amenity": "school"
+    },
+    {
+      "id": "way/1158206058",
+      "name": "Dirubi Secondary School",
+      "key": "DIRUBISECONDARY",
+      "lat": -0.405131,
+      "lng": 34.988782,
+      "amenity": "school"
+    },
+    {
+      "id": "way/1158218823",
+      "name": "St. Mary's Kananda Primary School",
+      "key": "STMARYSKANANDAPRIMARY",
+      "lat": -0.391057,
+      "lng": 34.979839,
+      "amenity": "school"
+    },
+    {
+      "id": "way/1167722845",
+      "name": "Chemelil Sugar Academy",
+      "key": "CHEMELILSUGARACADEMY",
+      "lat": -0.068454,
+      "lng": 35.147143,
+      "amenity": "school"
+    },
+    {
+      "id": "relation/16367034",
+      "name": "St Cornelius Ramula Odowa secondary School",
+      "key": "STCORNELIUSRAMULAODOWASECONDARY",
+      "lat": -0.40344,
+      "lng": 34.963417,
+      "amenity": "school"
+    },
+    {
+      "id": "relation/16367040",
+      "name": "Radienya Primary School",
+      "key": "RADIENYAPRIMARY",
+      "lat": -0.407992,
+      "lng": 34.969427,
+      "amenity": "school"
+    },
+    {
+      "id": "relation/16494972",
+      "name": "The Greenhart School Akiayi",
+      "key": "THEGREENHARTAKIAYI",
+      "lat": -0.408938,
+      "lng": 34.973706,
+      "amenity": "school"
+    }
+  ]
+}

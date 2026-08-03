@@ -21,8 +21,7 @@ function SchoolPopup({ school, onClose }) {
 
   return (
     <div className="hidden sm:block fixed left-3 sm:left-4 bottom-24 z-[55] w-[280px] sm:w-[300px] pointer-events-auto animate-slide-up">
-      <div className="glass-panel rounded-2xl shadow-2xl overflow-hidden"
-           style={{ boxShadow: '0 12px 48px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.02), inset 0 1px 0 rgba(255,255,255,0.03)' }}>
+      <div className="clay-panel overflow-hidden">
 
         {/* Glow accent line */}
         <div className={`h-0.5 ${hc.dot}`} style={{ boxShadow: `0 0 12px ${school.health === 'critical' ? '#EF4444' : school.health === 'warning' ? '#F59E0B' : '#10B981'}` }}></div>

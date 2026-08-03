@@ -2,19 +2,18 @@
 // POST /api/upload with JSON body: { file: "data:image/jpeg;base64,...", filename: "photo.jpg" }
 // Returns { url: "https://gateway.pinata.cloud/ipfs/<hash>" }
 
-// Use environment variables for Pinata credentials in production.
-const PINATA_API_KEY = process.env.PINATA_API_KEY;
-const PINATA_API_SECRET = process.env.PINATA_API_SECRET;
-if (!PINATA_API_KEY || !PINATA_API_SECRET) {
-  console.warn('[upload] PINATA_API_KEY or PINATA_API_SECRET not set — /api/upload will fail without configured credentials');
-}
+/* Lazy getters — Cloudflare Workers populate process.env only at request time,
+   so module-level reads would always be undefined there. Read inside the handler. */
+const getPinataKeys = () => ({ key: process.env.PINATA_API_KEY, secret: process.env.PINATA_API_SECRET });
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'POST only' });
   }
 
+  const { key: PINATA_API_KEY, secret: PINATA_API_SECRET } = getPinataKeys();
   if (!PINATA_API_KEY || !PINATA_API_SECRET) {
+    console.warn('[upload] PINATA_API_KEY or PINATA_API_SECRET not set — /api/upload will fail without configured credentials');
     return res.status(500).json({ error: 'Pinata API keys not configured on server. Set PINATA_API_KEY and PINATA_API_SECRET.' });
   }
 

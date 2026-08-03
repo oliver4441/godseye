@@ -1,11 +1,12 @@
 /* Runtime loader for KEDIS spatial intelligence and VIA.
- * The legacy no-bundler architecture uses Babel to load JSX modules dynamically.
+ * Components are PREBUILT into dist/kedis-*.js by scripts/build-js.mjs (esbuild).
+ * This bridge only ensures MapLibre is loaded before the map mounts.
  */
 (function () {
   if (window.kedisComponentsReady) return;
 
   window.SpatialView = function SpatialViewBridge(props) {
-    const [loaded, setLoaded] = React.useState(Boolean(window.SpatialView3D));
+    const [loaded, setLoaded] = React.useState(Boolean(window.SpatialView3D && window.maplibregl));
     React.useEffect(() => { window.kedisComponentsReady?.then(() => setLoaded(true)).catch(() => {}); }, []);
     return loaded && window.SpatialView3D
       ? React.createElement(window.SpatialView3D, props)
@@ -45,19 +46,12 @@
     }
   };
 
-  const loadBabelModule = async (path, exports) => {
-    const response = await fetch(path, { credentials: 'same-origin', cache: 'no-cache' });
-    if (!response.ok) throw new Error(`Failed to load ${path}: ${response.status}`);
-    const source = await response.text();
-    const transformed = Babel.transform(source, { presets: ['react'] }).code;
-    const suffix = exports.map(name => `window.${name} = ${name};`).join('\n');
-    new Function(`${transformed}\n${suffix}`)();
-  };
-
+  // No runtime Babel: SpatialView3D + VIAImpl are registered as globals by the
+  // prebuilt bundle itself. We only wait for MapLibre, then let the UI mount.
   window.kedisComponentsReady = (async () => {
     await loadMapLibre();
-    await loadBabelModule('/components/SpatialView3D.js', ['SpatialView3D']);
-    await loadBabelModule('/components/VIA.js', ['VIAImpl']);
+    if (!window.SpatialView3D) throw new Error('SpatialView3D bundle not loaded');
+    if (!window.VIAImpl) throw new Error('VIA bundle not loaded');
     return true;
   })().catch(error => {
     console.error('[KEDIS modules] failed to initialize', error);

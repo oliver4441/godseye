@@ -5,5 +5,9 @@ account_id = "549a05783941248fb5a7f53ede7c54fa"
 compatibility_date = "2025-01-01"
 compatibility_flags = ["nodejs_compat"]
 
+# VIA provider chain: Nemotron (OpenRouter) primary → OpenCode Zen free models
+# (MiMo V2 / DeepSeek / Nemotron) fallback. Keys live in Worker secrets:
+#   OPENROUTER_API_KEY, ZEN_API_KEY, GEOAPIFY_API_KEY, LOCATIONIQ_API_KEY
+
 [placement]
 mode = "smart"

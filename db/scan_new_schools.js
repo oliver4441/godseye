@@ -19,7 +19,10 @@
 const fs = require('fs');
 const path = require('path');
 
-const KERICHO_BOX = { lat: [-0.62, 0.05], lng: [34.95, 35.68] };
+/* County extents (generous, matches db/audit_coordinates.js): south Bureti/Soin
+ * reach ~-0.68 and north Kipkelion West ~-0.11; the old [-0.62, 0.05] box
+ * wrongly excluded genuine Bureti schools. */
+const KERICHO_BOX = { lat: [-0.70, -0.08], lng: [34.95, 35.70] };
 
 // ── Name normalization (same as generate_real_seed.js) ─────────────────
 function normName(n) {
