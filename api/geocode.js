@@ -4,7 +4,7 @@
 //   ?lat=&lng=       → reverse geocode coordinates → { name, address, lat, lng, type, provider }
 // Geoapify is the primary provider; LocationIQ is the fallback. Keys stay
 // server-side — the browser never sees them. ~10 min cache, management auth.
-import { verifySession } from './auth-utils.js';
+import { authenticate } from './auth-utils.js';
 
 const CACHE = new Map();
 const CACHE_TTL = 10 * 60 * 1000;

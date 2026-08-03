@@ -3,6 +3,7 @@
 // GET /api/constituencies      → Same as existing but with polygon data
 
 import { neon } from '@neondatabase/serverless';
+import { deriveBoundsFromSchools } from './geo-bounds.js';
 
 /* ── Generate approximate polygon from bounds ──────────────────────────── */
 function generatePolygonFromBounds(bounds) {
@@ -28,7 +29,6 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { neon } = await import('@neondatabase/serverless');
     const sql = neon(process.env.DATABASE_URL);
 
     const [constituencies, schools] = await Promise.all([
@@ -37,11 +37,17 @@ export default async function handler(req, res) {
     ]);
 
     const features = constituencies.map(c => {
-      const bounds = [[c.bounds_sw_lat, c.bounds_sw_lng], [c.bounds_ne_lat, c.bounds_ne_lng]];
+      const cSchools = schools.filter(s => s.constituency_id === c.id);
+      const storedBounds = [[c.bounds_sw_lat, c.bounds_sw_lng], [c.bounds_ne_lat, c.bounds_ne_lng]];
+      const derived = deriveBoundsFromSchools(cSchools, storedBounds);
+      const bounds = derived.sw ? [
+        [Number(derived.sw[0].toFixed(5)), Number(derived.sw[1].toFixed(5))],
+        [Number(derived.ne[0].toFixed(5)), Number(derived.ne[1].toFixed(5))],
+      ] : derived.bounds;
+      const center = derived.sw ? derived.center : [c.center_lat, c.center_lng];
       const polygon = generatePolygonFromBounds(bounds);
 
       // Compute stats
-      const cSchools = schools.filter(s => s.constituency_id === c.id);
       const total = cSchools.length;
       const good = cSchools.filter(s => s.health === 'good').length;
       const warn = cSchools.filter(s => s.health === 'warning').length;
@@ -61,8 +67,10 @@ export default async function handler(req, res) {
           id: c.id,
           name: c.name,
           county: c.county,
-          center: [c.center_lat, c.center_lng],
+          center,
           bounds,
+          labelLat: c.center_lat,
+          labelLng: c.center_lng,
           schools: cSchools.map(s => s.id),
           stats: { total, good, warn, crit, avgScore, students, teachers, ratio },
         },

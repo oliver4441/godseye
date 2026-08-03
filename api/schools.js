@@ -3,9 +3,10 @@
 // POST /api/schools  → create a new school
 
 import { neon } from '@neondatabase/serverless';
-import { verifySession } from './auth-utils.js';
+import { authenticate } from './auth-utils.js';
 import { META } from './seed-meta.js';
 import { SOURCE_MAP } from './seed-sources.js';
+import { deriveBoundsFromSchools } from './geo-bounds.js';
 
 /* ── Deterministic de-overlap for colocated schools ──────────────────────
  * The census lists each compound's phases (ECDE / Primary / Secondary / …)
@@ -53,9 +54,9 @@ export default async function handler(req, res) {
       const body = req.body || {};
       const { name, phase, constituencyId, lat, lng, address, contact, students, teachers } = body;
 
-      // Verify user role — only management may create schools
-      const decoded = verifySession(req);
-      if (!decoded || decoded.role !== 'management') {
+      // Verify principal — only management may create schools (JWT or API key)
+      const principal = await authenticate(req, sql);
+      if (!principal || principal.role !== 'management') {
         return res.status(403).json({ error: 'Only management users may create schools' });
       }
 
@@ -170,16 +171,36 @@ export default async function handler(req, res) {
 
     const constituencyName = new Map(constituencies.map(c => [c.id, c.name]));
 
+    // Derive each constituency's bounds/center from its ACTUAL school coords so
+    // every school renders inside its drawn polygon + fitBounds (stored DB boxes
+    // are too tight; 60% of schools used to sit outside their own region).
+    const constituencySchools = constituencies.map(c => ({
+      ...c,
+      _derivedFull: deriveBoundsFromSchools(schools.filter(s => s.constituency_id === c.id), [
+        [c.bounds_sw_lat, c.bounds_sw_lng], [c.bounds_ne_lat, c.bounds_ne_lng],
+      ]),
+    }));
+
     const payload = {
       nationalBenchmarkRatio: 25,
-      constituencies: constituencies.map(c => ({
-        id: c.id,
-        name: c.name,
-        county: c.county,
-        center: [c.center_lat, c.center_lng],
-        bounds: [[c.bounds_sw_lat, c.bounds_sw_lng], [c.bounds_ne_lat, c.bounds_ne_lng]],
-        schools: schools.filter(s => s.constituency_id === c.id).map(s => s.id)
-      })),
+      constituencies: constituencySchools.map(c => {
+        const der = c._derivedFull;
+        const derivedBounds = der.hasDerived ? [
+          [Number(der.sw[0].toFixed(5)), Number(der.sw[1].toFixed(5))],
+          [Number(der.ne[0].toFixed(5)), Number(der.ne[1].toFixed(5))],
+        ] : der.bounds;
+        const derivedCenter = der.hasDerived ? der.center : [c.center_lat, c.center_lng];
+        return {
+          id: c.id,
+          name: c.name,
+          county: c.county,
+          center: derivedCenter,
+          bounds: derivedBounds,
+          labelLat: c.center_lat,
+          labelLng: c.center_lng,
+          schools: schools.filter(s => s.constituency_id === c.id).map(s => s.id),
+        };
+      }),
       schools: mapView
         ? schools.map(s => ({
             id: s.id,

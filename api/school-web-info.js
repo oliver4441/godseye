@@ -1,5 +1,7 @@
-// KEDIS — Public School Web Intelligence
-// GET /api/school-web-info?schoolId=123
+// KEDIS — Public Place Web Intelligence
+// GET /api/school-web-info?query=Siloam+Hospital+Kericho   (any institution/landmark/place)
+//     ?schoolId=123&schoolName=Kericho+High               (legacy school lookup)
+//     &place_type=hospital|airstrip|school|landmark|...    (optional search hint)
 // Searches public web pages, extracts public contact/image/source evidence.
 // This endpoint is deliberately read-only and uses strict URL validation.
 
@@ -113,13 +115,13 @@ async function searchWeb(query) {
   return links.slice(0, 8);
 }
 
-function scoreResult(item, schoolName) {
+function scoreResult(item, subject) {
   const hay = `${item.title} ${item.url}`.toLowerCase();
-  const terms = clean(schoolName).toLowerCase().split(/\s+/).filter(x => x.length > 2);
+  const terms = clean(subject).toLowerCase().split(/\s+/).filter(x => x.length > 2);
   return terms.reduce((score, t) => score + (hay.includes(t) ? 2 : 0), 0) + (/\.ke(?:\/|$)/i.test(item.url) ? 2 : 0);
 }
 
-async function enrichPage(page, schoolName) {
+async function enrichPage(page, subject) {
   try {
     const r = await fetchText(page.url);
     const text = stripHtml(r.text).slice(0, 35_000);
@@ -127,10 +129,10 @@ async function enrichPage(page, schoolName) {
     const phones = extractPhones(`${text} ${r.text}`);
     const images = extractImages(r.text, r.url);
     const links = extractLinks(r.text, r.url);
-    const official = links.find(x => /contact|about|school|admission|location/i.test(x.label));
+    const official = links.find(x => /contact|about|school|admission|location|hospital|office/i.test(x.label));
     return {
       url: r.url,
-      title: firstMatch(r.text, /<title[^>]*>([\s\S]*?)<\/title>/i) || page.title || schoolName,
+      title: firstMatch(r.text, /<title[^>]*>([\s\S]*?)<\/title>/i) || page.title || subject,
       description: firstMatch(r.text, /<meta[^>]+(?:name|property)=["'](?:description|og:description)["'][^>]+content=["']([^"']*)["']/i),
       emails, phones, images,
       relevantLinks: [official, ...links.filter(x => /facebook|instagram|twitter|x\.com|contact|about/i.test(x.url)).slice(0, 4)].filter(Boolean),
@@ -141,24 +143,42 @@ async function enrichPage(page, schoolName) {
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'GET only' });
+  const query = clean(req.query?.query, 220) || clean(req.query?.place, 220);
+  const placeType = clean(req.query?.place_type, 60);
   const schoolId = clean(req.query?.schoolId, 80);
   const schoolName = clean(req.query?.schoolName, 180);
-  if (!schoolId && !schoolName) return res.status(400).json({ error: 'schoolId or schoolName is required' });
+  if (!query && !schoolId && !schoolName) return res.status(400).json({ error: 'query, place, schoolId or schoolName is required' });
 
-  const key = `${schoolId}:${schoolName}`.toLowerCase();
+  const key = `${query}|${placeType}|${schoolId}:${schoolName}`.toLowerCase();
   const cached = CACHE.get(key);
   if (cached && cached.expires > Date.now()) return res.status(200).json({ ...cached.payload, cached: true });
 
   try {
-    const query = schoolName ? `${schoolName} Kenya school contact` : `school ${schoolId} Kenya contact`;
-    const results = await searchWeb(query);
-    results.sort((a, b) => scoreResult(b, schoolName) - scoreResult(a, schoolName));
+    // Search terms: explicit query wins; else school name (legacy), else id.
+    // A place_type hint keeps the query focused (e.g. airstrip, hospital).
+    // Free-text queries get a Kenya qualifier when they carry no location hint,
+    // so global lookalikes don't crowd out local results.
+    const KENYA_HINTS = /kenya|kericho|bomet|nandi|kisumu|nakuru|nyamira|baringo|narok|elgeyo|kipkelion|ainamoi|bureti|soin|belgut|nyando|sigowet|chepalungu|sotik|konoin|longisa|kapkatet|tengecha/i;
+    const subject = query || schoolName || `School ${schoolId}`;
+    let search;
+    if (query) {
+      search = KENYA_HINTS.test(query) ? query : `${query} Kenya`;
+    } else if (schoolName) {
+      search = `${schoolName} Kenya ${placeType || 'school'} contact`;
+    } else {
+      search = `school ${schoolId} Kenya contact`;
+    }
+    const results = await searchWeb(search);
+    results.sort((a, b) => scoreResult(b, subject) - scoreResult(a, subject));
     const pages = [];
     for (const result of results.slice(0, 4)) {
-      const page = await enrichPage(result, schoolName || `School ${schoolId}`);
+      const page = await enrichPage(result, subject);
       if (page) pages.push(page);
     }
     const merged = {
+      query: query || null,
+      place: query || schoolName || null,
+      placeType: placeType || null,
       schoolId: schoolId || null,
       schoolName: schoolName || null,
       fetchedAt: new Date().toISOString(),

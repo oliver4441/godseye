@@ -1,11 +1,11 @@
 // KEDIS — Points of Interest (live OSM)
 // GET /api/pois
 //   q=text            name keyword filter (case-insensitive)
-//   types=gov,hospital,clinic,police,fire,worship,attraction,historic,market,bank
+//   types=gov,hospital,clinic,police,fire,worship,attraction,historic,market,bank,school,airport,hotel,fuel,bus,post,pharmacy,restaurant,sports
 //   lat & lng & radius_km   spatial filter (else Kericho county bbox)
 // Primary source is Photon (Komoot) — fast, keyless OSM POI search. If Photon
 // fails or returns nothing, falls back to Overpass mirrors. ~10 min cache.
-import { verifySession } from './auth-utils.js';
+import { authenticate } from './auth-utils.js';
 
 const CACHE = new Map();
 const CACHE_TTL = 10 * 60 * 1000;
@@ -30,6 +30,15 @@ const TYPE_FILTERS = {
   historic: ['["historic"]'],
   market: ['["amenity"="marketplace"]', '["shop"="mall"]'],
   bank: ['["amenity"="bank"]'],
+  school: ['["amenity"="school"]', '["amenity"="college"]', '["amenity"="university"]', '["amenity"="kindergarten"]'],
+  airport: ['["aeroway"="aerodrome"]'],
+  hotel: ['["tourism"="hotel"]', '["tourism"="guest_house"]', '["tourism"="hostel"]'],
+  fuel: ['["amenity"="fuel"]'],
+  bus: ['["amenity"="bus_station"]', '["highway"="bus_stop"]'],
+  post: ['["amenity"="post_office"]'],
+  pharmacy: ['["amenity"="pharmacy"]'],
+  restaurant: ['["amenity"="restaurant"]', '["amenity"="cafe"]'],
+  sports: ['["leisure"="sports_centre"]', '["leisure"="stadium"]'],
 };
 
 /* Search word Photon understands for each type (used for type-only queries). */
@@ -44,6 +53,15 @@ const TYPE_Q = {
   historic: 'historic monument',
   market: 'market',
   bank: 'bank',
+  school: 'school college',
+  airport: 'airstrip airport',
+  hotel: 'hotel guest house',
+  fuel: 'petrol station',
+  bus: 'bus station',
+  post: 'post office',
+  pharmacy: 'pharmacy',
+  restaurant: 'restaurant cafe',
+  sports: 'stadium sports centre',
 };
 
 const TYPE_LABELS = {
@@ -62,6 +80,24 @@ const TYPE_LABELS = {
   marketplace: 'market',
   mall: 'market',
   bank: 'bank',
+  school: 'school',
+  college: 'school',
+  university: 'school',
+  kindergarten: 'school',
+  aerodrome: 'airport',
+  airstrip: 'airport',
+  hotel: 'hotel',
+  guest_house: 'hotel',
+  hostel: 'hotel',
+  fuel: 'fuel',
+  bus_station: 'bus',
+  bus_stop: 'bus',
+  post_office: 'post',
+  pharmacy: 'pharmacy',
+  restaurant: 'restaurant',
+  cafe: 'restaurant',
+  sports_centre: 'sports',
+  stadium: 'sports',
 };
 
 function clean(value, max = 200) {
@@ -97,7 +133,7 @@ function buildQuery({ q, types, lat, lng, radiusKm }) {
 
 function classify(tags) {
   const t = tags || {};
-  const key = t.amenity || t.office || t.tourism || t.historic;
+  const key = t.amenity || t.office || t.tourism || t.historic || t.aeroway || t.leisure || t.highway;
   return TYPE_LABELS[key] || 'other';
 }
 
@@ -229,13 +265,13 @@ function overpassToPoi(el) {
     lat: Number(Number(lat).toFixed(6)),
     lng: Number(Number(lng).toFixed(6)),
     type: classify(el.tags),
-    category: clean(el.tags?.amenity || el.tags?.office || el.tags?.tourism || el.tags?.historic, 60),
+    category: clean(el.tags?.amenity || el.tags?.office || el.tags?.tourism || el.tags?.historic || el.tags?.aeroway || el.tags?.leisure || el.tags?.highway, 60),
   };
 }
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'GET only' });
-  const user = verifySession(req);
+  const user = await authenticate(req);
   if (user?.role !== 'management') return res.status(401).json({ error: 'Authentication required' });
 
   const q = clean(req.query?.q);

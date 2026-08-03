@@ -8,11 +8,7 @@
 // Returns updated school data
 
 import { neon } from '@neondatabase/serverless';
-import { getTokenFromRequest } from './auth-utils.js';
-import jwt from 'jsonwebtoken';
-
-/* Lazy getter — see auth-utils.js note (Worker env is request-time only). */
-const getJwtSecret = () => process.env.JWT_SECRET || 'kedis-dev-secret-change-in-production';
+import { authenticate } from './auth-utils.js';
 
 // Normalise allowed lifecycle values (fall back to sensible defaults if malformed).
 function pick(allowed, value, fallback) {
@@ -30,9 +26,12 @@ export default async function handler(req, res) {
   }
 
   try {
-    // Verify session — require field-agent or management. Server-side identity
-    // (JWT) is authoritative; the client-supplied name is only a display fallback.
-    const session = getSession(req);
+    const sql = neon(process.env.DATABASE_URL);
+
+    // Verify principal — require field-agent or management. Server-side identity
+    // (JWT or API key) is authoritative; the client-supplied name is only a
+    // display fallback. API-key submissions are attributed to the key name.
+    const session = await authenticate(req, sql);
     if (!session) {
       return res.status(401).json({ error: 'Not authenticated' });
     }
@@ -41,8 +40,6 @@ export default async function handler(req, res) {
     }
     const userId = session.userId != null ? Number(session.userId) : null;
     const agentName = session.displayName || 'Field Agent';
-
-    const sql = neon(process.env.DATABASE_URL);
 
     // Auto-create / migrate tables (idempotent). inspection_log carries the
     // full inspection lifecycle + the agent attribution + GPS evidence, while
@@ -195,16 +192,6 @@ export default async function handler(req, res) {
   } catch (err) {
     console.error('[assessment] Error:', err);
     res.status(500).json({ error: err.message });
-  }
-}
-
-function getSession(req) {
-  try {
-    const token = getTokenFromRequest(req);
-    if (!token) return null;
-    return jwt.verify(token, getJwtSecret());
-  } catch {
-    return null;
   }
 }
 

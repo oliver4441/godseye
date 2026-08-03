@@ -5,7 +5,7 @@
 // Accessible to field-agent (own + all planned) and management (all).
 
 import { neon } from '@neondatabase/serverless';
-import { verifySession } from './auth-utils.js';
+import { authenticate } from './auth-utils.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -16,7 +16,8 @@ export default async function handler(req, res) {
   }
 
   try {
-    const session = verifySession(req);
+    const sql = neon(process.env.DATABASE_URL);
+    const session = await authenticate(req, sql);
     if (!session) {
       return res.status(401).json({ error: 'Not authenticated' });
     }
@@ -26,7 +27,6 @@ export default async function handler(req, res) {
 
     const loginUserId = session.userId != null ? Number(session.userId) : null;
     const role = session.role;
-    const sql = neon(process.env.DATABASE_URL);
 
     // inspection_log is created lazily by assessment.js; vanish gracefully if the
     // database is fresh (no inspections yet) rather than 500ing.
