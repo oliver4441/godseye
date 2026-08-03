@@ -21,6 +21,7 @@ import schoolWebInfoHandler from './api/school-web-info.js';
 import poisHandler from './api/pois.js';
 import geocodeHandler from './api/geocode.js';
 import spatialHandler from './api/spatial.js';
+import spatialLayersHandler from './api/spatial-layers.js';
 import worldpopHandler from './api/worldpop.js';
 import mapillaryHandler from './api/mapillary.js';
 import mapillaryUploadHandler from './api/mapillary-upload.js';
@@ -48,6 +49,7 @@ const ROUTES = [
   { path: '/api/pois', handler: poisHandler },
   { path: '/api/geocode', handler: geocodeHandler },
   { path: '/api/spatial', handler: spatialHandler },
+  { path: '/api/spatial-layers', handler: spatialLayersHandler },
   { path: '/api/worldpop', handler: worldpopHandler },
   { path: '/api/mapillary', handler: mapillaryHandler },
   { path: '/api/mapillary-upload', handler: mapillaryUploadHandler },

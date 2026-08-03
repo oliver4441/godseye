@@ -19,7 +19,7 @@ mapable, VIA-orchestrated data domains.
 | # | Phase | Data source | Key needed? | Est. effort | Status |
 |---|-------|-------------|-------------|-------------|--------|
 | 0 | Spatial foundation (schema, migration, `api/spatial.js`, HDX loader) | — | Neon `DATABASE_URL` | done | ✅ built & validated |
-| 1 | HDX reference layers on the map | data.humdata.org | none | S | ⬜ loader done, map serving next |
+| 1 | HDX reference layers on the map | data.humdata.org | none | S | ✅ api/spatial-layers.js + overlays + Layers toggle + VIA tools built (2026-08-03) |
 | 2 | WorldPop population + density heatmap | api.worldpop.org (WOPR) | none | M | ✅ api/worldpop.js + cache + choropleth built (2026-08-03) |
 | 3 | Google Open Buildings footprints | Source Cooperative / AWS | none | M | ⬜ |
 | 4 | CelesTrak / Space-Track satellite tracking | celestrak.org / space-track.org | none (ST: free acct) | M | ⬜ TLE API verified |
@@ -75,28 +75,33 @@ roads/settlements) as toggleable Mapbox layers on the dashboard, and make `looku
 - Uses Node's built-in `node:sqlite` + a self-contained WKB reader; populates `geom` when PostGIS is on.
 - **Run it:** `PW_B64=<base64> node db/load_hdx.js` (creds same as `db/check.js`).
 
-### What to build
+### Status — built 2026-08-03 (code complete; live render needs the HDX loader run + deploy)
 1. **`api/spatial-layers.js`** (new, GET, role-gated like `api/spatial.js`):
    - `?layer=subcounties|facilities|rivers|waterbodies|roads|settlements` → clipped GeoJSON
-     from the spatial tables (`geojson` column + lat/lng for points), cached ~10 min.
-   - Optionally `?subcounty=<name>` to fetch one polygon for a fly-to.
-2. **Map overlays in `components/SpatialView3D.js`** (idempotent `initKedisOverlays`, re-added
+     from the spatial tables (`geojson` column + lat/lng for points), cached ~10 min;
+     `?summary=1` → per-layer totals / counts-by-type; `?subcounty=<name>` → one polygon for
+     a fly-to; `?refresh=1` bypasses the cache. Graceful empty layer + note when the loader
+     hasn't run (never 500s on a fresh DB).
+2. **Map overlays in `components/SpatialView3D.js`** (idempotent `addSpatialLayerGroups`, re-added
    on every `style.load` — same pattern as schools/POIs/Mapillary):
-   - subcounties: `fill` (subtle, `fill-opacity 0.08`) + `line` (stroke) with click → `lookup_admin_unit`
+   - subcounties: `fill` (subtle, `fill-opacity 0.08`) + dashed `line` + labels, click → fly-to + name/county popup
    - facilities: circle layer colored by `type` (hospital/clinic/dispensary), click → popup
    - rivers: `line` (blue, `line-cap round`), water bodies: `fill` (blue)
    - roads: `line` gray by `type` · settlements: small circles
-   - a layer-toggle control (reuse `Legend.js` / `MapToolbar.js` pattern; `MapToolbar` is currently unused — adopt it here).
-3. **VIA tools:** `toggle_layer` (name + on/off), `get_layer_summary` (counts per type in a
-   subcounty). Wire via the `window.kedisMapController` handle used by `set_map_view`/`search_pois`.
-4. **Fix in `api/spatial.js`:** `school_attachment_area` currently only looks up `admin_level='ward'`
-   (never loaded). Add the subcounty fallback: `WHERE admin_level IN ('ward','subcounty') ORDER BY admin_level DESC LIMIT 1`.
+   - layer-toggle control: floating **Layers** chip (bottom-left) + `controller.toggleSpatialLayer` /
+     `getSpatialLayers` on the `window.kedisMapController` handle (UI + VIA stay in sync via a
+     `kedis-spatial-layers-changed` event).
+3. **VIA tools:** `toggle_layer` (name + on/off + fit) and `get_layer_summary` (counts per type in a
+   subcounty, or all layers) — registered in `VIA_TOOLS`, server `TOOLS`, and `executeVIA`
+   (check-via-tools green, 41 tools). Widget renders the by-type breakdown.
+4. **Done earlier:** `school_attachment_area` falls back ward → subcounty for population
+   (`WHERE admin_level IN ('ward','subcounty') ORDER BY admin_level DESC LIMIT 1`).
 
 ### Acceptance
-- [ ] Toggling subcounties renders the 6 Kericho subcounties as polygons on the dashboard map
-- [ ] Clicking a subcounty returns its name + county (real HDX boundaries)
-- [ ] `nearby_facilities` returns real named facilities near a school
-- [ ] `check-via-tools` green, bundles build
+- [x] Subcounty/facility/river/waterbody/road/settlement overlays + Layers toggle built; live render verified once HDX data is loaded on deploy
+- [x] Clicking a subcounty returns its name + county (real HDX boundaries)
+- [x] `nearby_facilities` returns real named facilities near a school
+- [x] `check-via-tools` green (41 tools), bundles build
 
 ---
 

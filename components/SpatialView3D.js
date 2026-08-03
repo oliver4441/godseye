@@ -96,6 +96,106 @@ function hashWrite(parts) {
   } catch (_) {}
 }
 
+/* ── HDX spatial reference layers (Phase 1) ──────────────────────────────────
+ * Toggleable reference overlays fed by api/spatial-layers.js: subcounty
+ * boundaries, health facilities, rivers, water bodies, roads, settlements.
+ * Sources are created empty + hidden on every style.load (idempotent — same
+ * pattern as the population choropleth), then setData'd from the layer state,
+ * so the overlays survive view switches. `state` = spatialLayersRef.current:
+ *   { [layer]: { fc, visible, count, note } }                              */
+const SPATIAL_LAYER_META = [
+  { key: 'subcounties', label: 'Subcounties', icon: 'icon-map-pin' },
+  { key: 'facilities', label: 'Health facilities', icon: 'icon-plus-square' },
+  { key: 'rivers', label: 'Rivers', icon: 'icon-waves' },
+  { key: 'waterbodies', label: 'Water bodies', icon: 'icon-droplets' },
+  { key: 'roads', label: 'Roads', icon: 'icon-route' },
+  { key: 'settlements', label: 'Settlements', icon: 'icon-home' },
+];
+
+function addSpatialLayerGroups(map, state) {
+  const st = key => state[key] || { fc: null, visible: false, count: 0 };
+  const setVis = (layers, key) => {
+    const v = st(key).visible ? 'visible' : 'none';
+    layers.forEach(l => { if (map.getLayer(l)) map.setLayoutProperty(l, 'visibility', v); });
+  };
+  const applyData = (sourceId, key) => {
+    const s = map.getSource(sourceId);
+    const d = st(key).fc;
+    if (s && d) s.setData(d);
+  };
+
+  // Subcounty boundaries — subtle cyan fill + dashed stroke + labels
+  if (!map.getSource('kedis-layer-subcounties')) {
+    map.addSource('kedis-layer-subcounties', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    map.addLayer({ id: 'kedis-layer-subcounties-fill', type: 'fill', source: 'kedis-layer-subcounties', paint: { 'fill-color': '#22D3EE', 'fill-opacity': 0.08 } });
+    map.addLayer({ id: 'kedis-layer-subcounties-line', type: 'line', source: 'kedis-layer-subcounties', paint: { 'line-color': '#67E8F9', 'line-width': 1.3, 'line-opacity': 0.75, 'line-dasharray': [2, 1.6] } });
+    map.addLayer({ id: 'kedis-layer-subcounties-labels', type: 'symbol', source: 'kedis-layer-subcounties', minzoom: 9, layout: { 'text-field': ['get', 'name'], 'text-size': 10.5, 'text-letter-spacing': 0.04, 'text-allow-overlap': false }, paint: { 'text-color': '#CFFAFE', 'text-halo-color': '#0B1220', 'text-halo-width': 1.6 } });
+  }
+  setVis(['kedis-layer-subcounties-fill', 'kedis-layer-subcounties-line', 'kedis-layer-subcounties-labels'], 'subcounties');
+  applyData('kedis-layer-subcounties', 'subcounties');
+
+  // Health facilities — circles tinted by facility type
+  if (!map.getSource('kedis-layer-facilities')) {
+    map.addSource('kedis-layer-facilities', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    map.addLayer({
+      id: 'kedis-layer-facilities', type: 'circle', source: 'kedis-layer-facilities', minzoom: 8,
+      paint: {
+        'circle-color': ['match', ['downcase', ['coalesce', ['get', 'type'], '']],
+          'hospital', '#EF4444', 'clinic', '#F59E0B', 'dispensary', '#A78BFA', 'health centre', '#F472B6', '#2DD4BF'],
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 4.5, 13, 7],
+        'circle-opacity': 0.92,
+        'circle-stroke-color': '#0B1220', 'circle-stroke-width': 1.2,
+      },
+    });
+  }
+  setVis(['kedis-layer-facilities'], 'facilities');
+  applyData('kedis-layer-facilities', 'facilities');
+
+  // Rivers — blue lines
+  if (!map.getSource('kedis-layer-rivers')) {
+    map.addSource('kedis-layer-rivers', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    map.addLayer({ id: 'kedis-layer-rivers', type: 'line', source: 'kedis-layer-rivers', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#38BDF8', 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 1, 13, 2.6], 'line-opacity': 0.85 } });
+  }
+  setVis(['kedis-layer-rivers'], 'rivers');
+  applyData('kedis-layer-rivers', 'rivers');
+
+  // Water bodies — translucent fills
+  if (!map.getSource('kedis-layer-waterbodies')) {
+    map.addSource('kedis-layer-waterbodies', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    map.addLayer({ id: 'kedis-layer-waterbodies', type: 'fill', source: 'kedis-layer-waterbodies', paint: { 'fill-color': '#38BDF8', 'fill-opacity': 0.35 } });
+    map.addLayer({ id: 'kedis-layer-waterbodies-line', type: 'line', source: 'kedis-layer-waterbodies', paint: { 'line-color': '#7DD3FC', 'line-width': 1, 'line-opacity': 0.5 } });
+  }
+  setVis(['kedis-layer-waterbodies', 'kedis-layer-waterbodies-line'], 'waterbodies');
+  applyData('kedis-layer-waterbodies', 'waterbodies');
+
+  // Roads — graded by class
+  if (!map.getSource('kedis-layer-roads')) {
+    map.addSource('kedis-layer-roads', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    map.addLayer({
+      id: 'kedis-layer-roads', type: 'line', source: 'kedis-layer-roads', layout: { 'line-join': 'round', 'line-cap': 'round' },
+      paint: {
+        'line-color': ['match', ['downcase', ['coalesce', ['get', 'type'], '']],
+          'motorway', '#FCA5A5', 'trunk', '#FCA5A5', 'primary', '#CBD5E1', 'secondary', '#94A3B8', 'tertiary', '#64748B', '#475569'],
+        'line-width': ['interpolate', ['linear'], ['zoom'], 8,
+          ['match', ['downcase', ['coalesce', ['get', 'type'], '']], 'motorway', 2.2, 'trunk', 2.2, 'primary', 2, 'secondary', 1.5, 'tertiary', 1.1, 0.9],
+          13,
+          ['match', ['downcase', ['coalesce', ['get', 'type'], '']], 'motorway', 4, 'trunk', 4, 'primary', 3.4, 'secondary', 2.6, 'tertiary', 1.8, 1.2]],
+        'line-opacity': 0.7,
+      },
+    });
+  }
+  setVis(['kedis-layer-roads'], 'roads');
+  applyData('kedis-layer-roads', 'roads');
+
+  // Settlements — small points
+  if (!map.getSource('kedis-layer-settlements')) {
+    map.addSource('kedis-layer-settlements', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    map.addLayer({ id: 'kedis-layer-settlements', type: 'circle', source: 'kedis-layer-settlements', minzoom: 9, paint: { 'circle-color': '#F472B6', 'circle-radius': 3, 'circle-opacity': 0.9, 'circle-stroke-color': '#0B1220', 'circle-stroke-width': 1 } });
+  }
+  setVis(['kedis-layer-settlements'], 'settlements');
+  applyData('kedis-layer-settlements', 'settlements');
+}
+
 function SpatialView3D({
   schools = [],
   constituencies = [],
@@ -118,10 +218,15 @@ function SpatialView3D({
   const [internalPitch, setInternalPitch] = useState(58);
   const [healthFilter, setHealthFilterState] = useState('all');
   const [selected, setSelected] = useState(null);
+  // Layers chip UI (reference overlays) — tick forces a re-render after toggles
+  const [layersOpen, setLayersOpen] = useState(false);
+  const [layersTick, setLayersTick] = useState(0);
   const hlRef = useRef(new Set());
   // WorldPop density choropleth — survives style swaps via the boot block below.
   const populationRef = useRef(null);
   const populationVisibleRef = useRef(true);
+  // HDX spatial reference layers (subcounties/facilities/rivers/waterbodies/roads/settlements)
+  const spatialLayersRef = useRef({});
   // Single source of truth for the choropleth layers (boot block + controller).
   const addPopulationLayers = (map, fc) => {
     const data = fc || { type: 'FeatureCollection', features: [] };
@@ -595,6 +700,12 @@ function SpatialView3D({
          * so the heatmap survives view switches (aerial/globe/terrain). */
         if (populationRef.current) addPopulationLayers(map, populationRef.current);
 
+        /* HDX SPATIAL REFERENCE LAYERS — re-added on every style.load so the
+         * toggled overlays survive view switches; visibility + data re-applied
+         * from spatialLayersRef (all hidden/empty until the operator or VIA
+         * toggles them on via controller.toggleSpatialLayer). */
+        addSpatialLayerGroups(map, spatialLayersRef.current);
+
         if (!bootedRef.handlers) {
         map.on('click', 'kedis-clusters', e => {
           const features = map.queryRenderedFeatures(e.point, { layers: ['kedis-clusters'] });
@@ -623,6 +734,30 @@ function SpatialView3D({
         map.on('click', 'kedis-constituency-fill', e => { if (e.features?.[0]) map.flyTo({ center: e.lngLat.toArray(), zoom: 11.5, pitch: deviceProfile.mobile ? 48 : 58, duration: deviceProfile.duration }); });
         ['kedis-schools','kedis-clusters','kedis-constituency-fill'].forEach(layer => map.on('mouseenter', layer, () => map.getCanvas().style.cursor = 'pointer'));
         ['kedis-schools','kedis-clusters','kedis-constituency-fill'].forEach(layer => map.on('mouseleave', layer, () => map.getCanvas().style.cursor = ''));
+
+        // HDX reference layer interactions: subcounty → fly-to + name/county popup,
+        // facility → name/type/subcounty popup (real HDX data).
+        map.on('click', 'kedis-layer-facilities', e => {
+          const f = e.features?.[0];
+          if (!f) return;
+          const p = f.properties || {};
+          new mapboxgl.Popup({ closeButton: false, offset: 10 })
+            .setLngLat(e.lngLat)
+            .setHTML(`<div style="font:600 11px/1.4 system-ui;color:#0f172a">${g3dEscape(p.name || 'Health facility')}</div><div style="font:10px/1.5 system-ui;color:#475569">${g3dEscape(p.type || 'facility')}${p.subcounty ? ' · ' + g3dEscape(p.subcounty) : ''}</div>`)
+            .addTo(map);
+        });
+        map.on('click', 'kedis-layer-subcounties-fill', e => {
+          const f = e.features?.[0];
+          if (!f) return;
+          const p = f.properties || {};
+          map.flyTo({ center: e.lngLat.toArray(), zoom: 10.5, pitch: deviceProfile.mobile ? 48 : 56, duration: deviceProfile.duration });
+          new mapboxgl.Popup({ closeButton: false, offset: 10 })
+            .setLngLat(e.lngLat)
+            .setHTML(`<div style="font:600 11px/1.4 system-ui;color:#0f172a">${g3dEscape(p.name || 'Subcounty')}</div><div style="font:10px/1.5 system-ui;color:#475569">${g3dEscape(p.county || 'Kericho')} · subcounty</div>`)
+            .addTo(map);
+        });
+        ['kedis-layer-facilities', 'kedis-layer-subcounties-fill'].forEach(layer => map.on('mouseenter', layer, () => map.getCanvas().style.cursor = 'pointer'));
+        ['kedis-layer-facilities', 'kedis-layer-subcounties-fill'].forEach(layer => map.on('mouseleave', layer, () => map.getCanvas().style.cursor = ''));
 
         // URL hash state: restore camera/mode/school on load, write on move.
         const restored = hashRead();
@@ -757,6 +892,13 @@ function SpatialView3D({
     if (!map || !ready) return;
     map.easeTo({ pitch: Math.min(pitch, deviceProfile.mobile ? 68 : 72), duration: deviceProfile.duration });
   }, [pitch, ready]);
+
+  // Keep the Layers chip in sync when VIA toggles a layer via the controller.
+  useEffect(() => {
+    const bump = () => setLayersTick(t => t + 1);
+    window.addEventListener('kedis-spatial-layers-changed', bump);
+    return () => window.removeEventListener('kedis-spatial-layers-changed', bump);
+  }, []);
 
   /* Live camera readout (zoom + real altitude in km) for the globe HUD chip.
    * rAF-throttled so pan/zoom/tilt never floods React with setState. */
@@ -1052,6 +1194,68 @@ function SpatialView3D({
         ['kedis-population-fill', 'kedis-population-line', 'kedis-population-labels'].forEach(l => { if (map.getLayer(l)) map.setLayoutProperty(l, 'visibility', vis); });
         return { ok: true, visible: populationVisibleRef.current, loaded: !!map.getSource('kedis-population') };
       },
+      /* ── HDX spatial reference layers (Phase 1) ── */
+      fetchSpatialLayer: async (layer) => {
+        const base = window.KEDIS_API_BASE || '';
+        const headers = { ...(window.kedisAuthHeaders ? window.kedisAuthHeaders() : {}) };
+        const r = await fetch(`${base}/api/spatial-layers?layer=${encodeURIComponent(layer)}`, { credentials: 'include', headers });
+        const body = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(body.error || 'Spatial layer fetch failed');
+        return body;
+      },
+      loadSpatialLayerData: (layer, body, opts = {}) => {
+        const key = String(layer || '').toLowerCase();
+        const state = spatialLayersRef.current[key] || (spatialLayersRef.current[key] = { fc: null, visible: false, count: 0, note: null });
+        state.fc = body.geojson || { type: 'FeatureCollection', features: [] };
+        state.count = Number(body.count ?? (state.fc.features || []).length);
+        state.note = body.note || null;
+        addSpatialLayerGroups(map, spatialLayersRef.current);
+        if (opts.fit && state.fc.features?.length) {
+          let minLng = Infinity, minLat = Infinity, maxLng = -Infinity, maxLat = -Infinity;
+          for (const f of state.fc.features) {
+            const walk = c => { if (typeof c[0] === 'number') { minLng = Math.min(minLng, c[0]); maxLng = Math.max(maxLng, c[0]); minLat = Math.min(minLat, c[1]); maxLat = Math.max(maxLat, c[1]); } else c.forEach(walk); };
+            if (f.geometry?.coordinates) walk(f.geometry.coordinates);
+          }
+          if (Number.isFinite(minLat)) map.fitBounds([[minLng, minLat], [maxLng, maxLat]], { padding: 60, maxZoom: 12, duration: deviceProfile.duration });
+        }
+        return { ok: true, layer: key, count: state.count, visible: state.visible };
+      },
+      toggleSpatialLayer: async (layer, on, opts = {}) => {
+        const key = String(layer || '').toLowerCase();
+        if (!['subcounties', 'facilities', 'rivers', 'waterbodies', 'roads', 'settlements'].includes(key)) return { ok: false, error: `Unknown layer '${layer}'` };
+        const show = !!on;
+        const state = spatialLayersRef.current[key] || (spatialLayersRef.current[key] = { fc: null, visible: false, count: 0, note: null });
+        if (show && !state.fc) {
+          try {
+            const body = await controller.fetchSpatialLayer(key);
+            state.fc = body.geojson || { type: 'FeatureCollection', features: [] };
+            state.count = Number(body.count ?? (state.fc.features || []).length);
+            state.note = body.note || null;
+          } catch (e) {
+            return { ok: false, layer: key, error: e.message || 'Layer load failed' };
+          }
+        }
+        state.visible = show;
+        addSpatialLayerGroups(map, spatialLayersRef.current);
+        if (show && opts.fit && state.fc.features?.length) {
+          let minLng = Infinity, minLat = Infinity, maxLng = -Infinity, maxLat = -Infinity;
+          for (const f of state.fc.features) {
+            const walk = c => { if (typeof c[0] === 'number') { minLng = Math.min(minLng, c[0]); maxLng = Math.max(maxLng, c[0]); minLat = Math.min(minLat, c[1]); maxLat = Math.max(maxLat, c[1]); } else c.forEach(walk); };
+            if (f.geometry?.coordinates) walk(f.geometry.coordinates);
+          }
+          if (Number.isFinite(minLat)) map.fitBounds([[minLng, minLat], [maxLng, maxLat]], { padding: 60, maxZoom: 12, duration: deviceProfile.duration });
+        }
+        try { window.dispatchEvent(new CustomEvent('kedis-spatial-layers-changed', { detail: { layer: key, visible: state.visible } })); } catch (_) {}
+        return { ok: true, layer: key, visible: state.visible, count: state.count, note: state.note };
+      },
+      getSpatialLayers: () => {
+        const out = {};
+        for (const m of SPATIAL_LAYER_META) {
+          const s = spatialLayersRef.current[m.key] || { fc: null, visible: false, count: 0 };
+          out[m.key] = { loaded: !!s.fc, visible: s.visible, count: s.count };
+        }
+        return { ok: true, layers: out };
+      },
       clearPois: () => {
         poisRef.current = [];
         const src = map.getSource('kedis-via-pois');
@@ -1138,6 +1342,37 @@ function SpatialView3D({
         </div>
       </div>
     )}
+    {/* HDX reference layers toggle (Phase 1) — drives controller.toggleSpatialLayer */}
+    <div className="absolute bottom-4 left-4 z-10 pointer-events-auto select-none">
+      <div className="clay-panel rounded-xl overflow-hidden">
+        <button onClick={() => setLayersOpen(o => !o)}
+          className={`clay-btn w-full px-3 py-2 flex items-center gap-2 text-[10px] font-semibold transition-colors ${layersOpen ? 'text-cyan-300' : 'text-text-primary'}`}
+          aria-expanded={layersOpen} aria-label="Toggle reference layers">
+          <i className="icon-layers text-[11px] text-cyan-300"></i>
+          <span className="uppercase tracking-wider">Layers</span>
+          <span className="text-[8px] font-mono text-text-tertiary ml-auto">
+            {SPATIAL_LAYER_META.filter(m => (spatialLayersRef.current[m.key] || {}).visible).length}/{SPATIAL_LAYER_META.length}
+          </span>
+        </button>
+        {layersOpen && (
+          <div className="px-1.5 pb-1.5 space-y-0.5 max-h-72 overflow-y-auto">
+            {SPATIAL_LAYER_META.map(m => {
+              const st = spatialLayersRef.current[m.key] || { visible: false, count: 0, note: null };
+              return (
+                <button key={m.key}
+                  onClick={() => { window.kedisMapController?.toggleSpatialLayer?.(m.key, !st.visible); setLayersTick(t => t + 1); }}
+                  className={`w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-[10px] transition-colors ${st.visible ? 'bg-cyan-500/15 text-cyan-200' : 'text-text-tertiary hover:text-text-primary hover:bg-surface-elevated'}`}
+                  aria-pressed={st.visible}>
+                  <span className="text-[9px]">{st.visible ? '◉' : '○'}</span>
+                  <span className="truncate">{m.label}</span>
+                  <span className="text-[8px] font-mono text-text-tertiary ml-auto">{st.count || ''}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </div>
     {!ready && (
       <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-surface-deepest">
         {mapError ? (

@@ -228,6 +228,23 @@ function WidgetSpatial({ content }) {
           ))}
         </div>
       )}
+      {content.byType && Object.keys(content.byType).length > 0 && (
+        <div className="space-y-1">
+          <div className="text-[8px] text-text-tertiary uppercase tracking-wider">By type</div>
+          {Object.entries(content.byType).sort((a, b) => b[1] - a[1]).map(([k, v]) => (
+            <div key={k} className="flex items-center justify-between px-2 py-1 rounded-lg bg-surface-elevated">
+              <span className="text-[10px] text-text-primary truncate">{k}</span>
+              <span className="text-[9px] font-mono text-text-muted shrink-0">{v}</span>
+            </div>
+          ))}
+        </div>
+      )}
+      {content.total != null && (
+        <div className="flex items-center justify-between px-2 py-1.5 rounded-lg bg-surface-elevated">
+          <span className="text-[10px] text-text-primary">Total</span>
+          <span className="text-[10px] font-mono text-cyan-300 font-semibold">{content.total.toLocaleString()}</span>
+        </div>
+      )}
       {items.length ? (
         <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
           {items.map((it, i) => (
@@ -249,9 +266,11 @@ function WidgetSpatial({ content }) {
         <div className="text-[10px] text-text-muted">No results.</div>
       )}
       {content.note && <div className="text-[9px] text-amber-200/80 bg-amber-500/10 border border-amber-500/20 rounded-lg p-2">{content.note}</div>}
-      <div className="text-[8px] text-text-tertiary">
-        ⚙ {content.engine === 'postgis' ? 'PostGIS engine' : 'pure-SQL engine'}
-      </div>
+      {['attachment', 'land', 'facilities', 'underserved'].includes(op) && (
+        <div className="text-[8px] text-text-tertiary">
+          ⚙ {content.engine === 'postgis' ? 'PostGIS engine' : 'pure-SQL engine'}
+        </div>
+      )}
     </div>
   );
 }
