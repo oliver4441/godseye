@@ -5,6 +5,7 @@
 
 import { neon } from '@neondatabase/serverless';
 import bcrypt from 'bcryptjs';
+import { randomBytes } from 'node:crypto';
 import { verifySession } from '../auth-utils.js';
 
 export default async function handler(req, res) {
@@ -73,15 +74,12 @@ export default async function handler(req, res) {
       const { email, displayName, password, role } = req.body || {};
       const newRole = role === 'management' ? 'management' : 'field-agent';
 
-      if (!email || !password || !displayName) {
-        return res.status(400).json({ error: 'Email, display name and password are required' });
+      if (!email || !displayName) {
+        return res.status(400).json({ error: 'Email and display name are required' });
       }
       const trimmedEmail = String(email).toLowerCase().trim();
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
         return res.status(400).json({ error: 'Invalid email address' });
-      }
-      if (String(password).length < 6) {
-        return res.status(400).json({ error: 'Password must be at least 6 characters' });
       }
 
       const dup = await sql`SELECT id FROM users WHERE email = ${trimmedEmail}`;
@@ -89,13 +87,33 @@ export default async function handler(req, res) {
         return res.status(409).json({ error: 'An account with this email already exists' });
       }
 
-      const hash = await bcrypt.hash(String(password), 10);
+      // If no password provided, generate a secure one and return it once to
+      // the management user so they can hand it to the field agent. Passwords
+      // must be at least 6 chars for legacy compatibility.
+      let rawPassword = password;
+      if (!rawPassword) {
+        rawPassword = randomBytes(9).toString('base64').replace(/\/+|=+|\+/g, '').slice(0, 10);
+      }
+      if (String(rawPassword).length < 6) {
+        return res.status(400).json({ error: 'Password must be at least 6 characters' });
+      }
+
+      const hash = await bcrypt.hash(String(rawPassword), 10);
       const created = await sql`
         INSERT INTO users (email, password_hash, role, display_name)
         VALUES (${trimmedEmail}, ${hash}, ${newRole}, ${displayName})
         RETURNING id, email, role, display_name, created_at
       `;
       const u = created[0];
+
+      // Audit log: record user creation
+      try {
+        await sql`
+          INSERT INTO audit_logs (user_id, actor, action, details)
+          VALUES (${u.id}, ${decoded.email}, 'user.create', jsonb_build_object('created_by', ${decoded.email}, 'role', ${newRole}))
+        `;
+      } catch (e) { /* non-fatal */ }
+
       return res.json({
         status: 'ok',
         message: `Account created for ${u.display_name}`,
@@ -107,6 +125,9 @@ export default async function handler(req, res) {
           createdAt: u.created_at,
           assessments: 0,
         },
+        // Raw password returned once — the management user must convey it to
+        // the field agent securely. It is not stored in plaintext.
+        rawPassword
       });
     }
 

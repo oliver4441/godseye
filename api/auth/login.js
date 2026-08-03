@@ -48,6 +48,12 @@ export default async function handler(req, res) {
     // Update last_login
     await sql`UPDATE users SET last_login = NOW() WHERE id = ${user.id}`;
 
+    // Audit login
+    try {
+      const actorIp = req.headers['x-forwarded-for'] || req.headers['x-real-ip'] || '';
+      await sql`INSERT INTO audit_logs (user_id, actor, action, details) VALUES (${user.id}, ${user.email}, 'login', jsonb_build_object('ip', ${actorIp}))`;
+    } catch (e) { /* non-fatal */ }
+
     // Create JWT
     const token = jwt.sign(
       {
