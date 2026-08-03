@@ -31,7 +31,31 @@ CREATE TABLE IF NOT EXISTS facilities (
   school_id  INTEGER NOT NULL REFERENCES schools(id),
   type       TEXT NOT NULL CHECK (type IN ('classrooms', 'washrooms', 'sportsFields')),
   rating     TEXT NOT NULL CHECK (rating IN ('good', 'warning', 'critical', 'fair')),
-  notes      TEXT
+  notes      TEXT,
+  count      INTEGER,
+  capacity   INTEGER,
+  water_source TEXT DEFAULT '',
+  electricity TEXT DEFAULT ''
+);
+
+-- Field agent inspection log — captures the inspection lifecycle + agent
+-- attribution (server-side from the JWT) + GPS evidence at the point of capture.
+CREATE TABLE IF NOT EXISTS inspection_log (
+  id               SERIAL PRIMARY KEY,
+  school_id        INTEGER NOT NULL REFERENCES schools(id),
+  user_id          INTEGER,
+  submitted_by     TEXT NOT NULL DEFAULT 'Field Agent',
+  submitted_at     TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+  status           TEXT NOT NULL DEFAULT 'completed',
+  inspection_type  TEXT NOT NULL DEFAULT 'routine',
+  result           TEXT,
+  scheduled_at     TIMESTAMP WITH TIME ZONE,
+  captured_at      TIMESTAMP WITH TIME ZONE,
+  lat              DOUBLE PRECISION,
+  lng              DOUBLE PRECISION,
+  score            INTEGER,
+  health           TEXT,
+  data             JSONB NOT NULL DEFAULT '{}'
 );
 
 CREATE TABLE IF NOT EXISTS capacity (
@@ -58,8 +82,8 @@ SELECT
   COALESCE(cap.teachers, 0) AS teachers,
   CASE WHEN cap.teachers > 0 THEN ROUND(cap.students::DECIMAL / cap.teachers) ELSE 0 END AS student_teacher_ratio,
   jsonb_build_object(
-    'classrooms',  jsonb_build_object('rating', COALESCE(fcls.rating, 'unknown'), 'notes', COALESCE(fcls.notes, '')),
-    'washrooms',   jsonb_build_object('rating', COALESCE(fwash.rating, 'unknown'), 'notes', COALESCE(fwash.notes, '')),
+    'classrooms',  jsonb_build_object('rating', COALESCE(fcls.rating, 'unknown'), 'notes', COALESCE(fcls.notes, ''), 'count', COALESCE(fcls.count, 0), 'capacity', COALESCE(fcls.capacity, 0), 'water_source', COALESCE(fcls.water_source, ''), 'electricity', COALESCE(fcls.electricity, '')),
+    'washrooms',   jsonb_build_object('rating', COALESCE(fwash.rating, 'unknown'), 'notes', COALESCE(fwash.notes, ''), 'count', COALESCE(fwash.count, 0)),
     'sportsFields', jsonb_build_object('rating', COALESCE(fsport.rating, 'unknown'), 'notes', COALESCE(fsport.notes, ''))
   ) AS facilities
 FROM schools s

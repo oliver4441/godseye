@@ -41,9 +41,9 @@ export default async function handler(req, res) {
       try {
         users = await sql`
           SELECT u.id, u.email, u.role, u.display_name, u.created_at, u.last_login,
-            COUNT(l.id)::int AS assessments
+            (SELECT COUNT(*)::int FROM inspection_log l
+              WHERE l.user_id = u.id OR (l.user_id IS NULL AND l.submitted_by = u.display_name)) AS assessments
           FROM users u
-          LEFT JOIN inspection_log l ON l.submitted_by = u.display_name
           GROUP BY u.id
           ORDER BY u.created_at DESC
         `;

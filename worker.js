@@ -7,6 +7,7 @@ import constituenciesHandler from './api/constituencies.js';
 import healthHandler from './api/health.js';
 import seedHandler from './api/seed.js';
 import assessmentHandler from './api/assessment.js';
+import inspectionsHandler from './api/inspections.js';
 import uploadHandler from './api/upload.js';
 import authAccountHandler from './api/auth/account.js';
 import authLoginHandler from './api/auth/login.js';
@@ -26,6 +27,7 @@ const ROUTES = [
   { path: '/api/health', handler: healthHandler },
   { path: '/api/seed', handler: seedHandler },
   { path: '/api/assessment', handler: assessmentHandler },
+  { path: '/api/inspections', handler: inspectionsHandler },
   { path: '/api/upload', handler: uploadHandler },
   { path: '/api/auth/account', handler: authAccountHandler },
   { path: '/api/auth/login', handler: authLoginHandler },

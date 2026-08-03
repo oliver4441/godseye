@@ -14,8 +14,9 @@
     <script src="/assets/sw-register.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://unpkg.com/lucide-static@0.516.0/font/lucide.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="assets/map-config.js"></script>
+    <script src="https://unpkg.com/mapbox-gl@3.7.0/dist/mapbox-gl.js"></script>
+    <link href="https://unpkg.com/mapbox-gl@3.7.0/dist/mapbox-gl.css" rel="stylesheet" />
     <script src="assets/auth.js"></script>
     <script src="assets/install-banner.js"></script>
 
@@ -73,6 +74,7 @@
         .toast.show { transform: translateY(0); opacity: 1; }
         .toast-success { background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.3); color: #6ee7b7; }
         .toast-error { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.3); color: #fca5a5; }
+        .toast-info { background: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.3); color: #93c5fd; }
 
         @keyframes spin { to { transform: rotate(360deg); } }
         .spinner { animation: spin 1s linear infinite; }
@@ -97,12 +99,14 @@
             .field-sidebar { max-height: calc(100vh - 53px - 48px) !important; }
         }
 
-        /* Leaflet overrides */
-        .leaflet-container { background: #080C14 !important; border-radius: 16px; }
-        .leaflet-control-zoom a { background: rgba(20,23,35,0.9) !important; color: #fff !important; border-color: rgba(255,255,255,0.1) !important; }
-        .leaflet-control-zoom a:hover { background: rgba(40,45,60,0.9) !important; }
-        .leaflet-popup-content-wrapper { background: rgba(15,20,30,0.95) !important; color: #fff !important; border-radius: 12px !important; border: 1px solid rgba(255,255,255,0.1) !important; }
-        .leaflet-popup-tip { background: rgba(15,20,30,0.95) !important; }
+        /* Mapbox GL overrides */
+        .mapboxgl-map { border-radius: 16px; }
+        .mapboxgl-ctrl-group { background: rgba(20,23,35,0.9) !important; border: 1px solid rgba(255,255,255,0.1) !important; }
+        .mapboxgl-ctrl-group button { background: transparent !important; filter: invert(1) hue-rotate(200deg); }
+        .mapboxgl-ctrl-scale { background: rgba(15,20,30,0.85) !important; color: #fff !important; border-color: rgba(255,255,255,0.15) !important; }
+        .mapboxgl-popup-content { background: rgba(15,20,30,0.97) !important; color: #fff !important; border-radius: 12px !important; border: 1px solid rgba(255,255,255,0.1) !important; padding: 14px; }
+        .mapboxgl-popup-tip { border-top-color: rgba(15,20,30,0.97) !important; }
+        .mapboxgl-popup-close-button { color: #94a3b8 !important; font-size: 18px !important; padding: 4px 8px !important; }
     </style>
 </head>
 <body>
@@ -128,9 +132,15 @@
             </div>
         </div>
         <div class="flex items-center gap-3">
+            <a href="/inspections.html" class="text-xs text-gray-500 hover:text-white transition-colors flex items-center gap-1.5">
+                <div class="icon-clipboard-check text-[10px]"></div> Inspections
+            </a>
             <a href="/dashboard.html" class="text-xs text-gray-500 hover:text-white transition-colors flex items-center gap-1.5">
                 <div class="icon-external-link text-[10px]"></div> Management
             </a>
+            <button onclick="flushQueue(true)" id="headerSync" class="text-xs text-amber-400/80 hover:text-amber-300 transition-colors flex items-center gap-1.5 hidden">
+                <div class="icon-refresh-cw text-[10px]"></div> <span id="headerQueueCount">0</span> queued · sync
+            </button>
             <button onclick="logout()" class="text-xs text-gray-500 hover:text-red-400 transition-colors flex items-center gap-1.5">
                 <div class="icon-log-out text-[10px]"></div> Sign Out
             </button>
@@ -228,10 +238,48 @@
                             </div>
                         </div>
 
+                        <!-- Inspection Details -->
+                        <div class="clay-card p-6 mb-4">
+                            <h3 class="text-sm font-semibold text-white mb-1">Inspection Details</h3>
+                            <p class="text-xs text-gray-500 mb-5">Classify the visit and set the follow-up schedule.</p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="text-xs text-gray-400 block mb-1.5">Inspection Type</label>
+                                    <select id="inspType" class="clay-select">
+                                        <option value="routine">Routine</option>
+                                        <option value="follow_up">Follow-up</option>
+                                        <option value="conditional">Conditional</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="text-xs text-gray-400 block mb-1.5">Status</label>
+                                    <select id="inspStatus" class="clay-select">
+                                        <option value="completed">Completed</option>
+                                        <option value="planned">Planned</option>
+                                        <option value="in_progress">In Progress</option>
+                                        <option value="rescheduled">Rescheduled</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="text-xs text-gray-400 block mb-1.5">Result</label>
+                                    <select id="inspResult" class="clay-select">
+                                        <option value="pass">Pass</option>
+                                        <option value="conditional">Conditional</option>
+                                        <option value="fail">Fail</option>
+                                        <option value="refer">Refer</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="text-xs text-gray-400 block mb-1.5">Scheduled / Next Visit Date</label>
+                                    <input type="date" id="inspScheduled" class="clay-input" />
+                                </div>
+                            </div>
+                        </div>
+
                         <!-- Facility Assessment -->
                         <div class="clay-card p-6 mb-4">
                             <h3 class="text-sm font-semibold text-white mb-1">Facility Assessment</h3>
-                            <p class="text-xs text-gray-500 mb-5">Rate the condition of each facility at this school.</p>
+                            <p class="text-xs text-gray-500 mb-5">Rate the condition of each facility and record objective counts where known.</p>
                             <div id="facilityForms" class="space-y-5"></div>
                         </div>
 
@@ -269,20 +317,22 @@
                         </div>
 
                         <!-- Submit -->
-                        <div class="flex items-center gap-3 pb-8">
+                        <div class="flex items-center gap-3 pb-8 flex-wrap">
                             <button onclick="submitAssessment()" id="submitBtn" class="clay-btn flex items-center gap-2">
                                 <div class="icon-cloud-upload"></div> Submit Assessment
                             </button>
                             <button onclick="resetForm()" class="text-xs text-gray-500 hover:text-white transition-colors">Reset</button>
                             <span id="submitStatus" class="text-xs text-gray-600 ml-2"></span>
+                            <span id="queueStatus" class="text-xs text-amber-400/80 hidden"></span>
                         </div>
                     </div>
                 </div>
 
                 <!-- ====== MAP VIEW ====== -->
                 <div id="mapView" class="hidden">
-                    <div class="clay-card p-1" style="height: calc(100vh - 160px); min-height: 400px;">
+                    <div class="clay-card p-1" style="height: calc(100vh - 160px); min-height: 400px; position: relative;">
                         <div id="fieldMap" class="w-full h-full rounded-xl"></div>
+                        <button id="basemapBtn" onclick="toggleBasemap()" class="absolute bottom-4 right-14 z-10 px-3 py-1.5 rounded-lg text-xs font-semibold border" style="background:rgba(20,23,35,0.9);border-color:rgba(255,255,255,0.15);color:#e2e8f0;box-shadow:0 4px 14px rgba(0,0,0,0.4);cursor:pointer;">🛰 Satellite</button>
                     </div>
                 </div>
 
@@ -369,14 +419,105 @@
     let selectedSchool = null;
     let currentView = 'form';
     let mapInstance = null;
-    let mapMarkers = [];
+    let mapSatellite = false;
     let uploadedPhotos = []; // { url, file }
+    const BASEMAPS = { dark: 'mapbox://styles/mapbox/dark-v11', satellite: 'mapbox://styles/mapbox/satellite-v9' };
+    if (window.mapboxgl && window.KEDIS_MAP_CONFIG && window.KEDIS_MAP_CONFIG.mapboxToken) {
+        window.mapboxgl.accessToken = window.KEDIS_MAP_CONFIG.mapboxToken;
+    }
 
     const FACILITY_KEYS = ['classrooms', 'washrooms', 'sportsFields'];
     const FACILITY_LABELS = { classrooms: 'Classrooms', washrooms: 'Washrooms / Sanitation', sportsFields: 'Sports Fields / Playground' };
     const RATING_OPTIONS = ['good', 'warning', 'critical'];
     const RATING_LABELS = { good: 'Good', warning: 'Fair / Warning', critical: 'Critical' };
     const RATING_COLORS = { good: 'bg-green-500', warning: 'bg-yellow-500', critical: 'bg-red-500' };
+
+    // ── Offline-first queue ─────────────────────────────────────
+    // Pending assessments (with photos as data URLs) are buffered in localStorage
+    // and flushed when back online — so a field visit is never lost to a dead signal.
+    const LS_QUEUE = 'kedis_insp_queue_v1';
+    function readQueue() {
+      try { return JSON.parse(localStorage.getItem(LS_QUEUE)) || []; } catch { return []; }
+    }
+    function saveQueue(q) {
+      try { localStorage.setItem(LS_QUEUE, JSON.stringify(q)); } catch {}
+    }
+    function queueCount() { return readQueue().length; }
+    function renderQueueUi() {
+      const n = queueCount();
+      const busy = !!flushRunning;
+      const el = document.getElementById('headerSync');
+      const cnt = document.getElementById('headerQueueCount');
+      const qs = document.getElementById('queueStatus');
+      if (!el) return;
+      if (n > 0 && !busy) {
+        el.classList.remove('hidden');
+        cnt.textContent = n;
+        if (qs) { qs.textContent = n + ' assessment' + (n === 1 ? '' : 's') + ' waiting to sync (offline)'; qs.classList.remove('hidden'); }
+      } else {
+        el.classList.add('hidden');
+        if (qs) qs.classList.add('hidden');
+      }
+    }
+    async function flushQueue(manual) {
+      if (!navigator.onLine && !manual) return;
+      if (flushRunning) return;
+      flushRunning = true;
+      renderQueueUi();
+      const q = readQueue();
+      let done = 0;
+      for (const item of q) {
+        const ok = await flushAssessmentFromQueue(item);
+        if (ok) done++;
+        else break; // stop on first failure (still offline / auth)
+      }
+      if (done > 0) {
+        saveQueue(q.slice(done));
+        showToast(done + (done === 1 ? ' assessment' : ' assessments') + ' synced.', 'success');
+      } else if (manual && !navigator.onLine) {
+        showToast('Still offline — try again when you have a connection.', 'error');
+      }
+      flushRunning = false;
+      renderQueueUi();
+    }
+    var flushRunning = false;
+    async function flushAssessment(item) {
+      // Re-upload photos first (they were stored as data URLs while offline).
+      const photoUrls = [];
+      for (const photo of (item.photos || [])) {
+        if (/^data:/.test(photo)) {
+          const url = await uploadPhotoMeta(photo, item.filename || 'photo.jpg');
+          if (url) photoUrls.push(url);
+        } else {
+          photoUrls.push(photo);
+        }
+      }
+      const payload = { ...item, photos: photoUrls };
+      delete payload.filename;
+      const res = await fetch((window.KEDIS_API_BASE||'') + '/api/assessment', {
+        method: 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/json', ...(window.kedisAuthHeaders?window.kedisAuthHeaders():{}) },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error('API ' + res.status);
+      return res.json();
+    }
+    async function uploadPhotoMeta(dataUrl, filename) {
+      try {
+        const res = await fetch((window.KEDIS_API_BASE||'') + '/api/upload', {
+          method: 'POST', credentials: 'include',
+          headers: { 'Content-Type': 'application/json', ...(window.kedisAuthHeaders?window.kedisAuthHeaders():{}) },
+          body: JSON.stringify({ file: dataUrl, filename }),
+        });
+        if (!res.ok) return null;
+        const d = await res.json();
+        return d.url;
+      } catch { return null; }
+    }
+    async function flushAssessmentFromQueue(item) {
+      try { await flushAssessment(item); return true; }
+      catch (e) { console.warn('[queue] flush failed', e); return false; }
+    }
 
     // ── Load Schools ─────────────────────────────────────────
     async function loadSchools() {
@@ -437,7 +578,7 @@
             const isActive = selectedSchool && selectedSchool.id === s.id;
             return `<div class="school-item clay-card p-3 ${isActive ? 'active' : ''}" data-id="${s.id}">
                 <div class="flex items-center gap-3">
-                    <img src="https://picsum.photos/seed/school-${s.id}/60/60" class="w-10 h-10 rounded-lg object-cover shrink-0" onerror="this.style.display='none'" />
+                    <img src="${schoolPhoto(s)}" class="w-10 h-10 rounded-lg object-cover shrink-0" onerror="this.style.display='none'" />
                     <div class="flex-1 min-w-0">
                         <div class="text-sm font-semibold text-white truncate">${escHtml(s.name)}</div>
                         <div class="text-[11px] text-gray-500">${s.phase} &mdash; ${s.capacity.students} students</div>
@@ -494,6 +635,11 @@
         const facilityContainer = document.getElementById('facilityForms');
         facilityContainer.innerHTML = FACILITY_KEYS.map(key => {
             const fac = school.facilities[key] || { rating: 'good', notes: '' };
+            const showCount = key === 'classrooms' || key === 'washrooms';
+            const showUtilities = key === 'classrooms';
+            const countLabel = key === 'classrooms' ? 'Number of Classrooms' : 'Number of Toilet Units';
+            const countVal = fac.count || '';
+            const capVal = fac.capacity || '';
             return `<div class="border border-white/5 rounded-xl p-4">
                 <div class="flex items-center justify-between mb-3">
                     <label class="text-sm font-medium text-gray-200">${FACILITY_LABELS[key]}</label>
@@ -501,6 +647,22 @@
                         ${RATING_OPTIONS.map(r => `<option value="${r}" ${fac.rating === r ? 'selected' : ''}>${RATING_LABELS[r]}</option>`).join('')}
                     </select>
                 </div>
+                ${showCount ? `<div class="grid grid-cols-2 gap-3 mb-3">
+                    <div><label class="text-[10px] text-gray-500 block mb-1">${countLabel}</label>
+                        <input type="number" min="0" class="clay-input text-xs" data-facility="${key}" data-field="count" value="${countVal}" placeholder="0" /></div>
+                    ${key === 'classrooms' ? `<div><label class="text-[10px] text-gray-500 block mb-1">Capacity / Room</label>
+                        <input type="number" min="0" class="clay-input text-xs" data-facility="${key}" data-field="capacity" value="${capVal}" placeholder="e.g. 40" /></div>` : ''}
+                </div>` : ''}
+                ${showUtilities ? `<div class="grid grid-cols-2 gap-3 mb-3">
+                    <div><label class="text-[10px] text-gray-500 block mb-1">Water Source</label>
+                        <select class="clay-select text-xs" data-facility="${key}" data-field="waterSource">
+                            ${['Piped water','Borehole','Rainwater','River/Stream','Bought','None'].map(o => `<option value="${o}" ${fac.water_source === o ? 'selected' : ''}>${o}</option>`).join('')}
+                        </select></div>
+                    <div><label class="text-[10px] text-gray-500 block mb-1">Electricity</label>
+                        <select class="clay-select text-xs" data-facility="${key}" data-field="electricity">
+                            ${['Yes','No','Unreliable'].map(o => `<option value="${o}" ${fac.electricity === o ? 'selected' : ''}>${o}</option>`).join('')}
+                        </select></div>
+                </div>` : ''}
                 <textarea class="clay-textarea text-xs" data-facility="${key}" data-field="notes" placeholder="Assessment notes for ${FACILITY_LABELS[key].toLowerCase()}...">${escHtml(fac.notes || '')}</textarea>
             </div>`;
         }).join('');
@@ -600,8 +762,8 @@
     window.submitAssessment = async function() {
         if (!selectedSchool) return;
 
-        // Ensure all photos are uploaded
-        const pending = uploadedPhotos.filter(p => p.status === 'pending' || p.status === 'uploading');
+        // Ensure all photos finished uploading when online.
+        const pending = uploadedPhotos.filter(p => p.status === 'uploading');
         if (pending.length > 0) {
             showToast('Please wait for all photos to finish uploading.', 'error');
             return;
@@ -611,15 +773,23 @@
         const statusEl = document.getElementById('submitStatus');
         submitBtn.disabled = true;
         submitBtn.innerHTML = '<div class="spinner inline-block">&#8635;</div> Submitting...';
-        statusEl.textContent = 'Saving assessment data...';
+        statusEl.textContent = 'Preparing assessment data...';
 
         const facilityData = {};
         FACILITY_KEYS.forEach(key => {
             const ratingEl = document.querySelector(`[data-facility="${key}"][data-field="rating"]`);
             const notesEl = document.querySelector(`[data-facility="${key}"][data-field="notes"]`);
+            const countEl = document.querySelector(`[data-facility="${key}"][data-field="count"]`);
+            const capEl = document.querySelector(`[data-facility="${key}"][data-field="capacity"]`);
+            const waterEl = document.querySelector(`[data-facility="${key}"][data-field="waterSource"]`);
+            const elecEl = document.querySelector(`[data-facility="${key}"][data-field="electricity"]`);
             facilityData[key] = {
                 rating: ratingEl ? ratingEl.value : 'good',
                 notes: notesEl ? notesEl.value : '',
+                count: countEl ? countEl.value : '',
+                capacity: capEl ? capEl.value : '',
+                waterSource: waterEl ? waterEl.value : '',
+                electricity: elecEl ? elecEl.value : '',
             };
         });
 
@@ -627,23 +797,62 @@
         const teachers = parseInt(document.getElementById('capacityTeachers').value) || 0;
         const ratio = teachers > 0 ? Math.round(students / teachers) + ':1' : 'N/A';
 
-        const payload = {
+        // Inspection lifecycle
+        const status = document.getElementById('inspStatus').value;
+        const inspection = {
+            type: document.getElementById('inspType').value,
+            status,
+            result: status === 'completed' ? (document.getElementById('inspResult').value || 'conditional') : null,
+            scheduledAt: document.getElementById('inspScheduled').value || null,
+        };
+
+        // Photos: keep uploaded IPFS URLs; offline we queue the data URLs instead.
+        const photos = uploadedPhotos
+            .filter(p => p.status === 'uploaded')
+            .map(p => p.url);
+
+        const base = {
             schoolId: selectedSchool.id,
             facilities: facilityData,
             capacity: { students, teachers, ratio },
             contact: document.getElementById('formContact').value,
             address: document.getElementById('formAddress').value,
-            photos: uploadedPhotos.filter(p => p.status === 'uploaded').map(p => p.url),
+            photos,
+            inspection,
+            capturedAt: new Date().toISOString(),
             submittedBy: getUserDisplayName() || 'Field Agent',
-            submittedAt: new Date().toISOString(),
         };
+
+        // Capture GPS (best-effort); proceed even if denied/unavailable.
+        const gps = await getCurrentPosition();
+        base.gps = gps;
+
+        // If we're offline, queue the whole visit (photos as data URLs) for later.
+        if (!navigator.onLine) {
+            const queuedPhotos = uploadedPhotos
+                .filter(p => p.url && /^data:/.test(p.url))
+                .map(p => ({ data: p.url, filename: p.file && p.file.name ? p.file.name : 'photo.jpg' }));
+            const q = readQueue();
+            q.push({
+                ...base,
+                photos: queuedPhotos.map(ph => ph.data),
+                filename: (queuedPhotos[0] && queuedPhotos[0].filename) || undefined,
+            });
+            saveQueue(q);
+            renderQueueUi();
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<div class="icon-cloud-upload"></div> Submit Assessment';
+            showToast('Offline — saved to sync queue (' + q.length + ' pending).', 'success');
+            statusEl.textContent = 'Queued offline';
+            return;
+        }
 
         try {
             const res = await fetch((window.KEDIS_API_BASE||'') + '/api/assessment', {
                 method: 'POST',
                 credentials: 'include',
                 headers: { 'Content-Type': 'application/json', ...(window.kedisAuthHeaders?window.kedisAuthHeaders():{}) },
-                body: JSON.stringify(payload),
+                body: JSON.stringify(base),
             });
             if (!res.ok) throw new Error('API returned ' + res.status);
             const data = await res.json();
@@ -671,76 +880,171 @@
             showForm(selectedSchool);
             renderSchoolList();
 
-            showToast('Assessment submitted successfully for ' + selectedSchool.name + '! Score: ' + data.school.score + '%', 'success');
+            showToast('Assessment submitted for ' + selectedSchool.name + '! Score: ' + (data.school && data.school.score) + '%', 'success');
             statusEl.textContent = 'Last saved: ' + new Date().toLocaleTimeString();
         } catch (err) {
-            showToast('Submission failed: ' + err.message, 'error');
-            statusEl.textContent = 'Error submitting';
+            // Submit failed (e.g. network dropped mid-send) — queue it, keep photos.
+            const fq = uploadedPhotos.map(p => p.url);
+            const q = readQueue();
+            q.push({ ...base, photos: fq.filter(u => /^data:/.test(u)) });
+            saveQueue(q);
+            renderQueueUi();
+            showToast('Submission failed: ' + err.message + ' — saved to sync queue.', 'error');
+            statusEl.textContent = 'Queued offline';
         }
 
         submitBtn.disabled = false;
         submitBtn.innerHTML = '<div class="icon-cloud-upload"></div> Submit Assessment';
     };
 
-    // ── Map View ─────────────────────────────────────────────
+    function getCurrentPosition() {
+        return new Promise(resolve => {
+            if (!('geolocation' in navigator)) { resolve(null); return; }
+            navigator.geolocation.getCurrentPosition(
+                pos => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+                () => resolve(null),
+                { timeout: 8000, maximumAge: 60000 }
+            );
+        });
+    }
+
+    // ── Map View (Mapbox GL JS) ──────────────────────────────
+    function setBasemap() {
+        if (!mapInstance) return;
+        mapInstance.setStyle(mapSatellite ? BASEMAPS.satellite : BASEMAPS.dark);
+        mapInstance.once('style.load', addSchoolLayers);
+    }
+    window.toggleBasemap = function() {
+        mapSatellite = !mapSatellite;
+        setBasemap();
+        const btn = document.getElementById('basemapBtn');
+        if (btn) btn.textContent = mapSatellite ? '🗺 Map' : '🛰 Satellite';
+    };
+
     function initMap() {
         if (mapInstance) return;
         const container = document.getElementById('fieldMap');
-        if (!container) return;
+        if (!container || !window.mapboxgl) return;
 
-        mapInstance = L.map(container, {
-            center: [-0.38, 35.2],
+        mapInstance = new mapboxgl.Map({
+            container,
+            style: BASEMAPS.dark,
+            center: [35.2, -0.38],
             zoom: 10,
-            maxZoom: 20, // street level (~100 m) so a school compound is clearly visible
-            zoomControl: true,
-            attributionControl: false,
+            maxZoom: 20,
+            attributionControl: true,
         });
-
-        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 20 }).addTo(mapInstance);
-
-        // Metric scale bar (bottom-left)
-        L.control.scale({ position: 'bottomleft', imperial: false, maxWidth: 120 }).addTo(mapInstance);
-
-        // Fix leaflet sizing after render
-        setTimeout(() => mapInstance.invalidateSize(), 200);
+        mapInstance.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'bottom-right');
+        mapInstance.addControl(new mapboxgl.ScaleControl({ unit: 'metric', maxWidth: 120 }), 'bottom-left');
+        mapInstance.on('load', () => {
+            addSchoolLayers();
+            setTimeout(() => mapInstance.resize(), 200);
+        });
+        mapInstance.on('click', (e) => {
+            const f = mapInstance.queryRenderedFeatures(e.point, { layers: ['field-schools'] });
+            if (!f.length) return;
+            const s = schools.find(x => String(x.id) === String(f[0].properties.id));
+            if (s) openSchoolPopup(s, e.lngLat);
+        });
+        mapInstance.on('mouseenter', 'field-schools', () => { mapInstance.getCanvas().style.cursor = 'pointer'; });
+        mapInstance.on('mouseleave', 'field-schools', () => { mapInstance.getCanvas().style.cursor = ''; });
         updateMapMarkers();
+    }
+
+    function addSchoolLayers() {
+        if (!mapInstance || !mapInstance.getSource('field-schools') || mapInstance.getLayer('field-schools')) return;
+        mapInstance.addLayer({
+            id: 'field-schools',
+            type: 'circle',
+            source: 'field-schools',
+            paint: {
+                'circle-radius': ['case', ['==', ['get', 'health'], 'critical'], 8, ['==', ['get', 'health'], 'warning'], 6, 4.5],
+                'circle-color': ['case', ['==', ['get', 'health'], 'critical'], '#f87171', ['==', ['get', 'health'], 'warning'], '#fbbf24', '#34d399'],
+                'circle-stroke-color': 'rgba(255,255,255,0.6)',
+                'circle-stroke-width': 1.5,
+                'circle-opacity': 0.92,
+            },
+        });
     }
 
     function updateMapMarkers() {
         if (!mapInstance) return;
-        mapMarkers.forEach(m => mapInstance.removeLayer(m));
-        mapMarkers = [];
-
         const targetSchools = filteredSchools.length > 0 ? filteredSchools : schools;
-        targetSchools.forEach(s => {
-            const hc = healthConfig(s.health);
-            const icon = L.divIcon({
-                className: '',
-                html: `<div style="width:14px;height:14px;border-radius:50%;background:${hc.color};border:2px solid rgba(255,255,255,0.5);box-shadow:0 0 12px ${hc.color}88;cursor:pointer;"></div>`,
-                iconSize: [14, 14],
-                iconAnchor: [7, 7],
-            });
-            const marker = L.marker([s.lat, s.lng], { icon }).addTo(mapInstance);
-            marker.bindPopup(`
-                <b style="color:#fff">${escHtml(s.name)}</b><br/>
-                <span style="color:#94a3b8;font-size:11px">${s.phase} \u00b7 ${s.capacity.students} students</span><br/>
-                <span style="color:${hc.color};font-size:11px">\u25cf ${s.health.toUpperCase()} (${s.score}%)</span><br/>
-                <div style="margin-top:6px;display:flex;gap:6px;align-items:center;">
-                    ${s.lat && s.lng
-                        ? `<a href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${s.lat},${s.lng}" target="_blank" rel="noopener" style="padding:4px 12px;background:rgba(59,130,246,0.2);border:1px solid rgba(59,130,246,0.3);border-radius:8px;color:#93c5fd;font-size:11px;text-decoration:none;">Street View</a>`
-                        : ''}
+        const fc = {
+            type: 'FeatureCollection',
+            features: targetSchools
+                .filter(s => isFinite(parseFloat(s.lat)) && isFinite(parseFloat(s.lng)))
+                .map(s => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [parseFloat(s.lng), parseFloat(s.lat)] }, properties: { id: String(s.id), health: s.health || 'unknown' } })),
+        };
+        if (mapInstance.getSource('field-schools')) {
+            mapInstance.getSource('field-schools').setData(fc);
+        } else {
+            mapInstance.addSource('field-schools', { type: 'geojson', data: fc });
+            if (mapInstance.isStyleLoaded()) addSchoolLayers();
+            else mapInstance.once('style.load', addSchoolLayers);
+        }
+    }
+
+    function openSchoolPopup(s, lngLat) {
+        const hc = healthConfig(s.health);
+        const lat = parseFloat(s.lat), lng = parseFloat(s.lng);
+        const mlyToken = (window.KEDIS_MAP_CONFIG || {}).mapillaryToken || '';
+        const mlyUrl = `https://www.mapillary.com/app/?lat=${lat}&lng=${lng}&z=17&focus=map` + (mlyToken ? `&access_token=${encodeURIComponent(mlyToken)}` : '');
+        const hasCoords = isFinite(lat) && isFinite(lng);
+        new mapboxgl.Popup({ offset: 24, closeButton: true, maxWidth: '280px' })
+            .setLngLat(lngLat || [lng, lat])
+            .setHTML(`
+                <b style="color:#fff;font-size:13px">${escHtml(s.name)}</b><br/>
+                <span style="color:#94a3b8;font-size:11px">${escHtml(s.phase || '')} \u00b7 ${s.capacity && s.capacity.students ? s.capacity.students.toLocaleString() + ' students' : ''}</span><br/>
+                <span style="color:${hc.color};font-size:11px">\u25cf ${String(s.health || 'unknown').toUpperCase()}${s.score != null ? ' (' + s.score + '%)' : ''}</span><br/>
+                <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                    ${hasCoords ? `<a href="${mlyUrl}" target="_blank" rel="noopener" style="padding:4px 12px;background:rgba(59,130,246,0.2);border:1px solid rgba(59,130,246,0.3);border-radius:8px;color:#93c5fd;font-size:11px;text-decoration:none;">\U0001F4F7 Imagery</a>` : ''}
+                    ${hasCoords ? `<button onclick="uploadToMapillary(${s.id})" style="padding:4px 12px;background:rgba(168,85,247,0.2);border:1px solid rgba(168,85,247,0.35);border-radius:8px;color:#d8b4fe;font-size:11px;cursor:pointer;">\u2191 Add Photo</button>` : ''}
                     <button onclick="selectSchoolFromMap(${s.id})" style="padding:4px 14px;background:rgba(16,185,129,0.25);border:1px solid rgba(16,185,129,0.3);border-radius:8px;color:#6ee7b7;font-size:11px;cursor:pointer;">Assess</button>
                 </div>
-            `);
-            mapMarkers.push(marker);
-
-            marker.on('click', () => { /* popup handled by bindPopup */ });
-        });
+            `)
+            .addTo(mapInstance);
     }
 
     window.selectSchoolFromMap = function(id) {
         const school = schools.find(s => s.id === id);
         if (school) { selectSchool(school); }
+    };
+
+    window.uploadToMapillary = async function(id) {
+        const school = schools.find(s => s.id === id);
+        if (!school) return;
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/jpeg';
+        input.onchange = async () => {
+            const file = input.files[0];
+            if (!file) return;
+            showToast('Uploading photo to Mapillary…', 'info');
+            try {
+                const res = await fetch((window.KEDIS_API_BASE||'') + '/api/mapillary-upload', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', ...(window.kedisAuthHeaders?window.kedisAuthHeaders():{}) },
+                    body: JSON.stringify({
+                        lat: parseFloat(school.lat),
+                        lng: parseFloat(school.lng),
+                        filename: 'kedis_' + school.id + '_' + Date.now() + '.jpg',
+                        photo: await new Promise((resolve) => {
+                            const r = new FileReader();
+                            r.onload = () => resolve(r.result);
+                            r.readAsDataURL(file);
+                        }),
+                    }),
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Upload failed');
+                showToast('Photo uploaded to Mapillary — street imagery updated.', 'success');
+            } catch (err) {
+                console.error('[mapillary-upload]', err);
+                showToast('Mapillary upload failed: ' + err.message, 'error');
+            }
+        };
+        input.click();
     };
 
     // ── View Switching ────────────────────────────────────────
@@ -754,7 +1058,7 @@
         if (view === 'map') {
             setTimeout(() => {
                 if (!mapInstance) initMap();
-                else { mapInstance.invalidateSize(); updateMapMarkers(); }
+                else { mapInstance.resize(); updateMapMarkers(); }
             }, 100);
         }
     };
@@ -836,12 +1140,35 @@
         return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
     }
 
+    // First real uploaded photo for a school (photos are a comma-separated list).
+    function schoolPhoto(s) {
+        const list = String(s.photos || '').split(',').map(x => x.trim()).filter(Boolean);
+        return list.length ? list[0] : '';
+    }
+
     // ── Events ────────────────────────────────────────────────
     document.getElementById('schoolSearch').addEventListener('input', filterSchools);
     document.getElementById('constFilter').addEventListener('change', filterSchools);
 
-    // Click outside photo-grid to trigger re-upload on failed ones
+    // Drag & drop photo upload (click fallback handled by upload-zone onclick).
     document.getElementById('uploadZone').addEventListener('dragover', function(e) { e.preventDefault(); this.style.borderColor = 'rgba(16,185,129,0.6)'; });
+    document.getElementById('uploadZone').addEventListener('dragleave', function(e) { e.preventDefault(); this.style.borderColor = 'rgba(16,185,129,0.3)'; });
+    document.getElementById('uploadZone').addEventListener('drop', function(e) {
+        e.preventDefault();
+        this.style.borderColor = 'rgba(16,185,129,0.3)';
+        const files = e.dataTransfer.files;
+        if (files.length) { document.getElementById('fileInput').files = files; handleFileSelect({ target: { files } }); }
+    });
+
+    // Offline-first sync: render pending queue badge, auto-flush on reconnection.
+    window.addEventListener('online', function () { flushQueue(false); });
+    window.addEventListener('offline', function () { renderQueueUi(); });
+    renderQueueUi();
+
+    // ── Init ──────────────────────────────────────────────────
+    loadSchools();
+    // Flush any previously queued offline assessments once schools are loaded.
+    try { if (navigator.onLine && queueCount() > 0) flushQueue(false); } catch (e) {}
     document.getElementById('uploadZone').addEventListener('dragleave', function(e) { e.preventDefault(); this.style.borderColor = 'rgba(16,185,129,0.3)'; });
     document.getElementById('uploadZone').addEventListener('drop', function(e) {
         e.preventDefault();

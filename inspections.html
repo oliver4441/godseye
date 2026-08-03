@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KEDIS — Inspections</title>
+    <meta name="description" content="Real field-agent inspection records for Kericho County schools">
+    <meta name="theme-color" content="#080C14">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" href="/assets/192.png" type="image/png">
+    <script src="assets/auth.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #080C14; color: #fff; min-height: 100vh; }
+        a { color: inherit; text-decoration: none; }
+        .aurora { position: fixed; inset: 0; z-index: 0; background: linear-gradient(135deg, #080C14 0%, #0d1525 30%, #0f1a2a 60%, #080C14 100%); }
+        .clay { background: linear-gradient(145deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02)); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.07); border-radius: 20px; box-shadow: 8px 8px 20px rgba(0,0,0,0.4); }
+        .wrap { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 20px; }
+        header { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+        header .brand { display: flex; align-items: center; gap: 10px; }
+        header .brand b { font-size: 14px; }
+        header .brand small { display: block; font-size: 10px; color: #64748b; }
+        header nav { display: flex; gap: 12px; font-size: 12px; color: #64748b; }
+        header nav a:hover { color: #fff; }
+        h1 { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+        .sub { font-size: 12px; color: #64748b; margin-bottom: 18px; }
+        .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 18px; }
+        .kpi { padding: 16px; text-align: center; }
+        .kpi .v { font-size: 22px; font-weight: 800; }
+        .kpi .l { font-size: 10px; color: #64748b; text-transform: uppercase; letter-spacing: 0.08em; margin-top: 4px; }
+        .good { color: #22C55E; } .warn { color: #F59E0B; } .crit { color: #EF4444; } .blue { color: #60A5FA; }
+        .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; justify-content: space-between; }
+        .toolbar select, .toolbar input { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 9px 12px; color: #fff; font-size: 12px; outline: none; }
+        .toolbar select option { background: #0d1525; }
+        .btn { cursor: pointer; border: 1px solid rgba(16,185,129,0.3); background: rgba(16,185,129,0.12); color: #6ee7b7; padding: 9px 14px; border-radius: 10px; font-size: 12px; font-weight: 600; }
+        .btn:hover { background: rgba(16,185,129,0.22); }
+        table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        th { text-align: left; padding: 10px 12px; color: #94a3b8; font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid rgba(255,255,255,0.06); white-space: nowrap; }
+        td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+        tr:hover td { background: rgba(255,255,255,0.02); }
+        table.clay { border-radius: 14px; overflow: hidden; }
+        .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 10px; font-weight: 600; }
+        .p-status { color: #E2C67A; } .p-results span { font-size: 11px; }
+        .empty { text-align: center; padding: 48px 0; color: #64748b; }
+        .pos { position: relative; z-index: 1; }
+        .metric { display:inline-block; width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:middle; }
+    </style>
+</head>
+<body>
+<div class="aurora"></div>
+
+<header>
+    <div class="brand">
+        <img src="/assets/kericho-coat-of-arms.png" alt="Kericho County" class="w-7 h-7 object-contain" style="width:30px;height:30px;object-fit:contain" />
+        <div><b>Inspection Records</b><small>KEDIS · Kericho County</small></div>
+    </div>
+    <nav>
+        <span id="who" style="color:#34d399"></span>
+        <a href="/dashboard.html">Map</a>
+        <a href="/field-dashboard.html">Field</a>
+        <a href="#" onclick="logout()" style="color:#fca5a5">Sign Out</a>
+    </nav>
+</header>
+
+<div class="wrap">
+    <h1>Field Inspection Records</h1>
+    <div class="sub">Real assessments captured from the field portal &middot; updated live from inspection_log</div>
+
+    <div class="kpis" id="kpis"></div>
+
+    <div class="toolbar">
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <input id="q" placeholder="Search school..." />
+            <select id="statusFilter"><option value="">All statuses</option></select>
+        </div>
+        <button class="btn" onclick="exportCSV()">Export CSV</button>
+    </div>
+
+    <div class="clay" style="overflow:auto">
+        <table>
+            <thead><tr>
+                <th>School</th><th>Constituency</th><th>Date</th><th>Inspector</th>
+                <th>Type</th><th>Status</th><th>Result</th><th>Score</th>
+            </tr></thead>
+            <tbody id="tbody"><tr><td colspan="8" class="empty">Loading…</td></tr></tbody>
+        </table>
+    </div>
+    <p class="sub" style="margin-top:12px" id="meta"></p>
+</div>
+
+<script>
+(async function () {
+    if (typeof requireAuthAsync === 'function') {
+        if (!(await requireAuthAsync(['management', 'field-agent']))) return;
+    } else if (!requireAuth(['management', 'field-agent'])) return;
+
+    var $ = function (id) { return document.getElementById(id); };
+    var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+    var API = window.KEDIS_API_BASE || '';
+
+    var displayName = (typeof getUserDisplayName === 'function' && getUserDisplayName()) || 'Officer';
+    var role = (typeof getUserRole === 'function' && getUserRole()) || '';
+    $('who').textContent = 'Signed in: ' + displayName + (role ? ' · ' + role : '');
+
+    var inspections = [];
+    var kv = { completed: ['Completed','#10B981'], planned: ['Planned','#3B82F6'], in_progress: ['In Progress','#F59E0B'], rescheduled: ['Rescheduled','#64748B'] };
+
+    function load() {
+        var qs = new URLSearchParams({ all: '1' });
+        fetch(API + '/api/inspections?' + qs.toString(), { credentials:'include', headers: window.kedisAuthHeaders ? window.kedisAuthHeaders() : {} })
+            .then(function (r) { if (!r.ok) throw new Error('API ' + r.status); return r.json(); })
+            .then(function (d) {
+                inspections = d.inspections || [];
+                render();
+            })
+            .catch(function (e) { $('tbody').innerHTML = '<tr><td colspan="8" class="empty">Failed to load: ' + esc(e.message) + '</td></tr>'; });
+    }
+
+    function renderKPIs(stats) {
+        var s = stats || {};
+        $('kpis').innerHTML =
+            kpi(s.total || 0, 'Total', 'blue') + kpi(s.completed || 0, 'Completed', 'good') +
+            kpi(s.pending || 0, 'In Progress', 'warn') + kpi(s.overdue || 0, 'Overdue', 'crit') +
+            kpi((s.passRate || 0) + '%', 'Pass Rate', 'good');
+    }
+    function kpi(v, l, c) { return '<div class="kpi clay"><div class="v ' + c + '">' + v + '</div><div class="l">' + l + '</div></div>'; }
+
+    function render() {
+        var qs = $('q').value.trim().toLowerCase();
+        var st = $('statusFilter').value;
+        var rows = inspections.filter(function (i) {
+            if (st && i.status !== st) return false;
+            if (qs && !String(i.schoolName || '').toLowerCase().includes(qs)) return false;
+            return true;
+        });
+        renderKPIs(aggregate(inspections));
+        $('rows').innerHTML = rows.length ? rows.map(rowHtml).join('') :
+            '<tr><td colspan="8" class="empty">No inspection records match.</td></tr>';
+        $('meta').textContent = rows.length + ' records shown · ' + inspections.length + ' total';
+    }
+
+    function aggregate(list) {
+        var stats = { total: list.length, completed: 0, pending: 0, overdue: 0, passRate: 0 };
+        var pass = 0, perf = 0;
+        list.forEach(function (i) {
+            if (i.status === 'completed') { stats.completed++; perf++; if (i.result === 'pass') pass++; }
+            else if (i.status === 'in_progress' || i.status === 'planned') { stats.pending++; if (i.scheduledAt && new Date(i.scheduledAt).getTime() < Date.now()) stats.overdue++; }
+        });
+        if (perf) stats.passRate = Math.round(pass / perf * 100);
+        return stats;
+    }
+
+    function rowHtml(i) {
+        var s = kv[i.status] || [i.status, '#64748B'];
+        var type = String(i.type || '').replace(/_/g, ' ');
+        return '<tr>' +
+            '<td><strong>' + esc(i.schoolName) + '</strong></td>' +
+            '<td style="color:#94a3b8">' + esc(i.constituency) + '</td>' +
+            '<td style="color:#94a3b8;font-family:monospace">' + esc(i.date) + '</td>' +
+            '<td>' + esc(i.inspector) + '</td>' +
+            '<td style="color:#64748b">' + esc(type) + '</td>' +
+            '<td><span class="pill" style="background:' + s[1] + '22;color:' + s[1] + '"><span class="metric" style="background:' + s[1] + '"></span>' + s[0] + '</span></td>' +
+            '<td class="p-results">' + (i.result ? esc(resLabel(i.result)) : '—') + '</td>' +
+            '<td class="' + scoreClass(i.score) + '" style="font-family:monospace;font-weight:600">' + (i.score != null ? i.score + '%' : '—') + '</td>' +
+            '</tr>';
+    }
+
+    function resLabel(r) { return { pass:'Pass', conditional:'Conditional', fail:'Fail', refer:'Refer' }[r] || r; }
+    function scoreClass(sc) { if (sc == null) return 'sub'; if (sc >= 70) return 'good'; if (sc >= 50) return 'warn'; return 'crit'; }
+
+    function exportCSV() {
+        if (!inspections.length) return;
+        var head = ['School','Constituency','Date','Inspector','Type','Status','Result','Score'];
+        var rows = inspections.map(function (i) {
+            return [i.schoolName, i.constituency, i.date, i.inspector, i.type, i.status, i.result || '', i.score != null ? i.score : ''];
+        });
+        var csv = [head.join(','), ...rows.map(function (r) { return r.map(function (v) { return /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : v; }).join(','); })].join('\n');
+        var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'kedis_inspections.csv'; a.click(); URL.revokeObjectURL(a.href);
+    }
+
+    $('q').addEventListener('input', render);
+    $('statusFilter').addEventListener('change', function () { render(); });
+
+    // Populate status filter options based on observed statuses.
+    (function () {
+        var opts = { completed:'Completed', planned:'Planned', in_progress:'In Progress', rescheduled:'Rescheduled' };
+        Object.keys(opts).forEach(function (k) {
+            var o = document.createElement('option'); o.value = k; o.textContent = opts[k]; $('statusFilter').appendChild(o);
+        });
+    })();
+
+    // Pre-fill the KPI row (blank) then load.
+    renderKPIs({});
+    load();
+})();
+</script>
+<script>
+    if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js').catch(function () {}); }
+</script>
+</body>
+</html>
