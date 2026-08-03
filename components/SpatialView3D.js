@@ -1,6 +1,6 @@
 /* KEDIS 3D spatial intelligence surface.
- * MapLibre GL JS + OpenFreeMap. Optimized for mobile/low-power devices while
- * retaining the AI map controller used by VIA.
+ * Mapbox GL JS + Mapbox styles (satellite-streets / dark vector). Optimized
+ * for mobile/low-power devices while retaining the AI map controller used by VIA.
  *
  * Accepts external props: mode, terrain, pitch, onPitchChange, onModeChange, onTerrainToggle
  * Internal UI controls removed — handled by floating panels in the immersive layout.
@@ -42,6 +42,35 @@ function haversineKm(lat1, lng1, lat2, lng2) {
     Math.sin(dLng / 2) ** 2;
   return 2 * R * Math.asin(Math.sqrt(a));
 }
+
+/* Camera altitude (metres) for the globe HUD — Mapbox GL JS has NO
+ * getCameraAltitude (that method is MapLibre-only), so derive it from Web
+ * Mercator geometry instead of trusting the engine:
+ *   metresPerPixel = 156543.03392 * cos(lat) / 2^zoom   (world circumference / 2^zoom)
+ *   camera altitude ≈ metresPerPixel * viewportHeight / cos(pitch)
+ * This is the same maths Mapbox uses internally for its globe altitude readout,
+ * so the HUD stays accurate after the engine swap. Returns null if the map is
+ * not ready rather than throwing. */
+function cameraAltitudeMeters(map) {
+  try {
+    const zoom = map.getZoom();
+    const lat = map.getCenter().lat * Math.PI / 180;
+    const mpp = 156543.03392 * Math.cos(lat) / Math.pow(2, zoom);
+    const vh = map.getContainer().clientHeight || 600;
+    const pitch = map.getPitch() * Math.PI / 180;
+    return mpp * vh / Math.max(Math.cos(pitch), 0.1);
+  } catch (_) { return null; }
+}
+
+/* Mapbox GL styles — token-gated via mapboxgl.accessToken (set by the
+ * SpatialView runtime loader / map-config.js). The aerial view IS Mapbox
+ * satellite imagery (with roads + labels); standard/terrain/globe share the
+ * dark vector style. Mapbox and OSM both project with Web Mercator
+ * (EPSG:3857), so school lat/lng markers align exactly with the new base. */
+const MAPBOX_STYLES = {
+  aerial: 'mapbox://styles/mapbox/satellite-streets-v12',
+  standard: 'mapbox://styles/mapbox/dark-v11',
+};
 
 // ── URL hash state (#z=zoom/lat/lng&mode=&s=) — shareable, back-button, refresh-proof ──
 function hashRead() {
@@ -90,10 +119,38 @@ function SpatialView3D({
   const [healthFilter, setHealthFilterState] = useState('all');
   const [selected, setSelected] = useState(null);
   const hlRef = useRef(new Set());
+  // WorldPop density choropleth — survives style swaps via the boot block below.
+  const populationRef = useRef(null);
+  const populationVisibleRef = useRef(true);
+  // Single source of truth for the choropleth layers (boot block + controller).
+  const addPopulationLayers = (map, fc) => {
+    const data = fc || { type: 'FeatureCollection', features: [] };
+    if (!map.getSource('kedis-population')) {
+      map.addSource('kedis-population', { type: 'geojson', data });
+      map.addLayer({
+        id: 'kedis-population-fill', type: 'fill', source: 'kedis-population',
+        paint: {
+          'fill-color': ['case', ['all', ['has', 'densityKm2'], ['>', ['coalesce', ['get', 'densityKm2'], 0], 0]],
+            ['interpolate', ['linear'], ['get', 'densityKm2'], 100, '#ffffcc', 300, '#fec44f', 700, '#fe9929', 1500, '#ec7014', 3000, '#cc4c02'], 'rgba(0,0,0,0)'],
+          'fill-opacity': 0.45,
+        },
+      });
+      map.addLayer({ id: 'kedis-population-line', type: 'line', source: 'kedis-population', paint: { 'line-color': '#FCD34D', 'line-width': 1, 'line-opacity': 0.55 } });
+      map.addLayer({
+        id: 'kedis-population-labels', type: 'symbol', source: 'kedis-population', minzoom: 9,
+        layout: { 'text-field': ['format', ['get', 'name'], {}, '\n', {}, ['concat', ['to-string', ['coalesce', ['get', 'densityKm2'], 0]], '/km²'], { 'font-scale': 0.6 }], 'text-size': 11, 'text-line-height': 1.2, 'text-allow-overlap': false },
+        paint: { 'text-color': '#FFFBEB', 'text-halo-color': '#0B1220', 'text-halo-width': 1.6 },
+      });
+    } else {
+      map.getSource('kedis-population').setData(data);
+    }
+    const vis = populationVisibleRef.current ? 'visible' : 'none';
+    ['kedis-population-fill', 'kedis-population-line', 'kedis-population-labels'].forEach(l => { if (map.getLayer(l)) map.setLayoutProperty(l, 'visibility', vis); });
+  };
 
   /* View + live-camera HUD state: which base view is active (aerial/standard/
    * terrain/globe) and the rAF-throttled zoom + real camera altitude (km,
-   * via MapLibre's getCameraAltitude — meters above the ellipsoid). */
+   * via cameraAltitudeMeters() — metres above the ellipsoid. */
   const [viewState, setViewState] = useState('aerial');
   const [cam, setCam] = useState({ zoom: null, altKm: null });
   const viewRef = useRef('aerial');
@@ -116,6 +173,14 @@ function SpatialView3D({
   const linesRef = useRef([]);
   const poisRef = useRef([]);
   const userDotRef = useRef(null);
+  // Monotonic marker id counter — ids must never be re-derived from array
+  // length, or removing a marker would let a new one reuse a freed id and
+  // removeMarker by id would delete two features at once.
+  const markerSeqRef = useRef(0);
+  // Mapillary coverage layer visibility (persists across Mapbox style swaps)
+  const mapillaryOnRef = useRef(false);
+  // Re-applies the KEDIS overlay stack after every setStyle (style.load)
+  const initOverlaysRef = useRef(null);
 
   // Use external props when provided, fall back to internal state
   const hasExternalControls = externalMode !== undefined || externalTerrain !== undefined || externalPitch !== undefined;
@@ -149,11 +214,10 @@ function SpatialView3D({
       mobile,
       lowPower: mobile || cores <= 4 || reducedMotion,
       duration: reducedMotion ? 1 : (mobile ? 600 : 1100),
-      /* Zoom ceiling: aerial imagery (Esri World Imagery) serves valid tiles up
-       * to z21 publicly and OpenFreeMap vector tops out at z20, so 21 is the
-       * deepest useful zoom on desktop; mobile caps at 20 to protect low-end
-       * GPUs. This takes the map from ~50 m (old z18–20) down to ~5 m ground
-       * resolution at z21 (≈ 3 m/px at Kericho's latitude). */
+      /* Zoom ceiling: Mapbox satellite + dark vector both serve valid tiles to
+       * z22, so 21 is the deepest useful zoom on desktop; mobile caps at 20 to
+       * protect low-end GPUs. This takes the map from ~50 m (old z18–20) down
+       * to ~5 m ground resolution at z21 (≈ 3 m/px at Kericho's latitude). */
       maxZoom: mobile ? 20 : 21,
     };
   }, []);
@@ -255,12 +319,12 @@ function SpatialView3D({
   useEffect(() => {
     if (!mapEl.current || mapRef.current) return;
 
-    // maplibre is injected asynchronously by the SpatialView runtime loader
+    // Mapbox GL JS is injected asynchronously by the SpatialView runtime loader
     // (SpatialView.js). If it hasn't arrived yet, wait for it instead of
     // bailing out forever — the effect re-runs via retryKey once it lands.
-    if (typeof window.maplibregl === 'undefined') {
+    if (typeof window.mapboxgl === 'undefined') {
       const wait = setInterval(() => {
-        if (typeof window.maplibregl !== 'undefined') {
+        if (typeof window.mapboxgl !== 'undefined') {
           clearInterval(wait);
           setRetryKey(k => k + 1);
         }
@@ -272,30 +336,29 @@ function SpatialView3D({
       return () => { clearInterval(wait); clearTimeout(bail); };
     }
 
-    const styleUrl = 'https://tiles.openfreemap.org/styles/dark';
-    const transformStyle = next => ({
-      ...next,
-      layers: (next.layers || []).map(layer => {
-        const icon = layer.layout && layer.layout['icon-image'];
-        const usesCircle11 = Array.isArray(icon)
-          ? JSON.stringify(icon).includes('circle-11')
-          : String(icon || '').includes('circle-11');
-        return usesCircle11
-          ? { ...layer, layout: { ...layer.layout, 'icon-image': '' } }
-          : layer;
-      }),
-    });
+    // Defensive: ensure the token is set even if the runtime loader raced us.
+    try { const cfg = window.KEDIS_MAP_CONFIG || {}; if (cfg.mapboxToken) window.mapboxgl.accessToken = cfg.mapboxToken; } catch (_) {}
 
     let active = true;
     // If the map hasn't loaded within 15s, surface an error state instead of an infinite skeleton
     const loadTimer = setTimeout(() => {
       if (active && !mapRef.current?.loaded()) setMapError('The map is taking too long to load. Check your connection and try again.');
     }, 15000);
-    const initMap = style => {
+
+    /* Re-usable KEDIS overlay stack (sprites, sources, layers, handlers).
+     * Runs on the first 'load' AND after every setStyle ('style.load'), because
+     * Mapbox GL replaces ALL sources/layers when the style changes. Everything
+     * here is idempotent: sources/layers are only created when absent, event
+     * handlers bind once, and every overlay's setData is re-pushed so live
+     * VIA markers/school data survive a view switch. */
+    const bootedRef = { once: false, handlers: false };
+
+    /* Creates the Mapbox GL map and wires the first-load hook. */
+    const boot = () => {
       if (!active || mapRef.current) return;
-      const map = new maplibregl.Map({
+      const map = new mapboxgl.Map({
         container: mapEl.current,
-        style,
+        style: MAPBOX_STYLES.aerial,
         center: [35.28, -0.37],
         zoom: 8.8,
         pitch: deviceProfile.mobile ? 48 : pitch,
@@ -307,24 +370,32 @@ function SpatialView3D({
         cooperativeGestures: false,
         fadeDuration: deviceProfile.lowPower ? 0 : 300,
       });
-      map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
-      map.addControl(new maplibregl.ScaleControl({ maxWidth: 120, unit: 'metric' }), 'bottom-left');
+      map.addControl(new mapboxgl.NavigationControl({ visualizePitch: true }), 'bottom-right');
+      map.addControl(new mapboxgl.ScaleControl({ maxWidth: 120, unit: 'metric' }), 'bottom-left');
 
-      // Suppress known harmless vector tile decoder warnings from OpenFreeMap tiles
+      // Suppress known harmless vector tile decoder warnings from third-party tiles
       map.on('error', e => {
         const msg = e?.error?.message || e?.message || '';
-        if (msg.includes('Unimplemented type') || msg.includes('Aborted')) return;
-        console.warn('[maplibre]', msg);
+        if (msg.includes('Unimplemented type') || msg.includes('Aborted') || msg.includes('not supported on globe')) return;
+        console.warn('[mapbox]', msg);
       });
 
       mapRef.current = map;
+      initOverlaysRef.current = initKedisOverlays;
+      map.on('load', () => initKedisOverlays(map));
+    };
 
-      const onLoad = () => {
-        // Default to mercator — the OpenFreeMap style is mercator-designed and renders
-        // reliably; aerial imagery is the default base (added below), and
-        // standard/terrain/globe are opt-in via setView('standard'|'terrain'|'globe').
-        try { map.setProjection({ type: 'mercator' }); } catch (_) {}
-        try { map.setFog(null); } catch (_) {}
+    /* Re-usable KEDIS overlay stack (sprites, sources, layers, handlers).
+     * Runs on the first 'load' AND after every setStyle ('style.load'), because
+     * Mapbox GL replaces ALL sources/layers when the style changes. Everything
+     * here is idempotent: sources/layers are only created when absent, event
+     * handlers bind once, and every overlay's setData is re-pushed so live
+     * VIA markers/school data survive a view switch. */
+    const initKedisOverlays = map => {
+      // Default to mercator — the satellite/dark styles are mercator-designed and
+      // render reliably; globe is opt-in via setView('globe').
+      try { map.setProjection({ type: 'mercator' }); } catch (_) {}
+      try { map.setFog(null); } catch (_) {}
 
         try {
           if (!map.hasImage('circle-11')) {
@@ -391,35 +462,36 @@ function SpatialView3D({
           });
         } catch (_) {}
 
-        /* AERIAL IMAGERY — default base map on login (Esri World Imagery).
-         * Added below the KEDIS overlay stack; setView('standard'|'terrain'|'globe')
-         * hides it to reveal the vector base, and the choice is persisted.
-         * NOTE: the dark vector base still loads underneath (needed for the
-         * standard/terrain/globe views) — a deliberate perf tradeoff so view
-         * switching stays instant. */
-        const aerialId = 'kedis-aerial-imagery';
+        /* MAPILLARY STREET-LEVEL IMAGERY COVERAGE — optional overlay, hidden
+         * until the operator or VIA toggles it (controller.setMapillary).
+         * mly1_public vector tiles expose: overview (z0-5 points), sequence
+         * (z6-14 lines) and image (z14 points) layers. The token is required
+         * as a query param on every tile request. */
         try {
-          if (!map.getSource('kedis-aerial')) {
-            map.addSource('kedis-aerial', {
-              type: 'raster',
-              tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
-              tileSize: 256,
-              // Esri serves World Imagery up to z23 (verified z21 publicly); the
-              // old maxzoom:19 made the aerial layer vanish right at the street
-              // level the operator needs — exactly the 'zoom fails at 10–50 m'
-              // bug. 21 keeps imagery beneath the pins at every reachable zoom.
-              maxzoom: 21,
-              attribution: 'Esri World Imagery'
+          const mlyToken = (window.KEDIS_MAP_CONFIG || {}).mapillaryToken || '';
+          if (mlyToken && !map.getSource('kedis-mapillary')) {
+            map.addSource('kedis-mapillary', {
+              type: 'vector',
+              tiles: [`https://tiles.mapillary.com/maps/vtp/mly1_public/2/{z}/{x}/{y}?access_token=${mlyToken}`],
+              minzoom: 0,
+              maxzoom: 14,
+              attribution: 'Mapillary'
             });
           }
-          if (!map.getLayer(aerialId)) {
-            map.addLayer({ id: aerialId, type: 'raster', source: 'kedis-aerial', paint: { 'raster-opacity': 0.95 } });
+          if (mlyToken && !map.getLayer('kedis-mapillary-seq')) {
+            map.addLayer({ id: 'kedis-mapillary-seq', type: 'line', source: 'kedis-mapillary', 'source-layer': 'sequence', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#F472B6', 'line-width': 2, 'line-opacity': 0.5, 'line-dasharray': [1, 2] } });
           }
+          if (mlyToken && !map.getLayer('kedis-mapillary-img')) {
+            map.addLayer({ id: 'kedis-mapillary-img', type: 'circle', source: 'kedis-mapillary', 'source-layer': 'image', minzoom: 14, maxzoom: 14, paint: { 'circle-color': '#F472B6', 'circle-radius': 3.5, 'circle-opacity': 0.85, 'circle-stroke-color': '#0B1220', 'circle-stroke-width': 1 } });
+          }
+          if (map.getLayer('kedis-mapillary-seq')) map.setLayoutProperty('kedis-mapillary-seq', 'visibility', mapillaryOnRef.current ? 'visible' : 'none');
+          if (map.getLayer('kedis-mapillary-img')) map.setLayoutProperty('kedis-mapillary-img', 'visibility', mapillaryOnRef.current ? 'visible' : 'none');
         } catch (_) {}
 
-        // Aerial is ALWAYS the boot view — the requested login default. Switching
-        // to standard/terrain/globe happens live via VIA or the command bar and
-        // is never persisted, so every login lands on the same accurate region.
+        // Aerial is ALWAYS the boot view — the requested login default. The
+        // aerial base IS the Mapbox satellite style (no raster overlay needed).
+        // Switching to standard/terrain/globe happens live via VIA or the
+        // command bar and is persisted so the operator's choice sticks.
 
         map.addSource('kedis-schools', { type: 'geojson', data: schoolGeoJSON, cluster: true, clusterMaxZoom: deviceProfile.mobile ? 12 : 13, clusterRadius: deviceProfile.mobile ? 56 : 48, promoteId: 'id', clusterProperties: { critical: ['+', ['case', ['==', ['get','health'], 'critical'], 1, 0]] } });
         map.addSource('kedis-columns', { type: 'geojson', data: columnGeoJSON, promoteId: 'id' });
@@ -473,7 +545,10 @@ function SpatialView3D({
 
         try {
           // VIA overlay sprites: blue VIA markers, violet POI pins, user-location dot
-          const viaPins = { 'pin-via': '#3B82F6', 'pin-poi': '#8B5CF6' };
+          /* VIA marker palette: blue (default), violet (POIs), plus red/amber/
+           * green so VIA can colour-code landmarks by purpose (e.g. red for a
+           * problem site, green for an approved one). */
+          const viaPins = { 'pin-via': '#3B82F6', 'pin-poi': '#8B5CF6', 'pin-red': '#EF4444', 'pin-amber': '#F59E0B', 'pin-green': '#10B981' };
           Object.keys(viaPins).forEach(imgName => {
             if (map.hasImage(imgName)) return;
             const c = document.createElement('canvas');
@@ -507,15 +582,20 @@ function SpatialView3D({
         map.addSource('kedis-via-pois', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
         map.addSource('kedis-via-user', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
 
-        map.addLayer({ id: 'kedis-via-lines', type: 'line', source: 'kedis-via-lines', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': ['coalesce',['get','color'],'#22D3EE'], 'line-width': ['case',['==',['get','type'],'route'],4.5,3], 'line-opacity': ['case',['==',['get','type'],'route'],0.95,0.85], 'line-dasharray': ['case',['==',['get','type'],'route'],['literal',[1,0]],['literal',[4,3]]] } });
+        map.addLayer({ id: 'kedis-via-lines', type: 'line', source: 'kedis-via-lines', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': ['coalesce',['get','color'],'#22D3EE'], 'line-width': ['case',['==',['get','type'],'route'],4.5,['==',['get','type'],'draw'],3.5,3], 'line-opacity': ['case',['==',['get','type'],'route'],0.95,['==',['get','type'],'draw'],0.9,0.85], 'line-dasharray': ['case',['==',['get','type'],'route'],['literal',[1,0]],['==',['get','type'],'draw'],['literal',[1,0]],['literal',[4,3]]] } });
         map.addLayer({ id: 'kedis-via-line-labels', type: 'symbol', source: 'kedis-via-lines', filter: ['has','label'], layout: { 'text-field': ['get','label'], 'text-size': 11, 'text-offset': [0, -1.2], 'text-anchor': 'top', 'text-max-width': 14, 'text-allow-overlap': true }, paint: { 'text-color': '#A5F3FC', 'text-halo-color': '#0B1220', 'text-halo-width': 1.5 } });
-        map.addLayer({ id: 'kedis-via-markers', type: 'symbol', source: 'kedis-via-markers', layout: { 'icon-image': ['case',['==',['get','kind'],'poi'],'pin-poi','pin-via'], 'icon-size': ['interpolate',['linear'],['zoom'],7,0.3,11,0.42,15,0.5], 'icon-anchor': 'bottom', 'icon-allow-overlap': true } });
+        map.addLayer({ id: 'kedis-via-markers', type: 'symbol', source: 'kedis-via-markers', layout: { 'icon-image': ['case',['==',['get','kind'],'poi'],'pin-poi',['==',['get','color'],'red'],'pin-red',['==',['get','color'],'amber'],'pin-amber',['==',['get','color'],'green'],'pin-green',['==',['get','color'],'violet'],'pin-poi','pin-via'], 'icon-size': ['interpolate',['linear'],['zoom'],7,0.3,11,0.42,15,0.5], 'icon-anchor': 'bottom', 'icon-allow-overlap': true } });
         map.addLayer({ id: 'kedis-via-marker-labels', type: 'symbol', source: 'kedis-via-markers', filter: ['has','label'], layout: { 'text-field': ['get','label'], 'text-size': 10, 'text-offset': [0, 1.4], 'text-anchor': 'top', 'text-max-width': 12, 'text-allow-overlap': true }, paint: { 'text-color': '#DBEAFE', 'text-halo-color': '#0B1220', 'text-halo-width': 1.2 } });
         map.addLayer({ id: 'kedis-via-pois', type: 'symbol', source: 'kedis-via-pois', layout: { 'icon-image': 'pin-poi', 'icon-size': ['interpolate',['linear'],['zoom'],7,0.26,11,0.36,15,0.44], 'icon-anchor': 'bottom', 'icon-allow-overlap': true } });
         map.addLayer({ id: 'kedis-via-poi-labels', type: 'symbol', source: 'kedis-via-pois', filter: ['has','name'], layout: { 'text-field': ['get','name'], 'text-size': 9.5, 'text-offset': [0, 1.2], 'text-anchor': 'top', 'text-max-width': 12, 'text-allow-overlap': false }, paint: { 'text-color': '#EDE9FE', 'text-halo-color': '#0B1220', 'text-halo-width': 1.1 } });
         map.addLayer({ id: 'kedis-via-user-halo', type: 'circle', source: 'kedis-via-user', paint: { 'circle-color': '#3B82F6', 'circle-opacity': 0.22, 'circle-radius': 18 } });
         map.addLayer({ id: 'kedis-via-user-dot', type: 'symbol', source: 'kedis-via-user', layout: { 'icon-image': 'dot-user', 'icon-size': 0.9, 'icon-anchor': 'center' } });
 
+        /* WORLDPOP POPULATION DENSITY CHOROPLETH — re-added on every style.load
+         * so the heatmap survives view switches (aerial/globe/terrain). */
+        if (populationRef.current) addPopulationLayers(map, populationRef.current);
+
+        if (!bootedRef.handlers) {
         map.on('click', 'kedis-clusters', e => {
           const features = map.queryRenderedFeatures(e.point, { layers: ['kedis-clusters'] });
           const clusterId = features[0]?.properties?.cluster_id;
@@ -577,17 +657,50 @@ function SpatialView3D({
           }
         }
 
-        setReady(true);
-        requestAnimationFrame(() => map.resize());
-      };
-      map.on('load', onLoad);
-    };
+        } // end once-guard: bootedRef.handlers
 
-    fetch(styleUrl, { cache: 'force-cache' })
-      .then(r => { if (!r.ok) throw new Error('style ' + r.status); return r.json(); })
-      .then(transformStyle)
-      .then(initMap)
-      .catch(() => initMap(styleUrl));
+        /* Re-push every overlay's data — after setStyle the sources are brand
+         * new, so live data (schools, columns, constituencies, VIA markers,
+         * lines, POIs, user dot) must be written again or the map goes blank. */
+        try {
+          const sS = map.getSource('kedis-schools'); if (sS) sS.setData(schoolGeoJSON);
+          const cS = map.getSource('kedis-columns'); if (cS) cS.setData(columnGeoJSON);
+          const tS = map.getSource('kedis-constituencies'); if (tS) tS.setData(constituencyGeoJSON);
+          const mS = map.getSource('kedis-via-markers'); if (mS) mS.setData({ type: 'FeatureCollection', features: markersRef.current });
+          const lS = map.getSource('kedis-via-lines'); if (lS) lS.setData({ type: 'FeatureCollection', features: linesRef.current });
+          const pS = map.getSource('kedis-via-pois'); if (pS) pS.setData({ type: 'FeatureCollection', features: poisRef.current });
+          const uS = map.getSource('kedis-via-user'); if (uS) uS.setData({ type: 'FeatureCollection', features: userDotRef.current ? [{ type: 'Feature', geometry: { type: 'Point', coordinates: [userDotRef.current.lng, userDotRef.current.lat] }, properties: { accuracy: userDotRef.current.accuracy } }] : [] });
+        } catch (_) {}
+
+        /* Columns are a standard/terrain/globe feature — hidden on the flat
+         * aerial (satellite) view where they fight the imagery. */
+        if (map.getLayer('kedis-columns')) {
+          const showColumns = viewRef.current !== 'aerial' && modeRef.current !== 'off';
+          map.setLayoutProperty('kedis-columns', 'visibility', showColumns ? 'visible' : 'none');
+        }
+
+        /* Terrain DEM re-applied after every style swap. Uses Mapbox
+         * terrain-rgb elevation tiles, token-gated like the basemap. */
+        try {
+          if (terrain) {
+            if (!map.getSource('terrain-dem')) {
+              map.addSource('terrain-dem', { type: 'raster-dem', url: 'mapbox://mapbox.terrain-rgb', tileSize: 256, maxzoom: 14 });
+            }
+            map.setTerrain({ source: 'terrain-dem', exaggeration: 1.2 });
+          } else {
+            map.setTerrain(null);
+          }
+        } catch (_) {}
+
+        if (!bootedRef.once) {
+          bootedRef.once = true;
+          setReady(true);
+          requestAnimationFrame(() => map.resize());
+        }
+      };
+
+    // Boot directly into the Mapbox satellite view — the operator's default.
+    boot();
 
     return () => { active = false; clearTimeout(loadTimer); const m = mapRef.current; if (m) { delete window.kedisMapController; delete window.godseyeMapController; m.remove(); } mapRef.current = null; };
   }, [retryKey]);
@@ -625,10 +738,9 @@ function SpatialView3D({
         if (!map.getSource('terrain-dem')) {
           map.addSource('terrain-dem', {
             type: 'raster-dem',
-            tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
-            encoding: 'terrarium',
+            url: 'mapbox://mapbox.terrain-rgb',
             tileSize: 256,
-            maxzoom: 15
+            maxzoom: 14
           });
         }
         map.setTerrain({ source: 'terrain-dem', exaggeration: 1.2 });
@@ -655,7 +767,7 @@ function SpatialView3D({
     const update = () => {
       raf = 0;
       let altKm = null;
-      try { if (typeof map.getCameraAltitude === 'function') altKm = map.getCameraAltitude() / 1000; } catch (_) {}
+      try { altKm = cameraAltitudeMeters(map) / 1000; } catch (_) {}
       setCam({ zoom: map.getZoom(), altKm });
     };
     const onMove = () => { if (!raf) raf = requestAnimationFrame(update); };
@@ -681,45 +793,42 @@ function SpatialView3D({
     const controller = {
       flyTo: ({ lat, lng, zoom = 13, pitch: p = 58, bearing = -12 }) => { map.flyTo({ center: [Number(lng), Number(lat)], zoom: Math.min(Number(zoom), deviceProfile.maxZoom), pitch: Math.min(Number(p), deviceProfile.mobile ? 72 : 80), bearing, duration: deviceProfile.duration, essential: true }); return { ok:true }; },
       setView: name => {
-        const v = String(name || '').toLowerCase();
-        const aerialId = 'kedis-aerial-imagery';
+        const v = String(name || '').toLowerCase() === 'satellite' ? 'aerial' : String(name || '').toLowerCase();
         viewRef.current = ['aerial','globe','standard','terrain'].includes(v) ? v : 'aerial';
         setViewState(viewRef.current);
         /* Persist the operator's explicitly chosen base view across sessions.
-         * Aerial stays the boot default only when nothing was ever saved. */
+         * Aerial (Mapbox satellite) stays the boot default only when nothing
+         * was ever saved. */
         try { localStorage.setItem('kedis-map-view', viewRef.current); } catch (_) {}
         try {
-          /* Aerial: Esri World Imagery raster below the KEDIS overlay stack */
+          /* Mapbox GL replaces the WHOLE style (all sources + layers) on
+           * setStyle, so the KEDIS overlay stack is re-applied on 'style.load'
+           * via initOverlaysRef. The aerial view IS the Mapbox satellite
+           * style — no extra raster overlay layer is needed anymore. */
+          const switchStyle = (styleUrl, after) => {
+            map.setStyle(styleUrl);
+            map.once('style.load', () => {
+              initOverlaysRef.current?.(map);
+              after?.();
+            });
+          };
           if (v === 'aerial') {
-            if (!map.getSource('kedis-aerial')) {
-              map.addSource('kedis-aerial', {
-                type: 'raster',
-                tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
-                tileSize: 256,
-                maxzoom: 21, // deep-zoom aerial — see boot source note above
-                attribution: 'Esri World Imagery'
-              });
-            }
-            const before = map.getLayer('kedis-constituency-fill') ? 'kedis-constituency-fill' : undefined;
-            if (!map.getLayer(aerialId)) {
-              map.addLayer({ id: aerialId, type: 'raster', source: 'kedis-aerial', paint: { 'raster-opacity': 0.92 } }, before);
-            } else {
-              map.setLayoutProperty(aerialId, 'visibility', 'visible');
-            }
-            try { map.setProjection({ type: 'mercator' }); } catch (_) {}
-            try { map.setTerrain(null); } catch (_) {}
+            switchStyle(MAPBOX_STYLES.aerial, () => {
+              try { map.setProjection({ type: 'mercator' }); } catch (_) {}
+              try { map.setTerrain(null); } catch (_) {}
+            });
             return { ok: true, view: 'aerial' };
           }
-          /* All non-aerial views hide the imagery layer */
-          if (map.getLayer(aerialId)) map.setLayoutProperty(aerialId, 'visibility', 'none');
           if (v === 'globe') {
             if (deviceProfile.mobile) return { ok: true, view: 'globe', note: 'mercator on mobile' };
-            try { map.setProjection({ type: 'globe' }); } catch (_) {}
-            try { map.setTerrain(null); } catch (_) {}
-            /* The 3D globe ALWAYS opens from a ~3000 km vantage (≈ zoom 3.8 at
-             * pitch 55° — Earth's radius 6371 km fills the frame with clear
-             * curvature, centered on Kericho), then the operator zooms in. */
-            map.flyTo({ zoom: 3.8, pitch: 55, duration: Math.round(deviceProfile.duration * 1.6), essential: true });
+            switchStyle(MAPBOX_STYLES.standard, () => {
+              try { map.setProjection({ type: 'globe' }); } catch (_) {}
+              try { map.setTerrain(null); } catch (_) {}
+              /* The 3D globe ALWAYS opens from a ~3000 km vantage (≈ zoom 3.8
+               * at pitch 55° — Earth's radius 6371 km fills the frame with
+               * clear curvature, centered on Kericho), then the operator zooms in. */
+              map.flyTo({ zoom: 3.8, pitch: 55, duration: Math.round(deviceProfile.duration * 1.6), essential: true });
+            });
             return { ok: true, view: 'globe', altitudeKm: 3000 };
           }
           /* Leaving the globe vantage for a flat view: return to the county
@@ -729,22 +838,20 @@ function SpatialView3D({
             map.easeTo({ zoom: 8.8, pitch: deviceProfile.mobile ? 48 : 58, duration: deviceProfile.duration });
           }
           if (v === 'standard') {
-            try { map.setProjection({ type: 'mercator' }); } catch (_) {}
-            try { map.setTerrain(null); } catch (_) {}
+            switchStyle(MAPBOX_STYLES.standard, () => {
+              try { map.setProjection({ type: 'mercator' }); } catch (_) {}
+              try { map.setTerrain(null); } catch (_) {}
+            });
             return { ok: true, view: 'standard' };
           }
           if (v === 'terrain') {
-            try { map.setProjection({ type: 'mercator' }); } catch (_) {}
-            if (!map.getSource('terrain-dem')) {
-              map.addSource('terrain-dem', {
-                type: 'raster-dem',
-                tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
-                encoding: 'terrarium',
-                tileSize: 256,
-                maxzoom: 15
-              });
-            }
-            map.setTerrain({ source: 'terrain-dem', exaggeration: 1.2 });
+            switchStyle(MAPBOX_STYLES.standard, () => {
+              try { map.setProjection({ type: 'mercator' }); } catch (_) {}
+              if (!map.getSource('terrain-dem')) {
+                map.addSource('terrain-dem', { type: 'raster-dem', url: 'mapbox://mapbox.terrain-rgb', tileSize: 256, maxzoom: 14 });
+              }
+              map.setTerrain({ source: 'terrain-dem', exaggeration: 1.2 });
+            });
             return { ok: true, view: 'terrain' };
           }
           return { ok: false, reason: `Unknown view: ${name}` };
@@ -813,15 +920,16 @@ function SpatialView3D({
         return { ok:true };
       },
       /* ── VIA markers ── */
-      addMarker: ({ lat, lng, label = '', kind = 'marker' }) => {
+      addMarker: ({ lat, lng, label = '', kind = 'marker', color = '' }) => {
         const latN = Number(lat), lngN = Number(lng);
         if (!Number.isFinite(latN) || !Number.isFinite(lngN)) return { ok:false, reason:'Invalid coordinates' };
         const src = map.getSource('kedis-via-markers');
         if (!src) return { ok:false, reason:'Map not ready' };
-        const id = 'm' + (markersRef.current.length + 1);
-        markersRef.current.push({ type:'Feature', id, geometry:{ type:'Point', coordinates:[lngN, latN] }, properties:{ id, label:String(label || ''), kind:String(kind || 'marker') } });
+        const c = ['red','amber','green','violet','blue'].includes(String(color || '').toLowerCase()) ? String(color).toLowerCase() : '';
+        const id = 'm' + (++markerSeqRef.current);
+        markersRef.current.push({ type:'Feature', id, geometry:{ type:'Point', coordinates:[lngN, latN] }, properties:{ id, label:String(label || ''), kind:String(kind || 'marker'), color:c } });
         src.setData({ type:'FeatureCollection', features:markersRef.current });
-        return { ok:true, marker:{ id, lat:latN, lng:lngN, label:String(label || '') } };
+        return { ok:true, marker:{ id, lat:latN, lng:lngN, label:String(label || ''), color:c || 'blue' } };
       },
       clearMarkers: () => {
         markersRef.current = [];
@@ -829,14 +937,31 @@ function SpatialView3D({
         if (src) src.setData({ type:'FeatureCollection', features:[] });
         return { ok:true };
       },
+      removeMarker: (idOrLabel) => {
+        const src = map.getSource('kedis-via-markers');
+        if (!src) return { ok:false, reason:'Map not ready' };
+        const q = String(idOrLabel || '').trim().toLowerCase();
+        if (!q) return { ok:false, reason:'Provide a marker id or label' };
+        const before = markersRef.current.length;
+        markersRef.current = markersRef.current.filter(f => String(f.id || '').toLowerCase() !== q && String(f.properties?.label || '').toLowerCase() !== q);
+        const removed = before - markersRef.current.length;
+        src.setData({ type:'FeatureCollection', features:markersRef.current });
+        if (!removed) return { ok:false, reason:'No marker found with that id or label' };
+        return { ok:true, removed, remaining: markersRef.current.length };
+      },
       /* ── VIA lines & distance ── */
       drawLine: (points, opts = {}) => {
         const src = map.getSource('kedis-via-lines');
         if (!src) return { ok:false, reason:'Map not ready' };
         const coords = (points || []).filter(p => Number.isFinite(Number(p?.lat)) && Number.isFinite(Number(p?.lng))).map(p => [Number(p.lng), Number(p.lat)]);
         if (coords.length < 2) return { ok:false, reason:'Need at least two points' };
-        const id = 'L' + Date.now();
-        linesRef.current.push({ type:'Feature', id, geometry:{ type:'LineString', coordinates:coords }, properties:{ type: opts.type || 'measure', label: String(opts.label || ''), color: String(opts.color || '') } });
+        /* Line colors are whitelisted names (or a raw hex) so the paint
+         * expression never receives an invalid color string from the model. */
+        const LINE_COLORS = { blue:'#3B82F6', cyan:'#22D3EE', red:'#EF4444', amber:'#F59E0B', green:'#10B981', violet:'#8B5CF6' };
+        const rawColor = String(opts.color || '').trim();
+        const color = LINE_COLORS[rawColor.toLowerCase()] || (/^#[0-9a-f]{3,8}$/i.test(rawColor) ? rawColor : '');
+        const id = 'L' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+        linesRef.current.push({ type:'Feature', id, geometry:{ type:'LineString', coordinates:coords }, properties:{ type: opts.type || 'measure', label: String(opts.label || ''), color } });
         src.setData({ type:'FeatureCollection', features:linesRef.current });
         return { ok:true, lineId:id, points:coords.length };
       },
@@ -845,6 +970,18 @@ function SpatialView3D({
         const src = map.getSource('kedis-via-lines');
         if (src) src.setData({ type:'FeatureCollection', features:[] });
         return { ok:true };
+      },
+      removeLine: (idOrLabel) => {
+        const src = map.getSource('kedis-via-lines');
+        if (!src) return { ok:false, reason:'Map not ready' };
+        const q = String(idOrLabel || '').trim().toLowerCase();
+        if (!q) return { ok:false, reason:'Provide a line id or label' };
+        const before = linesRef.current.length;
+        linesRef.current = linesRef.current.filter(f => String(f.id || '').toLowerCase() !== q && String(f.properties?.label || '').toLowerCase() !== q);
+        const removed = before - linesRef.current.length;
+        src.setData({ type:'FeatureCollection', features:linesRef.current });
+        if (!removed) return { ok:false, reason:'No line found with that id or label' };
+        return { ok:true, removed, remaining: linesRef.current.length };
       },
       measureDistance: (from, to) => {
         const a = { lat:Number(from?.lat), lng:Number(from?.lng) }, b = { lat:Number(to?.lat), lng:Number(to?.lng) };
@@ -890,16 +1027,51 @@ function SpatialView3D({
         }
         return { ok:true, count:features.length };
       },
+      /* ── WorldPop population density choropleth ── */
+      loadPopulationLayer: (fc, opts = {}) => {
+        const data = fc || { type: 'FeatureCollection', features: [] };
+        populationRef.current = data;
+        populationVisibleRef.current = true;
+        addPopulationLayers(map, data);
+        if (opts.fit && data.features?.length) {
+          let minLng = Infinity, minLat = Infinity, maxLng = -Infinity, maxLat = -Infinity;
+          for (const f of data.features) {
+            const walk = c => {
+              if (typeof c[0] === 'number') { minLng = Math.min(minLng, c[0]); maxLng = Math.max(maxLng, c[0]); minLat = Math.min(minLat, c[1]); maxLat = Math.max(maxLat, c[1]); }
+              else c.forEach(walk);
+            };
+            if (f.geometry?.coordinates) walk(f.geometry.coordinates);
+          }
+          if (Number.isFinite(minLat)) map.fitBounds([[minLng, minLat], [maxLng, maxLat]], { padding: 70, maxZoom: 11, duration: deviceProfile.duration });
+        }
+        return { ok: true, count: data.features?.length || 0, visible: true };
+      },
+      togglePopulationLayer: (on) => {
+        populationVisibleRef.current = !!on;
+        const vis = populationVisibleRef.current ? 'visible' : 'none';
+        ['kedis-population-fill', 'kedis-population-line', 'kedis-population-labels'].forEach(l => { if (map.getLayer(l)) map.setLayoutProperty(l, 'visibility', vis); });
+        return { ok: true, visible: populationVisibleRef.current, loaded: !!map.getSource('kedis-population') };
+      },
       clearPois: () => {
         poisRef.current = [];
         const src = map.getSource('kedis-via-pois');
         if (src) src.setData({ type:'FeatureCollection', features:[] });
         return { ok:true };
       },
+      /* ── Mapillary street-level imagery coverage ── */
+      setMapillary: (on) => {
+        const show = !!on;
+        mapillaryOnRef.current = show;
+        try {
+          if (map.getLayer('kedis-mapillary-seq')) map.setLayoutProperty('kedis-mapillary-seq', 'visibility', show ? 'visible' : 'none');
+          if (map.getLayer('kedis-mapillary-img')) map.setLayoutProperty('kedis-mapillary-img', 'visibility', show ? 'visible' : 'none');
+        } catch (_) {}
+        return { ok: true, on: show };
+      },
       getState: () => {
         const [clng, clat] = map.getCenter().toArray();
         let altitudeKm = null;
-        try { if (typeof map.getCameraAltitude === 'function') altitudeKm = Number((map.getCameraAltitude() / 1000).toFixed(2)); } catch (_) {}
+        try { altitudeKm = Number((cameraAltitudeMeters(map) / 1000).toFixed(2)); } catch (_) {}
         return {
           center:{ lat:Number(clat.toFixed(5)), lng:Number(clng.toFixed(5)) },
           zoom:Number(map.getZoom().toFixed(2)),
@@ -1033,7 +1205,7 @@ function SpatialView3D({
       </div>
     </>}
     {/* Attribution — subtle, bottom-right */}
-    <div className="absolute bottom-3 right-3 z-10 bg-slate-950/60 backdrop-blur-2xl border border-white/10 rounded-lg px-2.5 py-1.5 text-[9px] text-text-tertiary hidden sm:block pointer-events-auto">Esri World Imagery · OpenFreeMap · OpenStreetMap · MapLibre</div>
+    <div className="absolute bottom-3 right-3 z-10 bg-slate-950/60 backdrop-blur-2xl border border-white/10 rounded-lg px-2.5 py-1.5 text-[9px] text-text-tertiary hidden sm:block pointer-events-auto">Mapbox Satellite · Mapbox Streets · Mapillary</div>
   </div>;
 }
 

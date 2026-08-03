@@ -1,31 +1,27 @@
 /**
- * KEDIS — Service Worker v20260803b
+ * KEDIS — Service Worker v20260803c
  *
  * Cache-first for static assets, network-first for API/navigation.
  * The management shell receives the lightweight sound runtime without
  * changing its large inline dashboard bundle.
  */
 
-const CACHE_NAME = 'kedis-v20260803b';
+const CACHE_NAME = 'kedis-v20260803f';
 
-// Map CDN assets for the mobile dashboard's 2D map (Leaflet + markercluster)
-// — precached so the map works offline after first install (unpkg primary,
-// jsDelivr fallback).
-const LEAFLET_CDN_URLS = [
-  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
-  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
-  'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css',
-  'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js',
-  'https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css',
-  'https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js',
-  'https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.css',
-  'https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js',
+// Map engine CDN assets (Mapbox GL JS) — precached so every map surface loads
+// offline after first install (unpkg primary, jsDelivr fallback).
+const MAPBOX_CDN_URLS = [
+  'https://unpkg.com/mapbox-gl@3.7.0/dist/mapbox-gl.css',
+  'https://unpkg.com/mapbox-gl@3.7.0/dist/mapbox-gl.js',
+  'https://cdn.jsdelivr.net/npm/mapbox-gl@3.7.0/dist/mapbox-gl.css',
+  'https://cdn.jsdelivr.net/npm/mapbox-gl@3.7.0/dist/mapbox-gl.js',
 ];
 
-// Basemap tiles (CartoDB dark) are runtime-cached in their own bounded cache so
-// previously viewed areas render offline. Tiles are immutable per URL, so a
-// cache-first read is safe. The cap keeps storage in check on phones.
-const TILE_CACHE_NAME = 'kedis-tiles-v1';
+// Basemap tiles (Mapbox vector styles + Mapillary street-imagery coverage) are
+// runtime-cached in their own bounded cache so previously viewed areas render
+// offline. Tiles are immutable per URL, so cache-first reads are safe. The cap
+// keeps storage in check on phones.
+const TILE_CACHE_NAME = 'kedis-tiles-v2';
 const TILE_MAX = 1500;
 
 const PRECACHE_URLS = [
@@ -34,7 +30,7 @@ const PRECACHE_URLS = [
   '/login.html',
   '/dashboard.html',
   '/mobile.html',
-  ...LEAFLET_CDN_URLS,
+  ...MAPBOX_CDN_URLS,
   '/school.html',
   '/field-dashboard.html',
   '/management-cyberpunk.html',
@@ -104,15 +100,18 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Cross-origin CDN assets (Leaflet for the mobile map) are precached and served
-  // cache-first so the map loads offline. Basemap tiles are runtime-cached in a
-  // bounded cache so previously viewed areas work offline too. Everything else
-  // third-party passes through untouched.
+  // Cross-origin CDN assets (Mapbox GL JS engine) are precached and served
+  // cache-first so every map loads offline. Basemap + Mapillary tiles are
+  // runtime-cached in a bounded cache so previously viewed areas work offline.
+  // Everything else third-party passes through untouched.
   if (url.origin !== self.location.origin) {
-    if (LEAFLET_CDN_URLS.includes(url.href)) {
+    if (MAPBOX_CDN_URLS.includes(url.href)) {
       event.respondWith(cacheFirst(event.request));
-    } else if (url.hostname.endsWith('.basemaps.cartocdn.com')) {
-      // Leaflet requests tiles from {s}.basemaps.cartocdn.com (subdomains a-d)
+    } else if (url.hostname === 'api.mapbox.com' || url.hostname.endsWith('.mapbox.com')) {
+      // Mapbox vector tiles / style JSON / glyphs / sprites
+      event.respondWith(tileFirst(event.request));
+    } else if (url.hostname === 'tiles.mapillary.com') {
+      // Mapillary street-imagery coverage tiles (mly1_public vector tiles)
       event.respondWith(tileFirst(event.request));
     }
     return;

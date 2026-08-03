@@ -238,10 +238,13 @@ function MapToolbar({
   );
 }
 
-/* ── Fallback basemap definitions (used when basemaps prop not passed) ── */
+/* ── Fallback basemap definitions (used when basemaps prop not passed) ──
+ * Mapbox GL styles — resolved via mapboxgl.accessToken (set by map-config.js).
+ * This toolbar is not currently wired into a live page; keep the entries
+ * Mapbox-native so any future mount renders through the Mapbox engine. */
 var BASEMAPS_FALLBACK = {
-  dark:      { url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',        label: 'Dark' },
-  satellite: { url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', label: 'Satellite' },
-  light:     { url: 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',       label: 'Light' },
-  terrain:   { url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',                  label: 'Terrain' },
+  dark:      { url: 'mapbox://styles/mapbox/dark-v11', label: 'Dark' },
+  satellite: { url: 'mapbox://styles/mapbox/satellite-v9', label: 'Satellite' },
+  light:     { url: 'mapbox://styles/mapbox/light-v11', label: 'Light' },
+  terrain:   { url: 'mapbox://styles/mapbox/outdoors-v12', label: 'Terrain' },
 };

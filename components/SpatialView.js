@@ -1,12 +1,12 @@
 /* Runtime loader for KEDIS spatial intelligence and VIA.
  * Components are PREBUILT into dist/kedis-*.js by scripts/build-js.mjs (esbuild).
- * This bridge only ensures MapLibre is loaded before the map mounts.
+ * This bridge only ensures Mapbox GL JS is loaded before the map mounts.
  */
 (function () {
   if (window.kedisComponentsReady) return;
 
   window.SpatialView = function SpatialViewBridge(props) {
-    const [loaded, setLoaded] = React.useState(Boolean(window.SpatialView3D && window.maplibregl));
+    const [loaded, setLoaded] = React.useState(Boolean(window.SpatialView3D && window.mapboxgl));
     React.useEffect(() => { window.kedisComponentsReady?.then(() => setLoaded(true)).catch(() => {}); }, []);
     return loaded && window.SpatialView3D
       ? React.createElement(window.SpatialView3D, props)
@@ -29,27 +29,38 @@
     document.head.appendChild(script);
   });
 
-  const loadMapLibre = async () => {
-    if (!document.querySelector('link[data-kedis-maplibre-css]')) {
+  const loadMapbox = async () => {
+    if (!document.querySelector('link[data-kedis-mapbox-css]')) {
       const link = document.createElement('link');
       link.rel = 'stylesheet';
-      link.href = 'https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css';
-      link.dataset.kedisMaplibreCss = '1';
+      link.href = 'https://unpkg.com/mapbox-gl@3.7.0/dist/mapbox-gl.css';
+      link.dataset.kedisMapboxCss = '1';
       document.head.appendChild(link);
     }
-    if (window.maplibregl) return;
+    if (window.mapboxgl) {
+      setMapboxToken();
+      return;
+    }
     try {
-      await loadScript('https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js');
+      await loadScript('https://unpkg.com/mapbox-gl@3.7.0/dist/mapbox-gl.js');
     } catch (err) {
       // Fall back to jsDelivr if unpkg is slow or blocked (ISP throttling etc.)
-      await loadScript('https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.0/dist/maplibre-gl.js');
+      await loadScript('https://cdn.jsdelivr.net/npm/mapbox-gl@3.7.0/dist/mapbox-gl.js');
     }
+    setMapboxToken();
+  };
+
+  const setMapboxToken = () => {
+    try {
+      const cfg = window.KEDIS_MAP_CONFIG || {};
+      if (cfg.mapboxToken) window.mapboxgl.accessToken = cfg.mapboxToken;
+    } catch (_) {}
   };
 
   // No runtime Babel: SpatialView3D + VIAImpl are registered as globals by the
-  // prebuilt bundle itself. We only wait for MapLibre, then let the UI mount.
+  // prebuilt bundle itself. We only wait for Mapbox GL JS, then let the UI mount.
   window.kedisComponentsReady = (async () => {
-    await loadMapLibre();
+    await loadMapbox();
     if (!window.SpatialView3D) throw new Error('SpatialView3D bundle not loaded');
     if (!window.VIAImpl) throw new Error('VIA bundle not loaded');
     return true;

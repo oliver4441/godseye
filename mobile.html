@@ -12,6 +12,7 @@
     <link rel="icon" href="/assets/192.png" type="image/png">
     <link rel="apple-touch-icon" href="/assets/192.png">
     <script src="/assets/sw-register.js"></script>
+    <script src="assets/map-config.js"></script>
     <script src="assets/auth.js"></script>
     <style>
         :root {
@@ -347,27 +348,22 @@
             display: flex; align-items: center; justify-content: center;
             background: var(--bg); font-size: 12px; color: var(--text-2); text-align: center; padding: 24px;
         }
-        /* School markers (divIcon) */
-        .k-marker-wrap { background: transparent; border: none; }
-        .k-marker { border-radius: 50%; border: 2px solid rgba(255,255,255,0.55); }
-        /* Cluster icons (dark theme) */
-        .k-cluster-wrap { background: transparent; border: none; }
-        .k-cluster {
-            width: 100%; height: 100%;
-            border-radius: 50%;
-            display: flex; align-items: center; justify-content: center;
-            background: rgba(29,78,216,0.88);
-            border: 2px solid rgba(96,165,250,0.65);
-            color: #fff; font-size: 11px; font-weight: 700;
-            box-shadow: 0 0 14px rgba(59,130,246,0.4);
+        /* School + cluster rendering is handled by Mapbox GL layers now.
+         * Dark-theme overrides for Mapbox controls. */
+        .mapboxgl-ctrl-group { background: rgba(13,20,32,0.92) !important; border: 1px solid var(--border-strong) !important; }
+        .mapboxgl-ctrl-group button { background: transparent !important; filter: invert(1) hue-rotate(200deg); }
+        .mapboxgl-ctrl-scale { background: rgba(13,20,32,0.85) !important; color: var(--text-2) !important; border-color: var(--border-strong) !important; }
+        .mapboxgl-popup-content { background: var(--card) !important; color: var(--text) !important; border-radius: 12px !important; border: 1px solid var(--border-strong) !important; }
+        .mapboxgl-popup-tip { border-top-color: var(--card) !important; }
+        .map-toggle {
+            position: absolute; left: 10px; bottom: 64px; z-index: 500;
+            padding: 8px 12px; border-radius: 10px;
+            background: rgba(13,20,32,0.92); border: 1px solid var(--border-strong);
+            color: var(--text-2); font-size: 11px; font-weight: 600;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.35);
         }
-        /* Leaflet dark theme */
-        .leaflet-container { background: #07101c !important; }
-        .leaflet-control-zoom a {
-            background: rgba(13,20,32,0.9) !important; color: #fff !important;
-            border-color: rgba(255,255,255,0.1) !important;
-        }
-        .leaflet-control-zoom a:hover { background: rgba(30,41,59,0.9) !important; }
+        .map-toggle.active { background: rgba(96,165,250,0.22); border-color: rgba(96,165,250,0.5); color: #bfdbfe; }
+        #mapMly { left: auto; right: 10px; bottom: 22px; }
 
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
@@ -413,10 +409,12 @@
             <button id="searchClear" class="search-clear" aria-label="Clear search">×</button>
         </div>
 
-        <!-- 2D Leaflet map (loaded on demand — no 3D engine on mobile) -->
+        <!-- 2D Mapbox GL map (loaded on demand — no 3D engine on mobile) -->
         <div id="mapWrap" class="map-wrap" hidden>
             <div id="mobileMap" aria-label="School map"></div>
             <button id="mapRecenter" class="map-recenter" type="button" title="Fit visible schools on screen">⌖ County</button>
+            <button id="mapBasemap" class="map-toggle" type="button" title="Toggle Mapbox satellite / dark basemap">🛰 Satellite</button>
+            <button id="mapMly" class="map-toggle" type="button" title="Open Mapillary street-level imagery at map centre">📷 Imagery</button>
             <div id="mapCount" class="map-count" hidden></div>
             <div class="map-legend" aria-hidden="true">
                 <span><i style="background:#34d399"></i>Good</span>
@@ -475,7 +473,7 @@
 
         var API = window.KEDIS_API_BASE || '';
         var PAGE = 50;
-        var mapInstance = null, clusterGroup = null, leafletReady = false, leafletLoading = false, leafletWaiters = [], mapViewOpen = false;
+        var mapInstance = null, mapboxReady = false, mapboxLoading = false, mapboxWaiters = [], mapViewOpen = false, mapSatellite = false;
 
         var state = {
             schools: [],
@@ -769,9 +767,21 @@
         $('viewMapTab').addEventListener('click', function () { switchView('map'); });
         $('mapRecenter').addEventListener('click', function () {
             if (!mapInstance) return;
-            var pts = mapSchools().map(function (s) { return [parseFloat(s.lat), parseFloat(s.lng)]; });
-            if (pts.length) mapInstance.fitBounds(pts, { padding: [36, 36], maxZoom: 12 });
-            else mapInstance.setView([-0.38, 35.2], 10);
+            var pts = mapSchools().map(function (s) { return [parseFloat(s.lng), parseFloat(s.lat)]; });
+            if (pts.length) mapInstance.fitBounds(pts, { padding: 40, maxZoom: 12 });
+            else { mapInstance.setCenter([35.2, -0.38]); mapInstance.setZoom(10); }
+        });
+        $('mapBasemap').addEventListener('click', function () {
+            if (!mapInstance) return;
+            mapSatellite = !mapSatellite;
+            setBasemap();
+            this.textContent = mapSatellite ? '🗺 Map' : '🛰 Satellite';
+        });
+        $('mapMly').addEventListener('click', function () {
+            if (!mapInstance) return;
+            var c = mapInstance.getCenter();
+            var tok = (window.KEDIS_MAP_CONFIG || {}).mapillaryToken || '';
+            window.open('https://www.mapillary.com/app/?lat=' + c.lat.toFixed(5) + '&lng=' + c.lng.toFixed(5) + '&z=17' + (tok ? '&access_token=' + encodeURIComponent(tok) : ''), '_blank');
         });
 
         $('list').addEventListener('click', function (e) {
@@ -809,31 +819,31 @@
         });
         $('installDismiss').addEventListener('click', function () { hide($('installBanner')); });
 
-        /* ── 2D map view (Leaflet, lazy-loaded) ──────── */
-        function ensureLeaflet(cb) {
-            if (leafletReady) { cb(); return; }
-            leafletWaiters.push(cb);
-            if (leafletLoading) return; // already loading — waiters run on load
-            leafletLoading = true;
-            var link = document.createElement('link');
-            link.rel = 'stylesheet';
-            link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
-            document.head.appendChild(link);
-            var clusterCss = document.createElement('link');
-            clusterCss.rel = 'stylesheet';
-            clusterCss.href = 'https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css';
-            document.head.appendChild(clusterCss);
+        /* ── 2D map view (Mapbox GL JS, lazy-loaded) ──── */
+        function ensureMapbox(cb) {
+            if (mapboxReady) { cb(); return; }
+            mapboxWaiters.push(cb);
+            if (mapboxLoading) return; // already loading — waiters run on load
+            mapboxLoading = true;
+            if (!document.querySelector('link[data-kedis-mapbox-css]')) {
+                var link = document.createElement('link');
+                link.rel = 'stylesheet';
+                link.setAttribute('data-kedis-mapbox-css', '1');
+                link.href = 'https://unpkg.com/mapbox-gl@3.7.0/dist/mapbox-gl.css';
+                document.head.appendChild(link);
+            }
             var fail = function () {
-                leafletLoading = false;
-                leafletWaiters.length = 0; // drop pending callers
+                mapboxLoading = false;
+                mapboxWaiters.length = 0; // drop pending callers
                 show($('mapError'));
             };
             var finish = function () {
-                leafletLoading = false;
-                leafletReady = true;
-                leafletWaiters.splice(0).forEach(function (f) { try { f(); } catch (e) {} });
+                mapboxLoading = false;
+                mapboxReady = true;
+                mapboxWaiters.splice(0).forEach(function (f) { try { f(); } catch (e) {} });
             };
-            // Sequential script loading with a jsDelivr fallback per CDN file
+            if (window.mapboxgl) { finish(); return; }
+            var cfg = window.KEDIS_MAP_CONFIG || {};
             var loadScript = function (urls, ondone, onfail) {
                 var i = 0;
                 var next = function () {
@@ -848,18 +858,12 @@
                 next();
             };
             loadScript(
-                ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js'],
+                ['https://unpkg.com/mapbox-gl@3.7.0/dist/mapbox-gl.js', 'https://cdn.jsdelivr.net/npm/mapbox-gl@3.7.0/dist/mapbox-gl.js'],
                 function () {
-                    loadScript(
-                        ['https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js', 'https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js'],
-                        function () {
-                            // Confirm the plugin actually registered before declaring ready,
-                            // so a CDN serving unexpected content can't leave the map broken.
-                            if (window.L && L.markerClusterGroup) finish();
-                            else fail();
-                        },
-                        fail
-                    );
+                    if (window.mapboxgl) {
+                        if (cfg.mapboxToken) window.mapboxgl.accessToken = cfg.mapboxToken;
+                        finish();
+                    } else fail();
                 },
                 fail
             );
@@ -872,56 +876,91 @@
             });
         }
 
+        var BASEMAPS = {
+            dark: 'mapbox://styles/mapbox/dark-v11',
+            satellite: 'mapbox://styles/mapbox/satellite-v9',
+        };
+        function setBasemap() {
+            if (!mapInstance) return;
+            var style = mapSatellite ? BASEMAPS.satellite : BASEMAPS.dark;
+            // Avoid redundant setStyle calls (getStyle().name carries the style label).
+            if (mapInstance.isStyleLoaded() && mapInstance.getStyle() && mapInstance.getStyle().name === (mapSatellite ? 'Satellite' : 'Dark')) return;
+            // setStyle() drops all custom sources/layers — rebuild them on style.load.
+            mapInstance.setStyle(style);
+            mapInstance.once('style.load', function () {
+                updateMapMarkers(); // re-creates the source + layers for the new style
+            });
+        }
+
         function initMap() {
-            if (mapInstance) { mapInstance.invalidateSize(); updateMapMarkers(); return; }
-            mapInstance = L.map($('mobileMap'), {
-                center: [-0.38, 35.2],
+            if (mapInstance) { mapInstance.resize(); updateMapMarkers(); return; }
+            mapInstance = new mapboxgl.Map({
+                container: $('mobileMap'),
+                style: BASEMAPS.dark,
+                center: [35.2, -0.38],
                 zoom: 10,
-                maxZoom: 20, // CartoDB dark_all serves tiles to z20 — matches the tile layer below
-                zoomControl: true,
-                attributionControl: false,
+                maxZoom: 20,
+                attributionControl: true,
             });
-            L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 20 }).addTo(mapInstance);
+            mapInstance.addControl(new mapboxgl.NavigationControl({ showCompass: false }), 'bottom-right');
             mapInstance.on('moveend', updateMapCount);
-            setTimeout(function () { mapInstance.invalidateSize(); }, 200);
-            updateMapMarkers();
-        }
-
-        function markerIcon(s) {
-            var m = healthMeta(s.health);
-            var size = s.health === 'critical' ? 16 : s.health === 'warning' ? 13 : 11;
-            return L.divIcon({
-                className: 'k-marker-wrap',
-                html: '<div class="k-marker" style="width:' + size + 'px;height:' + size + 'px;background:' + m.color + ';box-shadow:0 0 10px ' + m.color + '88;"></div>',
-                iconSize: [size, size],
-                iconAnchor: [size / 2, size / 2],
+            mapInstance.on('click', function (e) {
+                var f = mapInstance.queryRenderedFeatures(e.point, { layers: ['kedis-schools'] });
+                if (!f.length) return;
+                var id = String(f[0].properties.id);
+                var s = state.schools.find(function (x) { return String(x.id) === id; });
+                if (s) openSheet(s);
+            });
+            // addSource/addLayer must wait for the style to load — everything is
+            // driven from here, never synchronously after `new mapboxgl.Map(...)`.
+            mapInstance.on('load', function () {
+                updateMapMarkers();
+                setTimeout(function () { mapInstance.resize(); }, 200);
             });
         }
 
-        function clusterIcon(cluster) {
-            return L.divIcon({
-                className: 'k-cluster-wrap',
-                html: '<div class="k-cluster">' + cluster.getChildCount() + '</div>',
-                iconSize: [40, 40],
+        function addSchoolLayers() {
+            if (!mapInstance || !mapInstance.getSource('kedis-schools')) return;
+            if (mapInstance.getLayer('kedis-schools')) return;
+            mapInstance.addLayer({
+                id: 'kedis-schools',
+                type: 'circle',
+                source: 'kedis-schools',
+                paint: {
+                    'circle-radius': ['case', ['==', ['get', 'health'], 'critical'], 7, ['==', ['get', 'health'], 'warning'], 5.5, 4],
+                    'circle-color': ['case', ['==', ['get', 'health'], 'critical'], '#f87171', ['==', ['get', 'health'], 'warning'], '#fbbf24', '#34d399'],
+                    'circle-stroke-color': '#0b0f1a',
+                    'circle-stroke-width': 1.5,
+                    'circle-opacity': 0.92,
+                },
             });
+            mapInstance.addLayer({
+                id: 'kedis-schools-halo',
+                type: 'circle',
+                source: 'kedis-schools',
+                paint: {
+                    'circle-radius': ['case', ['==', ['get', 'health'], 'critical'], 12, 9],
+                    'circle-color': 'rgba(255,255,255,0.14)',
+                    'circle-opacity': 0.25,
+                },
+            }, 'kedis-schools');
         }
 
         function updateMapMarkers() {
             if (!mapInstance) return;
-            if (!clusterGroup) {
-                clusterGroup = L.markerClusterGroup({
-                    maxClusterRadius: 50,
-                    showCoverageOnHover: false,
-                    iconCreateFunction: clusterIcon,
-                });
-                mapInstance.addLayer(clusterGroup);
+            var fc = {
+                type: 'FeatureCollection',
+                features: mapSchools().map(function (s) {
+                    return { type: 'Feature', geometry: { type: 'Point', coordinates: [parseFloat(s.lng), parseFloat(s.lat)] }, properties: { id: String(s.id), health: s.health || 'unknown' } };
+                }),
+            };
+            if (mapInstance.getSource('kedis-schools')) {
+                mapInstance.getSource('kedis-schools').setData(fc);
+            } else {
+                mapInstance.addSource('kedis-schools', { type: 'geojson', data: fc });
+                if (mapInstance.isStyleLoaded()) addSchoolLayers();
+                else mapInstance.once('style.load', addSchoolLayers);
             }
-            clusterGroup.clearLayers();
-            mapSchools().forEach(function (s) {
-                var marker = L.marker([parseFloat(s.lat), parseFloat(s.lng)], { icon: markerIcon(s) });
-                marker.on('click', function () { openSheet(s); });
-                clusterGroup.addLayer(marker);
-            });
             updateMapCount();
         }
 
@@ -929,7 +968,8 @@
             if (!mapInstance) return;
             var bounds = mapInstance.getBounds();
             var n = mapSchools().filter(function (s) {
-                return bounds.contains([parseFloat(s.lat), parseFloat(s.lng)]);
+                var p = [parseFloat(s.lng), parseFloat(s.lat)];
+                return bounds.contains(p);
             }).length;
             var el = $('mapCount');
             if (!el) return;
@@ -950,7 +990,7 @@
             $('list').hidden = isMap;
             $('loadMoreBtn').hidden = isMap || state.rendered >= filtered().length;
             $('mapWrap').hidden = !isMap;
-            if (isMap) ensureLeaflet(function () { initMap(); });
+            if (isMap) ensureMapbox(function () { initMap(); });
         }
 
         /* ── Boot ─────────────────────────────────────── */
