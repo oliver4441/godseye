@@ -270,8 +270,8 @@
     "semantic_hash": "3e0b30ec1ba119c0862a847b59dcf086"
   },
   "vercel.json": {
-    "mtime": 1785651864.3071978,
-    "ast_hash": "4a824ed789b170715e1ff24f7a7ea87a",
+    "mtime": 1785784312.2086627,
+    "ast_hash": "607d6886c02339fd9f8f020efa2f4ef6",
     "semantic_hash": ""
   },
   ".github/workflows/npm-publish.yml": {
@@ -490,8 +490,8 @@
     "semantic_hash": "f682d457aa94b747c9113a1730bcad3e"
   },
   "worker.js": {
-    "mtime": 1785759189.591465,
-    "ast_hash": "37b77db71ba8321c1c93dcc6ff7ac73e",
+    "mtime": 1785784311.9756522,
+    "ast_hash": "46850f3a002d267cd29d5c630ed4e9d5",
     "semantic_hash": ""
   },
   ".github/workflows/refresh-census.yml": {
@@ -655,8 +655,8 @@
     "semantic_hash": ""
   },
   "api/geocode.js": {
-    "mtime": 1785750861.616904,
-    "ast_hash": "5f1055e11f8c05a554da7ef254244412",
+    "mtime": 1785784311.5596333,
+    "ast_hash": "831ba16c4a095e45cc192a0ab46ed3da",
     "semantic_hash": ""
   },
   "docs/FEATURE-COVERAGE.md": {
@@ -705,8 +705,8 @@
     "semantic_hash": ""
   },
   "api/auth/keys.js": {
-    "mtime": 1785750799.7021441,
-    "ast_hash": "973d8f50869fcbad638771fec6d26530",
+    "mtime": 1785784312.1356595,
+    "ast_hash": "e440019fa033f751fc527be645bd03ff",
     "semantic_hash": ""
   },
   "api/geo-bounds.js": {
@@ -725,13 +725,13 @@
     "semantic_hash": ""
   },
   "api/spatial.js": {
-    "mtime": 1785760002.313805,
-    "ast_hash": "b75dc46648dcf8e4dfc380fcd56257e4",
+    "mtime": 1785784311.5656335,
+    "ast_hash": "c202e445ee0e8c5227b5b364f978c120",
     "semantic_hash": ""
   },
   "api/worldpop.js": {
-    "mtime": 1785759957.8320305,
-    "ast_hash": "2012794a24f57908b5699bd4dba02b01",
+    "mtime": 1785784311.905649,
+    "ast_hash": "3904cb64d9b3b82684903afcd3331d59",
     "semantic_hash": ""
   },
   "assets/map-config.js": {

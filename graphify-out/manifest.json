@@ -450,13 +450,13 @@
     "semantic_hash": "2d27681f1a3fcb21e07e232a88e49a35"
   },
   "components/SpatialView3D.js": {
-    "mtime": 1785760058.806771,
-    "ast_hash": "a4ac85df647637def76e10051a8864c3",
+    "mtime": 1785785884.6518874,
+    "ast_hash": "57b404258b22fc27c8f7d813cad6990c",
     "semantic_hash": ""
   },
   "components/VIA.js": {
-    "mtime": 1785760002.3908064,
-    "ast_hash": "b171e44412a82b35e90925481590259a",
+    "mtime": 1785786380.19804,
+    "ast_hash": "3f4c938c03d9ff2aa7dfb6072930af5c",
     "semantic_hash": ""
   },
   "components/intelligence-operations.js": {
@@ -490,8 +490,8 @@
     "semantic_hash": "f682d457aa94b747c9113a1730bcad3e"
   },
   "worker.js": {
-    "mtime": 1785784311.9756522,
-    "ast_hash": "46850f3a002d267cd29d5c630ed4e9d5",
+    "mtime": 1785785492.9324875,
+    "ast_hash": "3a7c599afbf091d0d33ef4bb1dad961d",
     "semantic_hash": ""
   },
   ".github/workflows/refresh-census.yml": {
@@ -585,8 +585,8 @@
     "semantic_hash": ""
   },
   "api/via-text.js": {
-    "mtime": 1785759291.7988126,
-    "ast_hash": "1f3c826c578a2d5d7375f1aa03e74bef",
+    "mtime": 1785785990.9576166,
+    "ast_hash": "113fb0116bb0e3cf10279553dc40ae34",
     "semantic_hash": ""
   },
   "components/management-app.js": {
@@ -640,8 +640,8 @@
     "semantic_hash": ""
   },
   "components/WidgetContent.js": {
-    "mtime": 1785759356.1196623,
-    "ast_hash": "9d8c80f0dcf0bb6a2cb8e9e291a553ad",
+    "mtime": 1785786380.7140505,
+    "ast_hash": "7849c8356d6be5eceaa7625743adab12",
     "semantic_hash": ""
   },
   "scripts/check-via-tools.mjs": {
@@ -765,8 +765,13 @@
     "semantic_hash": ""
   },
   "docs/plans/spatial-intelligence-roadmap.md": {
-    "mtime": 1785759832.6657746,
-    "ast_hash": "93f6ada2086c3ba38fcfa797936cb9f9",
+    "mtime": 1785786113.0017865,
+    "ast_hash": "7c57376e96a4dbf1586d27d26718cbb7",
+    "semantic_hash": ""
+  },
+  "api/spatial-layers.js": {
+    "mtime": 1785786380.1310384,
+    "ast_hash": "e86dbfe92a09bc87cbca6c141b517f46",
     "semantic_hash": ""
   }
 }

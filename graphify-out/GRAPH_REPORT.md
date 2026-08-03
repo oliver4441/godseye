@@ -1,16 +1,16 @@
 # Graph Report - godseye  (2026-08-03)
 
 ## Corpus Check
-- 124 files · ~308,253 words
+- 125 files · ~311,737 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 832 nodes · 1134 edges · 107 communities (80 shown, 27 thin omitted)
+- 854 nodes · 1178 edges · 108 communities (81 shown, 27 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 19 edges (avg confidence: 0.73)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `fab11b8f`
+- Built from commit: `1667415c`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -89,13 +89,14 @@
 - KEDIS — Spatial Intelligence Roadmap (HDX · WorldPop · Sentinel-2 · Buildings · Weather · Satellites)
 - load_hdx.js
 - worldpop.js
-- schools.js
+- spatial-layers.js
 - enable_postgis.js
 - live-proxy.mjs
+- mapillary.js
 
 ## God Nodes (most connected - your core abstractions)
-1. `authenticate()` - 19 edges
-2. `executeVIA()` - 15 edges
+1. `authenticate()` - 21 edges
+2. `executeVIA()` - 16 edges
 3. `verifySession()` - 14 edges
 4. `handler()` - 14 edges
 5. `tone()` - 14 edges
@@ -127,15 +128,15 @@
 - **he_chunk02_architecture_docs** — docs_assets_architecture_svg_source, docs_assets_architecture_diagram_raster, docs_assets_flow_diagram [EXTRACTED 1.00]
 - **he_chunk02_county_branding** — assets_kericho_coat_of_arms_wikipedia_emblem, assets_kericho_coat_of_arms_emblem, assets_kericho_coat_of_arms_branding [EXTRACTED 1.00]
 
-## Communities (107 total, 27 thin omitted)
+## Communities (108 total, 27 thin omitted)
 
 ### Community 0 - "generate_real_seed.js"
 Cohesion: 0.05
 Nodes (37): args, byConst, byPhase, CONSTITUENCIES, cRows, DEFAULT_MERGE, FACILITY_TYPES, facRows (+29 more)
 
 ### Community 1 - "worker.js"
-Cohesion: 0.06
-Nodes (54): ensureSchema(), handler(), pick(), getJwtSecret(), handler(), handler(), getJwtSecret(), handler() (+46 more)
+Cohesion: 0.05
+Nodes (59): ensureSchema(), handler(), pick(), getJwtSecret(), handler(), handler(), getJwtSecret(), handler() (+51 more)
 
 ### Community 2 - "scripts"
 Cohesion: 0.06
@@ -178,8 +179,8 @@ Cohesion: 0.21
 Nodes (7): add_header_row(), add_styled_table(), add_table_row(), info_box(), KEDIS — System Documentation Generator Generates a professionally formatted…, Adds a shaded info paragraph., set_cell_shading()
 
 ### Community 12 - "VIA.js"
-Cohesion: 0.16
-Nodes (24): executeVIA(), VIA_SUGGESTED_PROMPTS, VIA_TOOLS, viaConstituencyStats(), viaCornerPos(), viaFetchGeocode(), viaFetchMapillary(), viaFetchPlaceWebInfo() (+16 more)
+Cohesion: 0.15
+Nodes (25): executeVIA(), VIA_SUGGESTED_PROMPTS, VIA_TOOLS, viaConstituencyStats(), viaCornerPos(), viaFetchGeocode(), viaFetchMapillary(), viaFetchPlaceWebInfo() (+17 more)
 
 ### Community 13 - "scan_new_schools.js"
 Cohesion: 0.21
@@ -210,8 +211,8 @@ Cohesion: 0.33
 Nodes (4): PAGE_SIZES, SOURCE_STYLES, STATUS_COLORS, STATUS_LABELS
 
 ### Community 21 - "SpatialView3D.js"
-Cohesion: 0.29
-Nodes (9): boundsPolygon(), cameraAltitudeMeters(), G3D_HEALTH, hashRead(), hashWrite(), haversineKm(), MAPBOX_STYLES, schoolSquare() (+1 more)
+Cohesion: 0.26
+Nodes (12): addSpatialLayerGroups(), boundsPolygon(), cameraAltitudeMeters(), G3D_HEALTH, g3dEscape(), hashRead(), hashWrite(), haversineKm() (+4 more)
 
 ### Community 22 - "vercel.json"
 Cohesion: 0.33
@@ -317,9 +318,9 @@ Nodes (23): args, boxIntersects(), clipBox(), download(), ensureSource(), geomBb
 Cohesion: 0.24
 Nodes (19): cachedPopulation(), clean(), env(), geojsonAreaKm2(), handler(), inflight, num(), pendingByUnit (+11 more)
 
-### Community 103 - "schools.js"
-Cohesion: 0.23
-Nodes (9): generatePolygonFromBounds(), handler(), deriveBoundsFromSchools(), deoverlapSchools(), handler(), PHASE_ORDER, RING, META (+1 more)
+### Community 103 - "spatial-layers.js"
+Cohesion: 0.19
+Nodes (18): CACHE, CAP, clean(), fc(), handler(), LAYER_LABELS, LAYERS, layerTotals() (+10 more)
 
 ### Community 104 - "enable_postgis.js"
 Cohesion: 0.33
@@ -329,25 +330,29 @@ Nodes (4): { Client }, fs, path, pw
 Cohesion: 0.33
 Nodes (4): MIME, port, root, server
 
+### Community 107 - "mapillary.js"
+Cohesion: 0.70
+Nodes (4): clean(), handler(), MLY_TOKEN(), num()
+
 ## Knowledge Gaps
-- **286 isolated node(s):** `esbuild`, `fs`, `code`, `token`, `CACHE` (+281 more)
+- **291 isolated node(s):** `esbuild`, `fs`, `code`, `token`, `CACHE` (+286 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **27 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `authenticate()` connect `worker.js` to `worldpop.js`, `pois.js`, `schools.js`?**
-  _High betweenness centrality (0.003) - this node is a cross-community bridge._
+- **Why does `authenticate()` connect `worker.js` to `worldpop.js`, `pois.js`, `spatial-layers.js`?**
+  _High betweenness centrality (0.005) - this node is a cross-community bridge._
 - **Why does `handler()` connect `via-text.js` to `worker.js`?**
   _High betweenness centrality (0.003) - this node is a cross-community bridge._
 - **Why does `handler()` connect `worldpop.js` to `worker.js`?**
-  _High betweenness centrality (0.002) - this node is a cross-community bridge._
+  _High betweenness centrality (0.003) - this node is a cross-community bridge._
 - **What connects `esbuild`, `fs`, `code` to the rest of the system?**
-  _286 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _291 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `generate_real_seed.js` be split into smaller, more focused modules?**
   _Cohesion score 0.046511627906976744 - nodes in this community are weakly interconnected._
 - **Should `worker.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.061569416498993966 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05443037974683544 - nodes in this community are weakly interconnected._
 - **Should `scripts` be split into smaller, more focused modules?**
   _Cohesion score 0.06060606060606061 - nodes in this community are weakly interconnected._

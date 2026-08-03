@@ -1,16 +1,16 @@
 # Graph Report - godseye  (2026-08-03)
 
 ## Corpus Check
-- 124 files · ~308,196 words
+- 124 files · ~308,253 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 832 nodes · 1132 edges · 107 communities (80 shown, 27 thin omitted)
+- 832 nodes · 1134 edges · 107 communities (80 shown, 27 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 19 edges (avg confidence: 0.73)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `948a886f`
+- Built from commit: `fab11b8f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -94,9 +94,9 @@
 - live-proxy.mjs
 
 ## God Nodes (most connected - your core abstractions)
-1. `verifySession()` - 19 edges
+1. `authenticate()` - 19 edges
 2. `executeVIA()` - 15 edges
-3. `authenticate()` - 14 edges
+3. `verifySession()` - 14 edges
 4. `handler()` - 14 edges
 5. `tone()` - 14 edges
 6. `KEDIS 9.8 Upgrade Plan` - 14 edges
@@ -337,10 +337,10 @@ Nodes (4): MIME, port, root, server
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
+- **Why does `authenticate()` connect `worker.js` to `worldpop.js`, `pois.js`, `schools.js`?**
+  _High betweenness centrality (0.003) - this node is a cross-community bridge._
 - **Why does `handler()` connect `via-text.js` to `worker.js`?**
   _High betweenness centrality (0.003) - this node is a cross-community bridge._
-- **Why does `verifySession()` connect `worker.js` to `worldpop.js`, `via-text.js`?**
-  _High betweenness centrality (0.002) - this node is a cross-community bridge._
 - **Why does `handler()` connect `worldpop.js` to `worker.js`?**
   _High betweenness centrality (0.002) - this node is a cross-community bridge._
 - **What connects `esbuild`, `fs`, `code` to the rest of the system?**
@@ -348,6 +348,6 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `generate_real_seed.js` be split into smaller, more focused modules?**
   _Cohesion score 0.046511627906976744 - nodes in this community are weakly interconnected._
 - **Should `worker.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.060764587525150904 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.061569416498993966 - nodes in this community are weakly interconnected._
 - **Should `scripts` be split into smaller, more focused modules?**
   _Cohesion score 0.06060606060606061 - nodes in this community are weakly interconnected._
