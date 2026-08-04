@@ -39,6 +39,8 @@
           c.close().catch(() => {});
         }
       } catch (_) {}
+      // Tactical boot chirp on the first interaction, once the context is unlocked.
+      try { play('boot'); } catch (_) {}
       window.removeEventListener('pointerdown', unlock, true);
       window.removeEventListener('keydown', unlock, true);
     };
@@ -64,6 +66,22 @@
       if (e.detail?.action?.status === 'completed') play('success');
     });
     window.addEventListener('kedis-evidence-added', () => throttled('select', 180));
+
+    // ── Tactical UI layer events ──
+    window.addEventListener('kedis-spatial-layers-changed', e => {
+      const visible = e.detail?.visible;
+      throttled(visible ? 'layer' : 'toggle', 90);
+    });
+    window.addEventListener('kedis-layer-toggle', () => throttled('layer', 90));
+    window.addEventListener('kedis-timeline-scrub', () => throttled('tick', 60));
+    window.addEventListener('kedis-timeline-play', () => throttled('fly', 160));
+    window.addEventListener('kedis-widget-toggle', e => {
+      throttled(e.detail?.opened ? 'focus' : 'toggle', 80);
+    });
+    window.addEventListener('kedis-widget-dock', () => throttled('dock', 120));
+    window.addEventListener('kedis-map-fly', () => throttled('fly', 200));
+    window.addEventListener('kedis-school-focused', () => throttled('focus', 140));
+    window.addEventListener('kedis-notification', () => throttled('signal', 200));
 
     window.addEventListener('kedis-via-activated', () => play('activate'));
     window.addEventListener('kedis-via-listening', () => play('listening'));

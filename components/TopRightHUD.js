@@ -4,6 +4,18 @@ const { useState, useEffect, useCallback } = React;
 function TopRightHUD({ theme, onThemeToggle, onSignOut, onSettings, user, locationStatus, onLocationClick, context }) {
   const [notifOpen, setNotifOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [sound, setSound] = useState(() => {
+    try { return window.KEDISSounds ? window.KEDISSounds.enabled() : localStorage.getItem('kedis.sound.enabled') !== 'false'; } catch (_) { return true; }
+  });
+  const toggleSound = () => {
+    const next = !sound;
+    setSound(next);
+    try {
+      if (window.KEDISSounds?.setEnabled) window.KEDISSounds.setEnabled(next);
+      else localStorage.setItem('kedis.sound.enabled', String(next));
+      if (next) try { window.KEDISSounds?.play?.('activate'); } catch (_) {}
+    } catch (_) {}
+  };
   const [notifications] = useState([
     { id: 1, type: 'critical', title: 'Infrastructure Alert', msg: '3 schools report water supply failure', time: '2m ago' },
     { id: 2, type: 'warning', title: 'Staffing Pressure', msg: 'Kipkelion East ratio exceeds 40:1', time: '15m ago' },
@@ -124,6 +136,7 @@ function TopRightHUD({ theme, onThemeToggle, onSignOut, onSettings, user, locati
           <div className="border-t border-surface-border-divider pt-2 space-y-1.5">
             {[
               { label: 'Theme', icon: 'icon-sun', action: onThemeToggle, badge: theme },
+              { label: 'Sound', icon: sound ? 'icon-volume-2' : 'icon-volume-x', action: toggleSound, badge: sound ? 'On' : 'Off' },
               { label: 'Settings', icon: 'icon-settings', action: onSettings, close: true },
               { label: 'Sign Out', icon: 'icon-log-out', action: onSignOut, danger: true },
             ].map((item, i) => (

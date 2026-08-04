@@ -279,10 +279,14 @@ function VIAImpl({ schools = [], constituencies = [], currentView = 'spatial_vie
 
   const startDrag = (e, el) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    if (e.target.closest('button')) return;               // let buttons click normally
+    // Only bail if the press was on a nested button (inside the panel body).
+    // The FAB itself is a <button> — dragging it is allowed.
+    const inner = e.target.closest('button');
+    if (inner && inner !== el) return;
     const rect = el.getBoundingClientRect();
     dragRef.current = { el, startX: e.clientX, startY: e.clientY, origLeft: rect.left, origTop: rect.top, moved: false };
     try { el.setPointerCapture(e.pointerId); } catch (_) {}
+    try { window.KEDISSounds?.play?.('command'); } catch (_) {}
   };
 
   const moveDrag = (e) => {
@@ -306,6 +310,7 @@ function VIAImpl({ schools = [], constituencies = [], currentView = 'spatial_vie
     const y = Math.max(4, Math.min(window.innerHeight - rect.height - 4, rect.top));
     d.el.style.left = x + 'px'; d.el.style.top = y + 'px';
     if (kind === 'fab') setFabPos({ x, y }); else setPanelPos({ x, y });
+    try { window.KEDISSounds?.play?.('activate'); } catch (_) {}
   };
 
   const close = useCallback(() => {
@@ -583,20 +588,23 @@ function VIAImpl({ schools = [], constituencies = [], currentView = 'spatial_vie
         onPointerDown={e => startDrag(e, fabRef.current)}
         onPointerMove={moveDrag}
         onPointerUp={e => endDrag(e, 'fab')}
-        onClick={() => { if (suppressClickRef.current) { suppressClickRef.current = false; return; } panel ? close() : (setPanel(true), setCollapsed(false)); }}
+        onClick={() => { if (suppressClickRef.current) { suppressClickRef.current = false; return; } if (panel) { close(); } else { setPanel(true); setCollapsed(false); try { window.KEDISSounds?.play?.('activate'); } catch (_) {} } }}
         aria-label={panel ? 'Close VIA' : 'Open VIA chat'}
         title={panel ? 'Close VIA' : 'Open VIA chat'}
-        className={`fixed pointer-events-auto z-[3001] w-14 h-14 rounded-full border shadow-2xl flex items-center justify-center transition-all touch-none select-none ${fabPos ? '' : 'right-5 bottom-5'} ${panel || status !== 'idle' ? 'bg-blue-500/80 backdrop-blur-xl border-blue-300 text-white scale-105' : 'bg-slate-950/70 backdrop-blur-xl border-blue-400/30 text-blue-300 hover:scale-105 hover:border-blue-300/60'}`}
+        className={`fixed pointer-events-auto z-[3001] w-14 h-14 rounded-full shadow-2xl flex items-center justify-center transition-all touch-none select-none ${fabPos ? '' : 'right-5 bottom-5'} via-glass ${panel || status !== 'idle' ? 'via-glass-active scale-105' : 'hover:scale-105'}`}
       >
-        <span className={`absolute inset-0 rounded-full border border-blue-400/20 ${status !== 'idle' ? 'animate-ping' : ''}`}></span>
+        <span className="via-glass-sheen" aria-hidden="true"></span>
+        <span className={`absolute inset-0 rounded-full border border-blue-400/25 ${status !== 'idle' ? 'animate-ping' : ''}`}></span>
         <span className="via-eye-wrap" data-state={panel ? 'awake' : (status === 'thinking' ? 'busy' : 'idle')} aria-hidden="true">
           <svg className="via-eye" viewBox="0 0 48 48" width="30" height="30">
-            <g fill="rgba(96,165,250,0.22)" stroke="currentColor" strokeWidth="2.5">
+            <g fill="rgba(96,165,250,0.18)" stroke="currentColor" strokeWidth="2.5">
               <path d="M4 24 C12 12, 36 12, 44 24 C36 36, 12 36, 4 24 Z"/>
             </g>
-            <circle cx="24" cy="24" r="7.5" fill="currentColor"/>
-            <circle cx="24" cy="24" r="3.2" fill="#0b1220"/>
-            <circle cx="26.2" cy="22" r="1.4" fill="#fff" opacity="0.85"/>
+            <g className="via-eye-pupil">
+              <circle cx="24" cy="24" r="7.5" fill="currentColor"/>
+              <circle cx="24" cy="24" r="3.2" fill="#0b1220"/>
+              <circle cx="26.2" cy="22" r="1.4" fill="#fff" opacity="0.85"/>
+            </g>
             <path className="via-eye-lid" d="M4 24 C12 12, 36 12, 44 24 C36 36, 12 36, 4 24 Z" fill="#020617" stroke="none"/>
           </svg>
         </span>

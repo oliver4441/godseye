@@ -139,7 +139,7 @@ function TimelineBar({ schools = [], open, onClose, constituencies = [] }) {
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <button onClick={() => { setPlaying(false); goTo(idx - 1); }} className="py-1 px-2 rounded-lg text-text-secondary hover:bg-surface-hover transition-all" aria-label="Previous"><i className="icon-chevrons-left text-[10px]"></i></button>
-          <button onClick={() => setPlaying(p => !p)} className="px-4 py-1.5 rounded-lg bg-cyan-500/10 border border-cyan-500/25 text-cyan-300 text-[9px] font-semibold hover:bg-cyan-500/20 transition-all">
+          <button onClick={() => { setPlaying(p => !p); try { window.dispatchEvent(new CustomEvent('kedis-timeline-play')); } catch (_) {} }} className="px-4 py-1.5 rounded-lg bg-cyan-500/10 border border-cyan-500/25 text-cyan-300 text-[9px] font-semibold hover:bg-cyan-500/20 transition-all">
             {playing ? <><i className="icon-pause text-[9px] mr-1"></i>Pause</> : <><i className="icon-play text-[9px] mr-1"></i>Play</>}
           </button>
           <button onClick={() => { setPlaying(false); goTo(idx + 1); }} className="py-1 px-2 rounded-lg text-text-secondary hover:bg-surface-hover transition-all" aria-label="Next"><i className="icon-chevrons-right text-[10px]"></i></button>
@@ -159,6 +159,7 @@ function TimelineBar({ schools = [], open, onClose, constituencies = [] }) {
           min={0}
           max={Math.max(frames.length - 1, 1)}
           value={idx}
+          onInput={() => { try { window.dispatchEvent(new CustomEvent('kedis-timeline-scrub')); } catch (_) {} }}
           onChange={e => { const i = Number(e.target.value); goTo(i); }}
           className="w-full"
           style={{ accentColor: '#22d3ee' }}

@@ -67,7 +67,14 @@
       tone({ frequency: 520, duration: 0.05, volume: 0.45 });
       tone({ frequency: 680, duration: 0.075, volume: 0.4, delay: 0.055 });
     },
-    error() { tone({ frequency: 180, duration: 0.1, type: 'sawtooth', volume: 0.35, endFrequency: 130 }); }
+    error() { tone({ frequency: 180, duration: 0.1, type: 'sawtooth', volume: 0.35, endFrequency: 130 }); },
+    // ── Tactical UI layer ──
+    toggle() { tone({ frequency: 700, duration: 0.03, type: 'square', volume: 0.18 }); },
+    tick() { tone({ frequency: 900, duration: 0.02, type: 'square', volume: 0.12 }); },
+    dock() { tone({ frequency: 300, duration: 0.045, type: 'triangle', volume: 0.4, endFrequency: 240 }); },
+    fly() { tone({ frequency: 320, duration: 0.08, type: 'sine', volume: 0.28, endFrequency: 560 }); },
+    focus() { tone({ frequency: 560, duration: 0.05, type: 'sine', volume: 0.3, endFrequency: 660 }); },
+    layer() { tone({ frequency: 460, duration: 0.04, type: 'triangle', volume: 0.25, endFrequency: 520 }); }
   };
 
   function setEnabled(value) {

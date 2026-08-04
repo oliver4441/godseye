@@ -50,7 +50,7 @@ function LiveEventsWidget({ schools, constituencies, context, onSelectSchool }) 
           const school = schools.find(s => String(s.id) === String(x.schoolId != null ? x.schoolId : x.school_id));
           if (school) out.push({ id: `insp-${x.id}`, type: 'inspection', title: x.type || x.inspection_type || 'Inspection', school, text: `${school.name} · ${x.result || x.status || 'completed'}`, time: x.submittedAt || x.date || x.submitted_at || x.captured_at || 'Recent' });
         });
-        if (!cancelled) { setEvents(out.sort((a, b) => new Date(b.time) - new Date(a.time)).slice(0, 30)); setLoading(false); }
+        if (!cancelled) { setEvents(out.sort((a, b) => new Date(b.time) - new Date(a.time)).slice(0, 30)); setLoading(false); try { if (out.some(e => e.type === 'critical' || e.type === 'staffing' || e.type === 'performance')) window.dispatchEvent(new CustomEvent('kedis-notification')); } catch (_) {} }
       }).catch(() => { if (!cancelled) { setEvents(out.slice(0, 30)); setLoading(false); } });
 
       return () => { cancelled = true; };

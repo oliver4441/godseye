@@ -68,6 +68,7 @@ function CameraCluster() {
     const c = C();
     if (!c?.toggleSpatialLayer && key !== 'population' && key !== 'heatmap') return;
     const on = !layers[key]?.visible;
+    try { window.dispatchEvent(new CustomEvent('kedis-layer-toggle')); } catch (_) {}
     if (key === 'population') c?.togglePopulationLayer?.(on).then(r => { if (r?.ok) refresh(); }).catch(() => refresh());
     else if (key === 'heatmap') c?.toggleHeatmapLayer?.(on).then(r => { if (r?.ok) refresh(); }).catch(() => refresh());
     else c?.toggleSpatialLayer(key, on, { silent: false }).then(r => { if (r?.ok) refresh(); }).catch(() => refresh());

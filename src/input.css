@@ -8,27 +8,107 @@
   color: rgb(147 197 253 / 0.95);
 }
 
+.via-eye-wrap {
+  position: relative;
+  display: block;
+  animation: viaBreath 3.4s ease-in-out infinite;
+  transform-origin: 50% 50%;
+}
+
+.via-eye-wrap[data-state='busy'] { animation-duration: 1.2s; }
+.via-eye-wrap[data-state='awake'] { animation-duration: 2.2s; }
+
+/* Gentle alive breathing so VIA never looks static even when idle */
+@keyframes viaBreath {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.06); }
+}
+
+/* Slow ambient saccade — the pupil darts naturally like watching the county */
+.via-eye-pupil { animation: viaPupil 5.5s ease-in-out infinite; transform-origin: 26px 24px; }
+.via-eye-wrap[data-state='busy'] .via-eye-pupil { animation: viaPupil 1.5s ease-in-out infinite; }
+.via-eye-wrap[data-state='awake'] .via-eye-pupil { animation: viaPupil 3s ease-in-out infinite; }
+
+@keyframes viaPupil {
+  0%, 100% { transform: translate(0, 0); }
+  12%      { transform: translate(1.5px, -0.8px); }
+  26%      { transform: translate(-1px, 1px); }
+  40%      { transform: translate(0.8px, 0.5px); }
+  54%      { transform: translate(-1.5px, -0.5px); }
+  68%      { transform: translate(1px, -1px); }
+  82%      { transform: translate(-0.6px, 0.8px); }
+}
+
 .via-eye-lid {
   transform: scaleY(0);
   transform-origin: 50% 40%;
   transition: transform 0.09s ease;
 }
 
+/* Organic blink — occasional double-blink (slow), continuous while busy */
 .via-eye-wrap[data-state='busy'] .via-eye-lid {
-  animation: viaBlink 1.6s ease-in-out infinite;
+  animation: viaBlinkFast 1.6s ease-in-out infinite;
 }
 
 .via-eye-wrap[data-state='idle'] .via-eye-lid {
-  animation: viaBlink 5s ease-in-out infinite;
+  animation: viaBlink 5.4s ease-in-out infinite;
 }
 
 .via-eye-wrap[data-state='awake'] .via-eye-lid {
-  animation: none;
+  animation: viaBlink 2.6s ease-in-out infinite;
 }
 
 @keyframes viaBlink {
-  0%, 86% { transform: scaleY(0); }
-  90%     { transform: scaleY(1); }
-  95%     { transform: scaleY(0); }
+  0%, 91% { transform: scaleY(0); }
+  92%     { transform: scaleY(1); }
+  94%     { transform: scaleY(0); }
+  96%     { transform: scaleY(1); }
+  98%     { transform: scaleY(0); }
   100%    { transform: scaleY(0); }
+}
+
+@keyframes viaBlinkFast {
+  0%, 84% { transform: scaleY(0); }
+  86%     { transform: scaleY(1); }
+  90%     { transform: scaleY(0); }
+  100%    { transform: scaleY(0); }
+}
+
+/* ── VIA FAB frosted glass (translucent — map stays visible through it) ── */
+.via-glass {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(150deg, rgba(59,130,246,0.22) 0%, rgba(13,17,28,0.38) 45%, rgba(13,17,28,0.30) 100%);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  border: 1px solid rgba(255,255,255,0.14);
+  border-top-color: rgba(255,255,255,0.28);
+  color: rgb(147 197 253 / 0.95);
+  box-shadow: 0 10px 30px rgba(2,6,16,0.55), inset 0 1px 0 rgba(255,255,255,0.18);
+}
+
+.via-glass-active {
+  background: linear-gradient(150deg, rgba(59,130,246,0.42) 0%, rgba(30,58,138,0.42) 55%, rgba(13,17,28,0.36) 100%);
+  border-color: rgba(147,197,253,0.45);
+  color: #ffffff;
+}
+
+/* Sweeping sheen across the glass so the FAB catches light like real frosted glass */
+.via-glass-sheen {
+  position: absolute;
+  top: -40%;
+  left: -80%;
+  width: 60%;
+  height: 180%;
+  transform: rotate(18deg);
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.10) 50%, transparent 100%);
+  animation: viaSheen 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes viaSheen {
+  0%   { left: -80%; opacity: 0; }
+  12%  { opacity: 1; }
+  38%  { left: 130%; opacity: 0; }
+  100% { left: 130%; opacity: 0; }
 }

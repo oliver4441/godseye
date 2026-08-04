@@ -152,6 +152,7 @@ function FloatingWidget({ id, title, icon = 'icon-activity', accent = 'text-cyan
       else if (vh - (y + h) <= SNAP_THRESHOLD) newDock = newDock ? `${newDock}-bottom` : 'bottom';
       setDocked(newDock);
       persist({ pos: { x, y }, docked: newDock });
+      try { if (newDock) window.dispatchEvent(new CustomEvent('kedis-widget-dock')); } catch (_) {}
     },
   });
 
@@ -168,14 +169,15 @@ function FloatingWidget({ id, title, icon = 'icon-activity', accent = 'text-cyan
   }, [persist, size]);
 
   const handleMinToggle = useCallback(() => {
-    setMin(m => { const next = !m; persist({ min: next }); return next; });
-  }, [persist]);
+    setMin(m => { const next = !m; persist({ min: next }); try { window.dispatchEvent(new CustomEvent('kedis-widget-toggle', { detail: { id, opened: !next } })); } catch (_) {} return next; });
+  }, [persist, id]);
 
   const handleHide = useCallback(() => {
     setHidden(true);
     onHide?.();
     persist({ hidden: true });
-  }, [onHide, persist]);
+    try { window.dispatchEvent(new CustomEvent('kedis-widget-toggle', { detail: { id, opened: false } })); } catch (_) {}
+  }, [onHide, persist, id]);
 
   if (hidden) return null;
 
