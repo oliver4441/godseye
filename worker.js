@@ -27,6 +27,7 @@ import spatialLayersHandler from './api/spatial-layers.js';
 import worldpopHandler from './api/worldpop.js';
 import mapillaryHandler from './api/mapillary.js';
 import mapillaryUploadHandler from './api/mapillary-upload.js';
+import coordinatesHandler from './api/coordinates.js';
 
 const ROUTES = [
   { path: '/api/schools', handler: schoolsHandler },
@@ -57,6 +58,14 @@ const ROUTES = [
   { path: '/api/worldpop', handler: worldpopHandler },
   { path: '/api/mapillary', handler: mapillaryHandler },
   { path: '/api/mapillary-upload', handler: mapillaryUploadHandler },
+  { path: '/api/coordinates/quality', handler: coordinatesHandler },
+  { path: '/api/coordinates/batch', handler: coordinatesHandler },
+  { path: '/api/coordinates/latest', handler: coordinatesHandler },
+  { path: '/api/coordinates/changes', handler: coordinatesHandler },
+  { path: '/api/coordinates/history', handler: coordinatesHandler },
+  { path: '/api/coordinates/draft', handler: coordinatesHandler },
+  { path: '/api/coordinates/transition', handler: coordinatesHandler },
+  { path: '/api/coordinates/publish', handler: coordinatesHandler },
 ];
 
 function createReqAdapter(request, urlObj) {
