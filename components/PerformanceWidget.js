@@ -40,7 +40,7 @@ function PerformanceWidget({ schools, constituencies, context, onSelectSchool })
   const rows = useMemo(() => {
     const list = scoped.filter(s => s.score != null);
     const byScore = [...list].sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0));
-    const byRatio = [...list].filter(s => Number(s.ratio) > 0).sort((a, b) => Number(b.ratio) - Number(a.ratio));
+    const byRatio = [...list].filter(s => Number.parseFloat(String(s.capacity?.ratio || '0')) > 0).sort((a, b) => Number.parseFloat(String(b.capacity?.ratio || '0')) - Number.parseFloat(String(a.capacity?.ratio || '0')));
     const top = byScore[0];
     const low = byScore[byScore.length - 1];
     const pressure = byRatio[0];
@@ -69,7 +69,7 @@ function PerformanceWidget({ schools, constituencies, context, onSelectSchool })
         <div className="p-2.5">
           <PerformanceRow label="Top Performer" value={rows.top?.score ? `${rows.top.score}%` : '—'} sub={rows.top?.name} tone="text-emerald-300" onClick={rows.top ? () => onFly(rows.top) : undefined} icon="icon-trophy" />
           <PerformanceRow label="Needs Attention" value={rows.low?.score ? `${rows.low.score}%` : '—'} sub={rows.low?.name} tone="text-red-400" onClick={rows.low ? () => onFly(rows.low) : undefined} icon="icon-triangle-alert" />
-          <PerformanceRow label="Staffing Pressure" value={rows.pressure?.ratio ? `${rows.pressure.ratio}:1` : '—'} sub={rows.pressure?.name} tone="text-amber-300" onClick={rows.pressure ? () => onFly(rows.pressure) : undefined} icon="icon-users" />
+          <PerformanceRow label="Staffing Pressure" value={rows.pressure ? `${rows.pressure.capacity?.ratio || '—'}` : '—'} sub={rows.pressure?.name} tone="text-amber-300" onClick={rows.pressure ? () => onFly(rows.pressure) : undefined} icon="icon-users" />
           <PerformanceRow label="Average Score" value={`${rows.avg}%`} sub={`${rows.count} schools`} />
         </div>
 

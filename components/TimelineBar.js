@@ -1,6 +1,11 @@
 /* KEDIS Timeline Bar — bottom-center "Time Machine" with historical data replay.
  * Drives camera through REAL data: inspection events, school construction, enrollment trends.
  * Scrub → camera flies smoothly to each frame's location.
+ *
+ * Data shapes (verified against api/inspections.js):
+ *   inspections[] -> { id, schoolId, schoolName, constituencyId, constituency, date,
+ *                      submittedAt, scheduledAt, status, type, result, score, health, gps }
+ * schools[]     -> { id, name, phase, lat, lng, health, score, capacity:{students,teachers,ratio} }
  */
 const { useState, useEffect, useMemo, useCallback } = React;
 
@@ -11,40 +16,64 @@ function TimelineBar({ schools = [], open, onClose, constituencies = [] }) {
   const [source, setSource] = useState('tour');
   const [speed, setSpeed] = useState(1);
 
+  /* Keep the global school index in sync (used for schoolId -> school resolution). */
+  useEffect(() => { window.__kedisSchools = schools; }, [schools]);
+
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
+    setFrames([]);
+    setIdx(0);
+    setPlaying(false);
     (async () => {
       try {
-        const r = await fetch(`${window.KEDIS_API_BASE || ''}/api/inspections`, {
+        const r = await fetch(`${window.KEDIS_API_BASE || ''}/api/inspections?limit=200`, {
           credentials: 'include',
           headers: { ...(window.kedisAuthHeaders ? window.kedisAuthHeaders() : {}) },
         });
         if (r.ok) {
           const d = await r.json();
           const insp = Array.isArray(d) ? d : d.inspections || d.items || [];
-          if (insp.length) {
-            const sorted = [...insp].sort((a, b) => new Date(a.submitted_at || a.captured_at || 0) - new Date(b.submitted_at || b.captured_at || 0));
-            const built = sorted.map(x => ({
-              id: x.id, schoolId: x.school_id, label: 'Inspection',
-              detail: `${x.inspection_type || 'routine'} · ${x.result || x.status || ''}`,
-              time: x.submitted_at || x.captured_at,
-            }));
-            if (!cancelled) { setFrames(built); setSource('inspection'); return; }
+          const planned = insp.filter(x => x && x.schoolId != null && (x.submittedAt || x.scheduledAt || x.date));
+          if (planned.length) {
+            const build = s => ({ ...s, name: s.name || s.schoolName || `School #${s.schoolId}` });
+            const sorted = [...planned]
+              .sort((a, b) => new Date(a.submittedAt || a.date || a.scheduledAt || 0) - new Date(b.submittedAt || b.date || b.scheduledAt || 0))
+              .map((x, i) => {
+                // attach the school's real coords if we can resolve it (fallback to inspection gps)
+                const s = (schools || []).find(z => String(z.id) === String(x.schoolId));
+                let lat = null, lng = null, schoolObj = null;
+                if (s) { lat = Number(s.lat); lng = Number(s.lng); schoolObj = s; }
+                else if (x.gps && x.gps.lat != null && x.gps.lng != null) { lat = Number(x.gps.lat); lng = Number(x.gps.lng); }
+                return {
+                  key: `insp-${x.id || i}`,
+                  schoolId: x.schoolId,
+                  label: x.type || 'Inspection',
+                  subtitle: (s ? s.name : x.schoolName) || `School #${x.schoolId}`,
+                  detail: `${x.type || 'routine'} · ${x.result || x.status || ''}`,
+                  time: x.submittedAt || x.date || x.scheduledAt,
+                  lat, lng, school: schoolObj,
+                };
+              });
+            if (!cancelled) { setFrames(sorted); setSource('inspection'); return; }
           }
         }
       } catch {}
-      // Fallback: guided school tour
-      const list = (window.__kedisSchools || []).length ? window.__kedisSchools : schools;
-      const built = (list || []).slice(0, 80).map(s => ({
-        id: s.id, schoolId: s.id, label: 'School', subtitle: s.name, school: s,
+      // Fallback A: merge the inspection log set (already loaded above) — if none, tour.
+      // Fallback B: guided school tour over the county.
+      const list = (window.__kedisSchools && window.__kedisSchools.length) ? window.__kedisSchools : schools;
+      const built = (list || []).slice(0, 80).map((s, i) => ({
+        key: `tour-${s.id || i}`,
+        schoolId: s.id,
+        label: 'School',
+        subtitle: s.name,
+        school: s,
+        lat: Number(s.lat), lng: Number(s.lng),
       }));
       if (!cancelled) { setFrames(built); setSource('tour'); }
     })();
     return () => { cancelled = true; };
-  }, [open]);
-
-  useEffect(() => { window.__kedisSchools = schools; }, [schools]);
+  }, [open, schools]);
 
   const goTo = useCallback(i => {
     const clamped = Math.max(0, Math.min(frames.length - 1, i));
@@ -52,14 +81,20 @@ function TimelineBar({ schools = [], open, onClose, constituencies = [] }) {
     const frame = frames[clamped];
     if (!frame) return;
     const map = window.kedisMapController || window.godseyeMapController;
+    // Prefer resolved coords on the frame; fall back to school lookup.
     if (frame.lat != null && frame.lng != null) {
       map?.flyTo?.({ lat: Number(frame.lat), lng: Number(frame.lng), zoom: frame.zoom || 15, pitch: 58, duration: 1200 / speed });
     } else if (frame.school) {
       map?.flyTo?.({ lat: Number(frame.school.lat), lng: Number(frame.school.lng), zoom: 15, pitch: 58, duration: 1200 / speed });
-      window.dispatchEvent(new CustomEvent('kedis-select-school', { detail: { id: frame.school.id } }));
-    } else if (frame.schoolId && (window.__kedisSchools || []).length) {
+    } else if (frame.schoolId != null && (window.__kedisSchools || []).length) {
       const s = (window.__kedisSchools || []).find(x => String(x.id) === String(frame.schoolId));
-      if (s) { map?.flyTo?.({ lat: Number(s.lat), lng: Number(s.lng), zoom: 15, pitch: 58, duration: 1200 / speed }); window.dispatchEvent(new CustomEvent('kedis-select-school', { detail: { id: s.id } })); }
+      if (s) { map?.flyTo?.({ lat: Number(s.lat), lng: Number(s.lng), zoom: 15, pitch: 58, duration: 1200 / speed }); }
+    }
+    // Open the selected school info card when we have a real school.
+    if (frame.school) {
+      window.dispatchEvent(new CustomEvent('kedis-select-school', { detail: { id: frame.school.id } }));
+    } else if (frame.schoolId != null) {
+      window.dispatchEvent(new CustomEvent('kedis-select-school', { detail: { id: frame.schoolId } }));
     }
   }, [frames, speed]);
 
@@ -77,10 +112,10 @@ function TimelineBar({ schools = [], open, onClose, constituencies = [] }) {
   const pct = frames.length > 1 ? (idx / (frames.length - 1)) * 100 : 0;
 
   return (
-    <div className="fixed bottom-16 left-1/2 -translate-x-1/2 z-[60] w-[min(600px,calc(100vw-24px))] clay-panel rounded-2xl px-4 pt-3 pb-3 pointer-events-auto animate-slide-up">
-      <style jsx>{`
-        .animate-slide-up { animation: slideUp 0.35s ease-out both; }
-        @keyframes slideUp { from { opacity: 0; transform: translateY(12px) translateX(-50%); } to { opacity: 1; transform: translateY(0) translateX(-50%); } }
+    <div className="fixed bottom-16 left-1/2 -translate-x-1/2 z-[60] w-[min(620px,calc(100vw-24px))] clay-panel rounded-2xl px-4 pt-3 pb-3 pointer-events-auto animate-slide-up">
+      <style type="text/css">{`
+        .animate-slide-up { animation: kedisSlideUp 0.35s ease-out both; }
+        @keyframes kedisSlideUp { from { opacity: 0; transform: translateY(12px) translateX(-50%); } to { opacity: 1; transform: translateY(0) translateX(-50%); } }
       `}</style>
 
       {/* Header */}
@@ -97,10 +132,12 @@ function TimelineBar({ schools = [], open, onClose, constituencies = [] }) {
       {/* Current frame info */}
       <div className="flex items-center gap-3 mb-2">
         <div className="flex-1 min-w-0">
-          <div className="text-[10px] font-semibold text-text-primary truncate">{frame.subtitle || frame.label || `Frame ${idx + 1}`}</div>
-          <div className="text-[8px] text-text-muted truncate">{frame?.school?.name || (source === 'inspection' ? `School #${frame.schoolId}` : '')}</div>
+          <div className="text-[10px] font-semibold text-text-primary truncate">{frame.subtitle || frame.school?.name || `Frame ${idx + 1}`}</div>
+          <div className="text-[8px] text-text-muted truncate">
+            {frame.time ? `${new Date(frame.time).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })} · ${frame.detail || frame.label}` : (frame.detail || (source === 'inspection' ? `School #${frame.schoolId}` : ''))}
+          </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <button onClick={() => { setPlaying(false); goTo(idx - 1); }} className="py-1 px-2 rounded-lg text-text-secondary hover:bg-surface-hover transition-all" aria-label="Previous"><i className="icon-chevrons-left text-[10px]"></i></button>
           <button onClick={() => setPlaying(p => !p)} className="px-4 py-1.5 rounded-lg bg-cyan-500/10 border border-cyan-500/25 text-cyan-300 text-[9px] font-semibold hover:bg-cyan-500/20 transition-all">
             {playing ? <><i className="icon-pause text-[9px] mr-1"></i>Pause</> : <><i className="icon-play text-[9px] mr-1"></i>Play</>}
@@ -126,19 +163,16 @@ function TimelineBar({ schools = [], open, onClose, constituencies = [] }) {
           className="w-full"
           style={{ accentColor: '#22d3ee' }}
         />
-        <div className="absolute bottom-full left-0 right-0 h-2 pointer-events-none">
-          <div className="absolute top-0 bottom-0 bg-cyan-400/30 rounded-full" style={{ width: `${pct}%` }}></div>
-        </div>
       </div>
 
       {/* Time markers */}
       <div className="flex items-center justify-between text-[7px] text-text-muted">
         <span>{frames[0]?.time ? new Date(frames[0].time).toLocaleDateString() : 'Start'}</span>
-        <span className="flex-1 mx-2 relative">
+        <span className="flex-1 mx-2 relative h-1">
           <div className="absolute top-1/2 left-0 right-0 h-px bg-surface-border-divider"></div>
-          <div className="absolute top-1/2 transform -translate-y-1/2 w-full flex justify-between">
-            {frames.slice(0, 5).map((f, i) => <div key={i} className="w-1 h-1 rounded-full bg-cyan-400/50" style={{ left: `${(i / 4) * 100}%` }}></div>)}
-          </div>
+          {frames.map((f, i) => i % Math.max(1, Math.ceil(frames.length / 5)) === 0 && (
+            <div key={f.key || i} className="absolute top-1/2 -translate-y-1/2 w-1 h-1 rounded-full bg-cyan-400/50" style={{ left: `${(i / (frames.length - 1)) * 100}%` }}></div>
+          ))}
         </span>
         <span>{frames[frames.length - 1]?.time ? new Date(frames[frames.length - 1].time).toLocaleDateString() : 'Now'}</span>
       </div>

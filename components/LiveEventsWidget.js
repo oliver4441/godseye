@@ -35,7 +35,7 @@ function LiveEventsWidget({ schools, constituencies, context, onSelectSchool }) 
       // Derived events from current data
       scopedSchools.forEach(s => {
         if (s.health === 'critical') out.push({ id: `ev-${s.id}-c`, type: 'critical', title: 'Critical Health', school: s, text: `${s.name} flagged critical (score ${s.score}%)`, time: 'Now' });
-        if (Number(s.ratio) >= 40) out.push({ id: `ev-${s.id}-r`, type: 'staffing', title: 'Staffing Pressure', school: s, text: `${s.name} at ${s.ratio}:1 ratio`, time: 'Now' });
+        if (Number.parseFloat(String(s.capacity?.ratio || '0')) >= 40) out.push({ id: `ev-${s.id}-r`, type: 'staffing', title: 'Staffing Pressure', school: s, text: `${s.name} at ${s.capacity?.ratio || '?'} ratio`, time: 'Now' });
         if (Number(s.score) < 50) out.push({ id: `ev-${s.id}-p`, type: 'performance', title: 'Performance Risk', school: s, text: `${s.name} scores ${s.score}%`, time: 'Now' });
       });
 
@@ -47,8 +47,8 @@ function LiveEventsWidget({ schools, constituencies, context, onSelectSchool }) 
         if (cancelled) return;
         const insp = Array.isArray(d) ? d : d?.inspections || d?.items || [];
         insp.slice(0, 10).forEach(x => {
-          const school = schools.find(s => String(s.id) === String(x.school_id));
-          if (school) out.push({ id: `insp-${x.id}`, type: 'inspection', title: x.inspection_type || 'Inspection', school, text: `${school.name} · ${x.result || x.status || 'completed'}`, time: x.submitted_at || x.captured_at || 'Recent' });
+          const school = schools.find(s => String(s.id) === String(x.schoolId != null ? x.schoolId : x.school_id));
+          if (school) out.push({ id: `insp-${x.id}`, type: 'inspection', title: x.type || x.inspection_type || 'Inspection', school, text: `${school.name} · ${x.result || x.status || 'completed'}`, time: x.submittedAt || x.date || x.submitted_at || x.captured_at || 'Recent' });
         });
         if (!cancelled) { setEvents(out.sort((a, b) => new Date(b.time) - new Date(a.time)).slice(0, 30)); setLoading(false); }
       }).catch(() => { if (!cancelled) { setEvents(out.slice(0, 30)); setLoading(false); } });

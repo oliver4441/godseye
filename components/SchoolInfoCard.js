@@ -23,7 +23,7 @@ function SchoolInfoCard({ school, onClose, onFocusMap }) {
     fetch(`${window.KEDIS_API_BASE || ''}/api/inspections?schoolId=${school.id}&limit=5`, {
       credentials: 'include',
       headers: { ...(window.kedisAuthHeaders ? window.kedisAuthHeaders() : {}) }
-    }).then(r => r.ok ? r.json() : []).then(d => { if (!cancelled) setInspections(Array.isArray(d) ? d : d?.items || []); }).catch(() => {});
+    }).then(r => r.ok ? r.json() : []).then(d => { if (!cancelled) setInspections((Array.isArray(d) ? d : d?.inspections || d?.items || []).slice(0, 5)); }).catch(() => {});
     try {
       const io = window.KEDISIntelligenceOperations;
       const sigs = io?.detectSignals ? (io.detectSignals(window.__kedisSchools || []) || []) : [];
@@ -120,15 +120,15 @@ function SchoolInfoCard({ school, onClose, onFocusMap }) {
           {inspections.length === 0 && <div className="text-[8.5px] text-text-muted">No inspections logged.</div>}
           {inspections.slice(0, 3).map(ins => (
             <div key={ins.id} className="flex items-center justify-between text-[8.5px] rounded-md px-1.5 py-1 bg-surface-elevated/50">
-              <span className="text-text-secondary truncate pr-2">{ins.inspection_type || 'Inspection'}</span>
-              <span className={`uppercase text-[7px] font-semibold shrink-0 ${ins.status === 'completed' ? 'text-emerald-400' : ins.status === 'pending' ? 'text-amber-300' : 'text-text-muted'}`}>{ins.status || '—'}</span>
+              <span className="text-text-secondary truncate pr-2">{ins.type || ins.inspection_type || 'Inspection'}</span>
+              <span className={`uppercase text-[7px] font-semibold shrink-0 ${ins.status === 'completed' ? 'text-emerald-400' : (ins.status === 'planned' || ins.status === 'in_progress' || ins.status === 'pending') ? 'text-amber-300' : 'text-text-muted'}`}>{ins.status || '—'}</span>
             </div>
           ))}
         </div>
 
         {/* Actions */}
         <div className="pt-1 border-t border-surface-border-divider flex gap-2">
-          <button onClick={onFocusMap} className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl bg-cyan-500/15 border border-cyan-500/25 text-[10px] font-semibold text-cyan-300 hover:bg-cyan-500/25 transition-all">
+          <button onClick={() => { handleFlyTo(); onFocusMap?.(); }} className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl bg-cyan-500/15 border border-cyan-500/25 text-[10px] font-semibold text-cyan-300 hover:bg-cyan-500/25 transition-all">
             <i className="icon-crosshair text-[10px]"></i>Focus on Map
           </button>
           <a href={`/school.html?id=${school.id}`} className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl bg-blue-500/15 border border-blue-500/25 text-[10px] font-semibold text-blue-300 hover:bg-blue-500/25 transition-all">

@@ -12,8 +12,8 @@ function InfrastructureWidget({ schools, constituencies, context, onSelectSchool
     const list = scoped;
     const healths = { good: 0, warning: 0, critical: 0 };
     list.forEach(s => { healths[s.health] = (healths[s.health] || 0) + 1; });
-    const noTeachers = list.filter(s => Number(s.teachers || 0) === 0 && Number(s.students || 0) > 0).length;
-    const capacitySchools = list.filter(s => Number(s.ratio || 0) >= 40).length;
+    const noTeachers = list.filter(s => Number(s.capacity?.teachers || 0) === 0 && Number(s.capacity?.students || 0) > 0).length;
+    const capacitySchools = list.filter(s => Number.parseFloat(String(s.capacity?.ratio || '0')) >= 40).length;
     const total = Math.max(list.length, 1);
     return {
       healths, total,
