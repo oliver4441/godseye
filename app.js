@@ -86,13 +86,26 @@ function App() {
   const handleLocationClick = useCallback(() => {
     const map = window.kedisMapController || window.godseyeMapController;
     if (window.kedisUserLocation) { map?.clearUserLocation?.(); setLocationStatus('idle'); return; }
-    if (!navigator.geolocation) { setLocationStatus('error'); return; }
+    if (!navigator.geolocation) { setLocationStatus('unavailable'); return; }
     setLocationStatus('locating');
-    navigator.geolocation.getCurrentPosition(
-      pos => { const r = map?.setUserLocation?.({ lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy }); setLocationStatus(r?.ok ? 'enabled' : 'error'); },
-      () => setLocationStatus('error'),
-      { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 }
-    );
+    let settled = false;
+    const finish = (status) => { if (!settled) { settled = true; setLocationStatus(status); } };
+    try {
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          const r = map?.setUserLocation?.({ lat: pos.coords.latitude, lng: pos.coords.longitude, accuracy: pos.coords.accuracy });
+          Promise.resolve(r).then(res => finish(res?.ok ? 'enabled' : 'unavailable')).catch(() => finish('unavailable'));
+        },
+        err => {
+          // Distinguish real permission denial from transient failures so the
+          // Live widget can explain what happened instead of a bare 'error'.
+          if (err?.code === 1) finish('denied');
+          else if (err?.code === 3) finish('timeout');
+          else finish('unavailable');
+        },
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 }
+      );
+    } catch (_) { finish('unavailable'); }
   }, []);
 
   useEffect(() => {

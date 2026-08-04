@@ -72,6 +72,26 @@ const MAPBOX_STYLES = {
   standard: 'mapbox://styles/mapbox/dark-v11',
 };
 
+/* Token-free fallback basemap (OpenStreetMap raster tiles). Used whenever the
+ * Mapbox token is missing/stubbed/invalid or style requests get auth errors —
+ * the map NEVER hard-fails: it degrades to OSM instead. */
+const OSM_STYLE = {
+  version: 8,
+  sources: {
+    osm: { type: 'raster', tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], tileSize: 256, attribution: '© OpenStreetMap contributors', maxzoom: 19 },
+  },
+  layers: [{ id: 'osm', type: 'raster', source: 'osm' }],
+};
+
+/* A real Mapbox public token is ~90+ chars starting with pk. Stub/truncated
+ * tokens (e.g. 'pk.eyJ1Ij...q1sQ') must not be trusted. */
+const hasValidMapboxToken = () => {
+  try {
+    const t = (window.KEDIS_MAP_CONFIG || {}).mapboxToken || '';
+    return typeof t === 'string' && t.startsWith('pk.') && t.length > 40;
+  } catch (_) { return false; }
+};
+
 // ── URL hash state (#z=zoom/lat/lng&mode=&s=) — shareable, back-button, refresh-proof ──
 function hashRead() {
   try {
@@ -455,10 +475,51 @@ function SpatialView3D({
   useEffect(() => {
     if (!mapEl.current || mapRef.current) return;
 
-    // Mapbox GL JS is injected asynchronously by the SpatialView runtime loader
-    // (SpatialView.js). If it hasn't arrived yet, wait for it instead of
-    // bailing out forever — the effect re-runs via retryKey once it lands.
+    // Mapbox GL JS is NOT loaded anywhere else on the dashboard page — the old
+    // SpatialView.js runtime bridge that injected it was dropped in the esbuild
+    // migration. So the 3D view must bootstrap the WebGL engine itself: load
+    // Mapbox GL from two CDNs, then fall back to MapLibre GL (free, API
+    // compatible) so the map NEVER fails to load. KEDIS overlays work on any
+    // of them.
     if (typeof window.mapboxgl === 'undefined') {
+      const bootMapEngine = () => {
+        let settled = false;
+        const setEngine = lib => { if (settled) return; settled = true; window.mapboxgl = lib; setRetryKey(k => k + 1); };
+        const loadScript = src => new Promise((resolve, reject) => {
+          if (document.querySelector(`script[data-kedis-mapsrc="${src}"]`)) return resolve();
+          const s = document.createElement('script');
+          s.src = src; s.async = true; s.dataset.kedisMapsrc = src;
+          const timer = setTimeout(() => { s.onload = s.onerror = null; reject(new Error('timeout')); }, 15000);
+          s.onload = () => { clearTimeout(timer); resolve(); };
+          s.onerror = () => { clearTimeout(timer); reject(new Error('error')); };
+          document.head.appendChild(s);
+        });
+        const cssHref = 'https://unpkg.com/mapbox-gl@3.7.0/dist/mapbox-gl.css';
+        if (!document.querySelector('link[data-kedis-mapbox-css]')) {
+          const link = document.createElement('link');
+          link.rel = 'stylesheet'; link.href = cssHref; link.dataset.kedisMapboxCss = '1';
+          document.head.appendChild(link);
+        }
+        const cdn = [
+          'https://unpkg.com/mapbox-gl@3.7.0/dist/mapbox-gl.js',
+          'https://cdn.jsdelivr.net/npm/mapbox-gl@3.7.0/dist/mapbox-gl.js',
+        ];
+        (async () => {
+          for (const src of cdn) {
+            if (window.mapboxgl) { setEngine(window.mapboxgl); return; }
+            try { await loadScript(src); if (window.mapboxgl) { setEngine(window.mapboxgl); return; } } catch (_) {}
+          }
+          const mlCdn = [
+            'https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.js',
+            'https://cdn.jsdelivr.net/npm/maplibre-gl@3.6.2/dist/maplibre-gl.js',
+          ];
+          for (const src of mlCdn) {
+            if (window.maplibregl) { setEngine(window.maplibregl); return; }
+            try { await loadScript(src); if (window.maplibregl) { setEngine(window.maplibregl); return; } } catch (_) {}
+          }
+        })();
+      };
+      bootMapEngine();
       const wait = setInterval(() => {
         if (typeof window.mapboxgl !== 'undefined') {
           clearInterval(wait);
@@ -467,8 +528,8 @@ function SpatialView3D({
       }, 200);
       const bail = setTimeout(() => {
         clearInterval(wait);
-        if (!mapRef.current) setMapError('The 3D map library could not be loaded. Check your connection and try again.');
-      }, 25000);
+        if (!mapRef.current) setRetryKey(k => k + 1); // keep retrying — no hard error
+      }, 30000);
       return () => { clearInterval(wait); clearTimeout(bail); };
     }
 
@@ -476,10 +537,13 @@ function SpatialView3D({
     try { const cfg = window.KEDIS_MAP_CONFIG || {}; if (cfg.mapboxToken) window.mapboxgl.accessToken = cfg.mapboxToken; } catch (_) {}
 
     let active = true;
-    // If the map hasn't loaded within 15s, surface an error state instead of an infinite skeleton
+    // Do not hard-fail the map. If the primary style takes too long (bad token,
+    // throttled CDN), swap to the token-free OSM basemap instead of an error state.
     const loadTimer = setTimeout(() => {
-      if (active && !mapRef.current?.loaded()) setMapError('The map is taking too long to load. Check your connection and try again.');
-    }, 15000);
+      if (active && mapRef.current && !mapRef.current.loaded()) {
+        try { mapRef.current.setStyle(OSM_STYLE); } catch (_) {}
+      }
+    }, 12000);
 
     /* Re-usable KEDIS overlay stack (sprites, sources, layers, handlers).
      * Runs on the first 'load' AND after every setStyle ('style.load'), because
@@ -492,9 +556,10 @@ function SpatialView3D({
     /* Creates the Mapbox GL map and wires the first-load hook. */
     const boot = () => {
       if (!active || mapRef.current) return;
+      const baseStyle = hasValidMapboxToken() ? MAPBOX_STYLES.aerial : OSM_STYLE;
       const map = new mapboxgl.Map({
         container: mapEl.current,
-        style: MAPBOX_STYLES.aerial,
+        style: baseStyle,
         center: [35.28, -0.37],
         zoom: 8.8,
         pitch: deviceProfile.mobile ? 48 : pitch,
@@ -509,10 +574,19 @@ function SpatialView3D({
       map.addControl(new mapboxgl.NavigationControl({ visualizePitch: true }), 'bottom-right');
       map.addControl(new mapboxgl.ScaleControl({ maxWidth: 120, unit: 'metric' }), 'bottom-left');
 
-      // Suppress known harmless vector tile decoder warnings from third-party tiles
+      // Suppress known harmless vector tile decoder warnings from third-party tiles,
+      // and auto-degrade to the OSM basemap on Mapbox auth/tile failures instead of
+      // surfacing a fatal error.
+      let feltAuthError = false;
       map.on('error', e => {
         const msg = e?.error?.message || e?.message || '';
         if (msg.includes('Unimplemented type') || msg.includes('Aborted') || msg.includes('not supported on globe')) return;
+        const authish = /401|403|forbidden|unauthori|invalid token|access token|style does not exist|missing\.access/i.test(msg);
+        if (authish && !feltAuthError && mapRef.current) {
+          feltAuthError = true;
+          try { mapRef.current.setStyle(OSM_STYLE); } catch (_) {}
+          return;
+        }
         console.warn('[mapbox]', msg);
       });
 
@@ -848,7 +922,7 @@ function SpatialView3D({
         /* Terrain DEM re-applied after every style swap. Uses Mapbox
          * terrain-rgb elevation tiles, token-gated like the basemap. */
         try {
-          if (terrain) {
+          if (terrain && hasValidMapboxToken()) {
             if (!map.getSource('terrain-dem')) {
               map.addSource('terrain-dem', { type: 'raster-dem', url: 'mapbox://mapbox.terrain-rgb', tileSize: 256, maxzoom: 14 });
             }
@@ -980,7 +1054,11 @@ function SpatialView3D({
            * via initOverlaysRef. The aerial view IS the Mapbox satellite
            * style — no extra raster overlay layer is needed anymore. */
           const switchStyle = (styleUrl, after) => {
-            map.setStyle(styleUrl);
+            /* No valid Mapbox token → every view renders the token-free OSM
+             * basemap. Globe/terrain still function (projection/terrain are
+             * separate from the raster source) but without Mapbox imagery. */
+            const url = hasValidMapboxToken() ? styleUrl : OSM_STYLE;
+            map.setStyle(url);
             map.once('style.load', () => {
               initOverlaysRef.current?.(map);
               after?.();
@@ -1078,13 +1156,27 @@ function SpatialView3D({
       setUserLocation: ({ lat, lng, accuracy = 0 }) => {
         const latN = Number(lat), lngN = Number(lng);
         if (!Number.isFinite(latN) || !Number.isFinite(lngN)) return { ok:false, reason:'Invalid coordinates' };
-        const src = map.getSource('kedis-via-user');
-        if (!src) return { ok:false, reason:'Map not ready' };
-        userDotRef.current = { lat:latN, lng:lngN, accuracy:Number(accuracy) || 0, at:Date.now() };
-        src.setData({ type:'FeatureCollection', features:[{ type:'Feature', geometry:{ type:'Point', coordinates:[lngN, latN] }, properties:{ accuracy:userDotRef.current.accuracy } }] });
-        map.flyTo({ center:[lngN, latN], zoom:Math.max(map.getZoom(), deviceProfile.mobile ? 14 : 15), pitch:Math.min(map.getPitch(), 58), duration:deviceProfile.duration });
-        window.kedisUserLocation = userDotRef.current;
-        return { ok:true, location:{ lat:latN, lng:lngN, accuracy:userDotRef.current.accuracy } };
+        const apply = () => {
+          const src = map.getSource('kedis-via-user');
+          if (!src) return { ok:false, reason:'Map not ready' };
+          userDotRef.current = { lat:latN, lng:lngN, accuracy:Number(accuracy) || 0, at:Date.now() };
+          src.setData({ type:'FeatureCollection', features:[{ type:'Feature', geometry:{ type:'Point', coordinates:[lngN, latN] }, properties:{ accuracy:userDotRef.current.accuracy } }] });
+          map.flyTo({ center:[lngN, latN], zoom:Math.max(map.getZoom(), deviceProfile.mobile ? 14 : 15), pitch:Math.min(map.getPitch(), 58), duration:deviceProfile.duration });
+          window.kedisUserLocation = userDotRef.current;
+          return { ok:true, location:{ lat:latN, lng:lngN, accuracy:userDotRef.current.accuracy } };
+        };
+        // If the map/source isn't ready yet (login → location click race),
+        // wait up to ~6s for it instead of surfacing an error immediately.
+        const src0 = map.getSource('kedis-via-user');
+        if (src0) return apply();
+        return new Promise(resolve => {
+          let tries = 0;
+          const iv = setInterval(() => {
+            tries += 1;
+            if (map.getSource('kedis-via-user')) { clearInterval(iv); resolve(apply()); }
+            else if (tries >= 30) { clearInterval(iv); resolve({ ok:false, reason:'Map not ready' }); }
+          }, 200);
+        });
       },
       clearUserLocation: () => {
         userDotRef.current = null;
@@ -1408,17 +1500,13 @@ function SpatialView3D({
     {!ready && (
       <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-surface-deepest">
         {mapError ? (
-          <div className="flex flex-col items-center max-w-[280px] text-center px-6">
-            <div className="w-12 h-12 rounded-full border border-red-500/30 bg-red-500/10 flex items-center justify-center mb-4">
-              <i className="icon-triangle-alert text-red-400"></i>
+          <div className="flex flex-col items-center max-w-[300px] text-center px-6">
+            <div className="w-12 h-12 rounded-full border border-amber-500/30 bg-amber-500/10 flex items-center justify-center mb-4">
+              <i className="icon-triangle-alert text-amber-400"></i>
             </div>
-            <div className="text-sm font-semibold text-text-primary mb-1.5">Map failed to load</div>
-            <div className="text-[11px] text-text-tertiary leading-relaxed mb-5">{mapError}</div>
-            <button
-              onClick={() => { setMapError(null); setRetryKey(k => k + 1); }}
-              className="touch-target px-4 py-2 rounded-xl bg-blue-500 hover:bg-blue-400 text-white text-xs font-semibold transition-colors">
-              Retry
-            </button>
+            <div className="text-sm font-semibold text-text-primary mb-1.5">Map is warming up</div>
+            <div className="text-[11px] text-text-tertiary leading-relaxed mb-5">{mapError} Auto-retrying…</div>
+            <div className="w-5 h-5 rounded-full border-2 border-amber-500/30 border-t-amber-500 animate-spin"></div>
           </div>
         ) : (<>
         {/* Animated map skeleton grid */}

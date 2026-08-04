@@ -30,24 +30,37 @@
   });
 
   const loadMapbox = async () => {
-    if (!document.querySelector('link[data-kedis-mapbox-css]')) {
+    if (window.mapboxgl) { setMapboxToken(); return; }
+    const css = document.querySelector('link[data-kedis-mapbox-css]');
+    if (!css) {
       const link = document.createElement('link');
       link.rel = 'stylesheet';
       link.href = 'https://unpkg.com/mapbox-gl@3.7.0/dist/mapbox-gl.css';
       link.dataset.kedisMapboxCss = '1';
       document.head.appendChild(link);
     }
-    if (window.mapboxgl) {
-      setMapboxToken();
-      return;
+    const cdn = [
+      'https://unpkg.com/mapbox-gl@3.7.0/dist/mapbox-gl.js',
+      'https://cdn.jsdelivr.net/npm/mapbox-gl@3.7.0/dist/mapbox-gl.js',
+    ];
+    let lastErr = null;
+    for (const src of cdn) {
+      try { await loadScript(src); if (window.mapboxgl) { setMapboxToken(); return; } }
+      catch (err) { lastErr = err; }
     }
-    try {
-      await loadScript('https://unpkg.com/mapbox-gl@3.7.0/dist/mapbox-gl.js');
-    } catch (err) {
-      // Fall back to jsDelivr if unpkg is slow or blocked (ISP throttling etc.)
-      await loadScript('https://cdn.jsdelivr.net/npm/mapbox-gl@3.7.0/dist/mapbox-gl.js');
+    // Mapbox GL could not load from any CDN — fall back to MapLibre GL,
+    // a free, API-compatible drop-in (Map, Popup, NavigationControl,
+    // ScaleControl all exist). Alias it as mapboxgl so SpatialView3D is
+    // unchanged. It also renders the token-free OSM fallback style.
+    const mlCdn = [
+      'https://unpkg.com/maplibre-gl@3.6.2/dist/maplibre-gl.js',
+      'https://cdn.jsdelivr.net/npm/maplibre-gl@3.6.2/dist/maplibre-gl.js',
+    ];
+    for (const src of mlCdn) {
+      try { await loadScript(src); if (window.maplibregl) { window.mapboxgl = window.maplibregl; setMapboxToken(); return; } }
+      catch (err) { lastErr = err; }
     }
-    setMapboxToken();
+    throw lastErr || new Error('No WebGL map library could be loaded');
   };
 
   const setMapboxToken = () => {

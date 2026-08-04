@@ -20,6 +20,20 @@ function TopRightHUD({ theme, onThemeToggle, onSignOut, onSettings, user, locati
 
   const unreadCount = notifications.filter(n => n.type === 'critical' || n.type === 'warning').length;
 
+  /* Human labels for every geolocation state — no bare 'error' text. */
+  const LOC_LABEL = {
+    idle: 'Location off', locating: 'Locating…', enabled: 'Location live',
+    denied: 'Location denied', timeout: 'Location timed out', unavailable: 'Location unavailable',
+  };
+  const LOC_DOT = {
+    idle: 'bg-surface-border', locating: 'bg-amber-400 animate-pulse',
+    enabled: 'bg-emerald-400 pulse-dot', denied: 'bg-red-400', timeout: 'bg-amber-400', unavailable: 'bg-red-400',
+  };
+  const LOC_ICON = {
+    idle: 'icon-navigation', locating: 'icon-loader', enabled: 'icon-crosshair',
+    denied: 'icon-lock', timeout: 'icon-alert-triangle', unavailable: 'icon-alert-triangle',
+  };
+
   return (
     <div className="fixed top-4 right-4 z-[40] flex flex-col items-end gap-2 pointer-events-auto">
       {/* Live Status + Location */}
@@ -34,14 +48,14 @@ function TopRightHUD({ theme, onThemeToggle, onSignOut, onSettings, user, locati
       >
         <div className="p-2 space-y-2">
           <div className="flex items-center gap-2">
-            <span className={`w-2 h-2 rounded-full ${locationStatus === 'enabled' ? 'bg-emerald-400 pulse-dot' : locationStatus === 'locating' ? 'bg-amber-400 animate-pulse' : 'bg-surface-border'}`}></span>
-            <span className="text-[10px] font-medium text-text-secondary capitalize">{locationStatus}</span>
+            <span className={`w-2 h-2 rounded-full ${LOC_DOT[locationStatus] || 'bg-surface-border'}`}></span>
+            <span className="text-[10px] font-medium text-text-secondary">{LOC_LABEL[locationStatus] || 'Location off'}</span>
           </div>
           <button onClick={onLocationClick}
             className="w-full clay-btn px-3 py-1.5 rounded-lg text-[9px] font-semibold flex items-center justify-center gap-1.5"
             title={locationStatus === 'enabled' ? 'Disable location' : 'Enable location'}>
-            <i className={`icon-${locationStatus === 'enabled' ? 'crosshair' : locationStatus === 'locating' ? 'loader' : 'navigation'} text-[10px]`}></i>
-            {locationStatus === 'enabled' ? 'Disable' : locationStatus === 'locating' ? 'Locating…' : 'Enable'}
+            <i className={`${LOC_ICON[locationStatus] || 'icon-navigation'} text-[10px]`}></i>
+            {locationStatus === 'enabled' ? 'Disable' : locationStatus === 'locating' ? 'Locating…' : locationStatus === 'denied' || locationStatus === 'unavailable' ? 'Retry location' : 'Enable'}
           </button>
           <div className="flex items-center gap-2 text-[8px] text-text-muted">
             <i className="icon-map-pin text-[8px]"></i>
