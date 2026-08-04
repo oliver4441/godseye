@@ -556,18 +556,25 @@ function SpatialView3D({
     /* Creates the Mapbox GL map and wires the first-load hook. */
     const boot = () => {
       if (!active || mapRef.current) return;
-      const baseStyle = hasValidMapboxToken() ? MAPBOX_STYLES.aerial : OSM_STYLE;
-      const map = new mapboxgl.Map({
-        container: mapEl.current,
-        style: baseStyle,
-        center: [35.28, -0.37],
-        zoom: 8.8,
-        pitch: deviceProfile.mobile ? 48 : pitch,
-        bearing: -12,
-        maxPitch: deviceProfile.mobile ? 68 : 72,
-        maxZoom: deviceProfile.maxZoom,
-        attributionControl: true,
-        antialias: false,
+      /* WebGL can be unavailable (VMs, remote desktops, old GPUs). A throw
+       * here would unmount the entire React tree (effect error), killing every
+       * HUD widget with the map. Guard it: keep the widgets alive and let the
+       * 'warming up' state retry periodically instead. */
+      if (!mapEl.current) return;
+      let map = null;
+      try {
+        const baseStyle = hasValidMapboxToken() ? MAPBOX_STYLES.aerial : OSM_STYLE;
+        map = new mapboxgl.Map({
+          container: mapEl.current,
+          style: baseStyle,
+          center: [35.28, -0.37],
+          zoom: 8.8,
+          pitch: deviceProfile.mobile ? 48 : pitch,
+          bearing: -12,
+          maxPitch: deviceProfile.mobile ? 68 : 72,
+          maxZoom: deviceProfile.maxZoom,
+          attributionControl: true,
+          antialias: false,
         cooperativeGestures: false,
         fadeDuration: deviceProfile.lowPower ? 0 : 300,
       });
@@ -593,6 +600,13 @@ function SpatialView3D({
       mapRef.current = map;
       initOverlaysRef.current = initKedisOverlays;
       map.on('load', () => initKedisOverlays(map));
+      } catch (err) {
+        /* WebGL/boot failure — do NOT unmount the tree. Show the soft
+         * 'warming up' state and let the user retry via the retry key. */
+        console.warn('[KEDIS map] boot failed (will retry):', err?.message || err);
+        mapRef.current = null;
+        setTimeout(() => { if (active) setRetryKey(k => k + 1); }, 6000);
+      }
     };
 
     /* Re-usable KEDIS overlay stack (sprites, sources, layers, handlers).
