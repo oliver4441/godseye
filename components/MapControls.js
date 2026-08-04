@@ -1,9 +1,10 @@
 /* KEDIS Map Controls — bottom-center floating control bar */
 const { useState } = React;
 
-function MapControls({ mode, onModeChange, terrain, onTerrainToggle, pitch, onPitchChange, onCompare, compareOpen }) {
+function MapControls({ mode, onModeChange, terrain, onTerrainToggle, pitch, onPitchChange, onCompare, compareOpen, onTimeline, timelineOpen }) {
   const [showMore, setShowMore] = useState(false);
   const hasCompare = typeof onCompare === 'function';
+  const hasTimeline = typeof onTimeline === 'function';
 
   return (
     <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] pointer-events-auto">
@@ -74,6 +75,23 @@ function MapControls({ mode, onModeChange, terrain, onTerrainToggle, pitch, onPi
             >
               <i className="icon-git-compare text-[10px]"></i>
               <span className="hidden sm:inline">Compare</span>
+            </button>
+          )}
+
+          {/* Time Machine */}
+          {hasTimeline && (
+            <button onClick={onTimeline}
+              className={`clay-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[10px] font-semibold transition-all ${
+                timelineOpen
+                  ? 'clay-btn-active bg-cyan-500/20 text-cyan-300 border border-cyan-500/30'
+                  : 'text-slate-400 hover:text-white border border-transparent'
+              }`}
+              title={timelineOpen ? 'Close time machine' : 'Open time machine'}
+              aria-label="Toggle time machine"
+              aria-pressed={timelineOpen}
+            >
+              <i className="icon-clock text-[10px]"></i>
+              <span className="hidden sm:inline">Timeline</span>
             </button>
           )}
 

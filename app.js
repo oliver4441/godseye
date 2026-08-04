@@ -69,6 +69,7 @@ function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
+  const [timelineOpen, setTimelineOpen] = useState(false);
 
   /* VIA whiteboard panels: null = default panel; set = VIA widget (sticky until reset/reload) */
   const [widgets, setWidgets] = useState({ left: null, right: null });
@@ -325,8 +326,24 @@ function App() {
         )
       )}
 
-      {/* Transcription Panel (right, below feed) — desktop only */}
-      {/* REMOVED Aug 2026 — VIA renders its own single chat panel; this was the duplicate overlapping mount */}
+      {/* AI Command HUD (right, below Activity Feed) — draggable/dockable/minimizable */}
+      {!widgetState.right?.hidden && !widgets.right && (
+        <HudWindow
+          id="intelligence"
+          title="Command Center"
+          icon="icon-sparkles"
+          accent="text-cyan-400"
+          right
+          defaultY={210}
+          z={51}
+          onHide={() => {}}
+        >
+          <IntelligenceWidgets schools={schools} onSelectSchool={handleSelectSchool} open />
+        </HudWindow>
+      )}
+
+      {/* Time Machine (bottom center) — toggle via MapControls */}
+      <TimelineBar schools={schools} open={timelineOpen} onClose={() => setTimelineOpen(false)} />
 
       {/* Constituency Compare (right) — toggled */}
       <ConstituencyCompare
@@ -354,6 +371,8 @@ function App() {
         onPitchChange={setPitch}
         onCompare={() => setCompareOpen(o => !o)}
         compareOpen={compareOpen}
+        onTimeline={() => setTimelineOpen(o => !o)}
+        timelineOpen={timelineOpen}
       />
 
       {/* School Popup (bottom left, on selection) — desktop only */}
