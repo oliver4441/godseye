@@ -207,7 +207,7 @@ function CommandCenter({ schools = [], constituencies = [] }) {
     : 'KEDIS DATA UNAVAILABLE';
 
   return (
-    <div className="fixed inset-0 z-[4000]" role="dialog" aria-modal="true" aria-label="KEDIS Command Center">
+    <div className="fixed pointer-events-auto inset-0 z-[4000]" role="dialog" aria-modal="true" aria-label="KEDIS Command Center">
       {/* Backdrop */}
       <div className="absolute inset-0 bg-black/50 backdrop-blur-[2px]" onClick={() => setOpen(false)}></div>
 

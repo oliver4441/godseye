@@ -855,8 +855,8 @@ function SpatialView3D({
 
         map.on('click', 'kedis-schools', e => selectSchool(e.features?.[0]));
         map.on('click', 'kedis-constituency-fill', e => { if (e.features?.[0]) map.flyTo({ center: e.lngLat.toArray(), zoom: 11.5, pitch: deviceProfile.mobile ? 48 : 58, duration: deviceProfile.duration }); });
-        ['kedis-schools','kedis-clusters','kedis-constituency-fill'].forEach(layer => map.on('mouseenter', layer, () => map.getCanvas().style.cursor = 'pointer'));
-        ['kedis-schools','kedis-clusters','kedis-constituency-fill'].forEach(layer => map.on('mouseleave', layer, () => map.getCanvas().style.cursor = ''));
+        ['kedis-schools','kedis-clusters'].forEach(layer => map.on('mouseenter', layer, () => map.getCanvas().style.cursor = 'pointer'));
+        ['kedis-schools','kedis-clusters'].forEach(layer => map.on('mouseleave', layer, () => map.getCanvas().style.cursor = ''));
 
         // HDX reference layer interactions: subcounty → fly-to + name/county popup,
         // facility → name/type/subcounty popup (real HDX data).
@@ -879,8 +879,8 @@ function SpatialView3D({
             .setHTML(`<div style="font:600 11px/1.4 system-ui;color:#0f172a">${g3dEscape(p.name || 'Subcounty')}</div><div style="font:10px/1.5 system-ui;color:#475569">${g3dEscape(p.county || 'Kericho')} · subcounty</div>`)
             .addTo(map);
         });
-        ['kedis-layer-facilities', 'kedis-layer-subcounties-fill'].forEach(layer => map.on('mouseenter', layer, () => map.getCanvas().style.cursor = 'pointer'));
-        ['kedis-layer-facilities', 'kedis-layer-subcounties-fill'].forEach(layer => map.on('mouseleave', layer, () => map.getCanvas().style.cursor = ''));
+        ['kedis-layer-facilities'].forEach(layer => map.on('mouseenter', layer, () => map.getCanvas().style.cursor = 'pointer'));
+        ['kedis-layer-facilities'].forEach(layer => map.on('mouseleave', layer, () => map.getCanvas().style.cursor = ''));
 
         // URL hash state: restore camera/mode/school on load, write on move.
         const restored = hashRead();

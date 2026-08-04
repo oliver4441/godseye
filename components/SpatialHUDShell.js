@@ -135,7 +135,7 @@ function SpatialHUDShell({ children, mapElement }) {
     <div className="h-screen w-screen relative overflow-hidden bg-surface-deepest">
       {mapElement}
       <div className="absolute inset-0 z-[5] pointer-events-none" style={{ background: 'radial-gradient(ellipse at center, transparent 40%, var(--map-vignette) 100%)' }}></div>
-      <div className="absolute inset-0 z-[10] pointer-events-auto" style={{ overflow: 'hidden' }}>
+      <div className="absolute inset-0 z-[10] pointer-events-none" style={{ overflow: 'hidden' }}>
         {children}
       </div>
     </div>

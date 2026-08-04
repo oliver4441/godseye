@@ -200,7 +200,7 @@ function FloatingWidget({ id, title, icon = 'icon-activity', accent = 'text-cyan
   return (
     <div
       ref={ref}
-      className={`fixed transition-[left,top,width,height,opacity,transform] duration-300 ease-out ${min ? 'minimized' : ''} ${docked ? `docked-${docked}` : ''}`}
+      className={`fixed pointer-events-auto transition-[left,top,width,height,opacity,transform] duration-300 ease-out ${min ? 'minimized' : ''} ${docked ? `docked-${docked}` : ''}`}
       style={style}
       onMouseDown={bringToFront}
       onTouchStart={bringToFront}

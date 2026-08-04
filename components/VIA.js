@@ -586,7 +586,7 @@ function VIAImpl({ schools = [], constituencies = [], currentView = 'spatial_vie
         onClick={() => { if (suppressClickRef.current) { suppressClickRef.current = false; return; } panel ? close() : (setPanel(true), setCollapsed(false)); }}
         aria-label={panel ? 'Close VIA' : 'Open VIA chat'}
         title={panel ? 'Close VIA' : 'Open VIA chat'}
-        className={`fixed z-[3001] w-14 h-14 rounded-full border shadow-2xl flex items-center justify-center transition-all touch-none select-none ${fabPos ? '' : 'right-5 bottom-5'} ${panel || status !== 'idle' ? 'bg-blue-500/80 backdrop-blur-xl border-blue-300 text-white scale-105' : 'bg-slate-950/70 backdrop-blur-xl border-blue-400/30 text-blue-300 hover:scale-105 hover:border-blue-300/60'}`}
+        className={`fixed pointer-events-auto z-[3001] w-14 h-14 rounded-full border shadow-2xl flex items-center justify-center transition-all touch-none select-none ${fabPos ? '' : 'right-5 bottom-5'} ${panel || status !== 'idle' ? 'bg-blue-500/80 backdrop-blur-xl border-blue-300 text-white scale-105' : 'bg-slate-950/70 backdrop-blur-xl border-blue-400/30 text-blue-300 hover:scale-105 hover:border-blue-300/60'}`}
       >
         <span className={`absolute inset-0 rounded-full border border-blue-400/20 ${status !== 'idle' ? 'animate-ping' : ''}`}></span>
         <span className="via-eye-wrap" data-state={panel ? 'awake' : (status === 'thinking' ? 'busy' : 'idle')} aria-hidden="true">
