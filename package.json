@@ -12,6 +12,7 @@
     "test": "npm run check:via-tools"
   },
   "dependencies": {
+    "@esbuild/linux-x64": "^0.28.1",
     "@neondatabase/serverless": "^1.0.0",
     "bcryptjs": "^3.0.3",
     "jsonwebtoken": "^9.0.3",

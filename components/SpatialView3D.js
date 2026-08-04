@@ -933,6 +933,7 @@ function SpatialView3D({
     const map = mapRef.current;
     if (!map || !ready) return;
     const controller = {
+      getMap: () => map,
       flyTo: ({ lat, lng, zoom = 13, pitch: p = 58, bearing = -12 }) => { map.flyTo({ center: [Number(lng), Number(lat)], zoom: Math.min(Number(zoom), deviceProfile.maxZoom), pitch: Math.min(Number(p), deviceProfile.mobile ? 72 : 80), bearing, duration: deviceProfile.duration, essential: true }); return { ok:true }; },
       setView: name => {
         const v = String(name || '').toLowerCase() === 'satellite' ? 'aerial' : String(name || '').toLowerCase();

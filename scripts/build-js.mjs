@@ -45,6 +45,7 @@ const pages = [
       'components/ConstituencyCompare.js',
       'components/SpatialView.js',
       'components/SpatialView3D.js',
+      'components/VIAHands.js',
       'components/VIA.js',
       'components/WidgetContent.js',
       'components/VIAWidgetPanel.js',
@@ -73,6 +74,7 @@ const pages = [
     name: 'management',
     outfile: 'dist/kedis-mgmt.js',
     files: [
+      'components/VIAHands.js',
       'components/VIA.js',
       'components/ManagementCRM.js',
       'components/management-app.js',
