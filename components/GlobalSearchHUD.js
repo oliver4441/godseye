@@ -1,7 +1,7 @@
 /* KEDIS Global Search HUD — top-left AI command/search bar.
  * Natural language queries, quick actions, school lookup, map navigation.
  */
-const { useState, useRef, useEffect, useCallback } = React;
+const { useState, useRef, useEffect, useCallback, useMemo } = React;
 
 function GlobalSearchHUD({ schools = [], constituencies = [], onSelectSchool, onFocusCounty, onFocusSubcounty, onClearContext }) {
   const [query, setQuery] = useState('');
