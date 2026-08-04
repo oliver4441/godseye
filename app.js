@@ -70,6 +70,8 @@ function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [compareOpen, setCompareOpen] = useState(false);
   const [timelineOpen, setTimelineOpen] = useState(false);
+  /* Spatial view context — county | subcounty | school. Drives context-aware HUD widgets. */
+  const [viewContext, setViewContext] = useState({ level: 'county', id: null, name: 'Kericho County' });
 
   /* VIA whiteboard panels: null = default panel; set = VIA widget (sticky until reset/reload) */
   const [widgets, setWidgets] = useState({ left: null, right: null });
@@ -215,7 +217,24 @@ function App() {
     }).finally(() => { window.location.href = '/login.html'; });
   }, []);
 
-  const handleSelectSchool = useCallback(school => setSelected(school), []);
+  const handleSelectSchool = useCallback(school => {
+    setSelected(school);
+    if (school) setViewContext({ level: 'school', id: school.id, name: school.name, lat: school.lat, lng: school.lng });
+  }, []);
+
+  const handleClearContext = useCallback(() => setViewContext({ level: 'county', id: null, name: 'Kericho County' }), []);
+
+  const handleFocusCounty = useCallback(() => {
+    window.kedisMapController?.reset?.();
+    handleClearContext();
+  }, [handleClearContext]);
+
+  const handleFocusSubcounty = useCallback(c => {
+    const r = window.kedisMapController?.focusConstituency?.(c.id || c.slug || c.name);
+    const center = c.center || c.center_lat != null ? [Number(c.center_lat ?? c.center?.[0] ?? -0.37), Number(c.center_lng ?? c.center?.[1] ?? 35.28)] : null;
+    setViewContext({ level: 'subcounty', id: c.id, name: c.name, center, bounds: c.bounds });
+    return r;
+  }, []);
 
   const { schools = [], constituencies = [], nationalBenchmarkRatio = 25 } = data || {};
   const totalStudents = useMemo(() => schools.reduce((a, s) => a + Number(s.capacity?.students || 0), 0), [schools]);
@@ -287,7 +306,7 @@ function App() {
 
       {/* Floating Header */}
       <ImmersiveHeader
-        stats={{ schools: schools.length, students: totalStudents, critical: criticalCount }}
+        stats={{ schools: schools.length, students: totalStudents, critical: criticalCount, schoolsList: schools }}
         theme={theme}
         onThemeToggle={toggleTheme}
         onSignOut={handleSignOut}
@@ -296,6 +315,7 @@ function App() {
         sidebarOpen={sidebarOpen}
         locationStatus={locationStatus}
         onLocationClick={handleLocationClick}
+        context={viewContext}
       />
 
       {/* Floating Metrics Panel (left) — desktop only; VIA can replace or hide/minimize it */}
@@ -338,9 +358,21 @@ function App() {
           z={51}
           onHide={() => {}}
         >
-          <IntelligenceWidgets schools={schools} onSelectSchool={handleSelectSchool} open />
+          <IntelligenceWidgets
+            schools={schools}
+            constituencies={constituencies}
+            onSelectSchool={handleSelectSchool}
+            open
+            context={viewContext}
+            onFocusCounty={handleFocusCounty}
+            onFocusSubcounty={handleFocusSubcounty}
+            onClearContext={handleClearContext}
+          />
         </HudWindow>
       )}
+
+      {/* Camera Cluster (bottom right) — zoom / compass / layers / camera presets */}
+      <CameraCluster />
 
       {/* Time Machine (bottom center) — toggle via MapControls */}
       <TimelineBar schools={schools} open={timelineOpen} onClose={() => setTimelineOpen(false)} />

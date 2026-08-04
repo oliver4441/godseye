@@ -114,10 +114,41 @@ const SPATIAL_LAYER_META = [
 
 function addSpatialLayerGroups(map, state) {
   const st = key => state[key] || { fc: null, visible: false, count: 0 };
-  const setVis = (layers, key) => {
-    const v = st(key).visible ? 'visible' : 'none';
-    layers.forEach(l => { if (map.getLayer(l)) map.setLayoutProperty(l, 'visibility', v); });
+  /* Smooth opacity fade on show/hide instead of a hard visibility toggle — a
+   * layer's paint opacity is ramped via rAF (GPU-paced), then the layout
+   * visibility flips to 'none' only once fully hidden. Targets are cached per
+   * layer from its base paint value so the fade always returns to the exact
+   * styled opacity. */
+  const fadeTargets = {};
+  const OPACITY_PROP = { fill: 'fill-opacity', line: 'line-opacity', circle: 'circle-opacity', symbol: 'text-opacity' };
+  const fadeSetVis = (layers, key) => {
+    const show = st(key).visible;
+    const dur = show ? 320 : 260;
+    layers.forEach(l => {
+      const ly = map.getLayer(l);
+      if (!ly) return;
+      const prop = OPACITY_PROP[ly.type];
+      if (!prop) { map.setLayoutProperty(l, 'visibility', show ? 'visible' : 'none'); return; }
+      if (fadeTargets[l] == null) {
+        const v = map.getPaintProperty(l, prop);
+        fadeTargets[l] = (typeof v === 'number' && isFinite(v)) ? v : 1;
+      }
+      const base = fadeTargets[l];
+      const from = show ? 0 : (Number(map.getPaintProperty(l, prop)) || base);
+      const to = show ? base : 0;
+      map.setLayoutProperty(l, 'visibility', 'visible');
+      const t0 = performance.now();
+      const step = now => {
+        const t = Math.min(1, (now - t0) / dur);
+        const eased = 1 - Math.pow(1 - t, 3);
+        try { map.setPaintProperty(l, prop, from + (to - from) * eased); } catch (_) {}
+        if (t < 1) requestAnimationFrame(step);
+        else if (!show) { try { map.setLayoutProperty(l, 'visibility', 'none'); } catch (_) {} }
+      };
+      requestAnimationFrame(step);
+    });
   };
+  const setVis = (layers, key) => fadeSetVis(layers, key);
   const applyData = (sourceId, key) => {
     const s = map.getSource(sourceId);
     const d = st(key).fc;

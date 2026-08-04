@@ -52,6 +52,7 @@ const pages = [
       'components/intelligence-operations.js',
       'components/HudWindow.js',
       'components/IntelligenceWidgets.js',
+      'components/CameraCluster.js',
       'components/TimelineBar.js',
       'components/CommandCenter.js',
       'app.js',
