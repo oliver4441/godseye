@@ -123,7 +123,7 @@ BEGIN
     RAISE EXCEPTION 'change % not found or not approved', p_change_id;
   END IF;
 
-  UPDATE schools SET lat = c.new_lat, lng = c.new_lng, updated_at = now() WHERE id = c.school_id;
+  UPDATE schools SET lat = c.new_lat, lng = c.new_lng WHERE id = c.school_id;
 
   UPDATE coordinate_changes
      SET status = 'published', published_by = p_user_email, updated_at = now()

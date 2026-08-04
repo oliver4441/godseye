@@ -141,21 +141,23 @@ async function historyHandler(req, res, sql, role) {
 }
 
 async function changesHandler(req, res, sql, role) {
-  const wheres = [];
-  const params = [];
+  const conds = [];
   if (req.query.status) {
-    params.push(String(req.query.status));
-    wheres.push(`status = $${params.length}`);
+    const s = String(req.query.status);
+    if (!['draft', 'review', 'approved', 'rejected', 'withdrawn', 'published'].includes(s)) {
+      return res.status(400).json({ error: 'Invalid status filter' });
+    }
+    conds.push(`cc.status = '${s}'`);
   }
   if (req.query.schoolId) {
-    params.push(parseInt(req.query.schoolId));
-    wheres.push(`school_id = $${params.length}`);
+    const sid = parseInt(req.query.schoolId, 10);
+    if (!Number.isInteger(sid)) return res.status(400).json({ error: 'Invalid schoolId' });
+    conds.push(`cc.school_id = ${sid}`);
   }
   if (req.query.pending === '1') {
-    params.push(['draft', 'review', 'approved']);
-    wheres.push(`status = ANY($${params.length})`);
+    conds.push(`cc.status IN ('draft','review','approved')`);
   }
-  const whereSql = wheres.length ? ' WHERE ' + wheres.join(' AND ') : ' WHERE 1=1';
+  const whereSql = conds.length ? ' WHERE ' + conds.join(' AND ') : '';
   const limit = Math.max(1, Math.min(500, parseInt(req.query.limit, 10) || 100));
   const rows = await sql`
     SELECT cc.id, cc.school_id, s.name AS school_name, cc.seq, cc.status,
