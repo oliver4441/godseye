@@ -261,6 +261,7 @@ function SpatialView3D({
 }) {
   const mapEl = useRef(null);
   const mapRef = useRef(null);
+  const bootRetriesRef = useRef(0);
   const [ready, setReady] = useState(false);
   const [mapError, setMapError] = useState(null);
   const [retryKey, setRetryKey] = useState(0);
@@ -602,10 +603,13 @@ function SpatialView3D({
       map.on('load', () => initKedisOverlays(map));
       } catch (err) {
         /* WebGL/boot failure — do NOT unmount the tree. Show the soft
-         * 'warming up' state and let the user retry via the retry key. */
+         * 'warming up' state and retry with backoff (capped — a machine
+         * that genuinely cannot do WebGL shouldn't spam forever). */
         console.warn('[KEDIS map] boot failed (will retry):', err?.message || err);
         mapRef.current = null;
-        setTimeout(() => { if (active) setRetryKey(k => k + 1); }, 6000);
+        bootRetriesRef.current = (bootRetriesRef.current || 0) + 1;
+        const delay = Math.min(6000 * Math.pow(1.6, bootRetriesRef.current - 1), 30000);
+        setTimeout(() => { if (active && bootRetriesRef.current < 8) setRetryKey(k => k + 1); }, delay);
       }
     };
 
