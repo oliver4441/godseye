@@ -13,7 +13,7 @@ const WMO = {
 };
 function wmoInfo(code) { return WMO[code] || ['Unknown', 'icon-cloud']; }
 
-function WeatherWidget({ schools, context }) {
+function WeatherWidget({ schools, context, minimized = false }) {
   const [wx, setWx] = useState(null);
   const [err, setErr] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -55,6 +55,7 @@ function WeatherWidget({ schools, context }) {
       icon="icon-cloud-sun"
       accent="text-sky-400"
       zone="right"
+      minimized={minimized}
       defaultSize={{ w: 280, h: 380 }}
     >
       <div className="p-2 space-y-2">

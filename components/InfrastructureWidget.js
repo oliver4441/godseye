@@ -1,7 +1,7 @@
 /* KEDIS Infrastructure Widget — right side floating panel with health distribution + capacity gaps. */
 const { useMemo } = React;
 
-function InfrastructureWidget({ schools, constituencies, context, onSelectSchool }) {
+function InfrastructureWidget({ schools, constituencies, context, onSelectSchool, minimized = false }) {
   const scoped = useMemo(() => {
     if (context?.level === 'subcounty') return schools.filter(s => String(s.constituency || s.constituency_id) === String(context.id));
     if (context?.level === 'school') return schools.filter(s => String(s.id) === String(context.id));
@@ -31,6 +31,7 @@ function InfrastructureWidget({ schools, constituencies, context, onSelectSchool
       icon="icon-building-2"
       accent="text-purple-400"
       zone="right"
+      minimized={minimized}
       defaultSize={{ w: 300, h: 360 }}
     >
       <div className="p-2 space-y-2">

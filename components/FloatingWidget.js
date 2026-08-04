@@ -17,7 +17,7 @@ const DOCK_ZONES = [
 ];
 
 function useWidgetState(id, defaults = {}) {
-  const LS_KEY = `kedis.hud.${id}`;
+  const LS_KEY = `kedis.hud.v2.${id}`;
   const [state, setState] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
@@ -125,7 +125,7 @@ function FloatingWidget({ id, title, icon = 'icon-activity', accent = 'text-cyan
   const [docked, setDocked] = useState(null);
   const [zIndex, setZIndex] = useState(50);
 
-  const [savedState, setSavedState] = useWidgetState(id, { pos: null, size: defaultSize, min: false, hidden: false, docked: null });
+  const [savedState, setSavedState] = useWidgetState(id, { pos: null, size: defaultSize, min: !!initialMin, hidden: false, docked: null });
   useEffect(() => {
     if (savedState.pos) {
       ref.current.style.left = `${savedState.pos.x}px`;

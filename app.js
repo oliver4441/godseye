@@ -244,10 +244,10 @@ function App() {
         onSelectSchool={handleSelectSchool}
       />
 
-      {/* Right Widgets — Weather, Performance, Infrastructure */}
-      <WeatherWidget schools={schools} context={context} />
-      <PerformanceWidget schools={schools} constituencies={constituencies} context={context} onSelectSchool={handleSelectSchool} />
-      <InfrastructureWidget schools={schools} constituencies={constituencies} context={context} onSelectSchool={handleSelectSchool} />
+      {/* Right Widgets — Weather, Performance, Infrastructure (collapsed on login, expand on demand) */}
+      <WeatherWidget schools={schools} context={context} minimized />
+      <PerformanceWidget schools={schools} constituencies={constituencies} context={context} onSelectSchool={handleSelectSchool} minimized />
+      <InfrastructureWidget schools={schools} constituencies={constituencies} context={context} onSelectSchool={handleSelectSchool} minimized />
 
       {/* Bottom Left — School Info Card */}
       <SchoolInfoCard school={selected} onClose={() => { setSelected(null); handleClearContext(); }} onFocusMap={() => {}} />

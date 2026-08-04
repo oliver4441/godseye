@@ -28,7 +28,7 @@ function PerformanceRow({ label, value, sub, tone = 'text-text-secondary', onCli
   );
 }
 
-function PerformanceWidget({ schools, constituencies, context, onSelectSchool }) {
+function PerformanceWidget({ schools, constituencies, context, onSelectSchool, minimized = false }) {
   const onFly = useCallback(school => { onSelectSchool?.(school); flyToSchool(school); }, [onSelectSchool]);
 
   const scoped = useMemo(() => {
@@ -57,6 +57,7 @@ function PerformanceWidget({ schools, constituencies, context, onSelectSchool })
       icon="icon-gauge"
       accent="text-emerald-400"
       zone="right"
+      minimized={minimized}
       defaultSize={{ w: 300, h: 360 }}
     >
       <div className="p-2 space-y-2">
