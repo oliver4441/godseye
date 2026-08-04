@@ -222,6 +222,8 @@ function VIAImpl({ schools = [], constituencies = [], currentView = 'spatial_vie
   const voiceSupported = typeof window !== 'undefined' && !!(window.SpeechRecognition || window.webkitSpeechRecognition);
   const fabRef = useRef(null);
   const panelRef = useRef(null);
+  const inputRef = useRef(null);
+  const formRef = useRef(null);
   const dragRef = useRef(null);
   const suppressClickRef = useRef(false);
   const [fabPos, setFabPos] = useState(null);   // {x,y} after drag; null = default corner
@@ -318,6 +320,14 @@ function VIAImpl({ schools = [], constituencies = [], currentView = 'spatial_vie
     setCollapsed(false);
     setStatus('idle');
   }, []);
+
+  // Focus input when panel opens
+  useEffect(() => {
+    if (panel && inputRef.current) {
+      // Small delay to ensure render is complete
+      setTimeout(() => { inputRef.current?.focus(); }, 50);
+    }
+  }, [panel]);
 
   useEffect(() => {
     const h = e => {
@@ -505,7 +515,7 @@ function VIAImpl({ schools = [], constituencies = [], currentView = 'spatial_vie
         <div
           ref={panelRef}
           style={panelStyle}
-          className={`fixed z-[3000] w-[min(380px,calc(100vw-2rem))] rounded-2xl border border-white/10 bg-slate-950/60 backdrop-blur-2xl shadow-2xl overflow-hidden ${panelPos ? '' : 'right-4 bottom-24'}`}
+          className={`fixed z-[3002] w-[min(380px,calc(100vw-2rem))] rounded-2xl border border-white/10 bg-slate-950/60 backdrop-blur-2xl shadow-2xl ${panelPos ? '' : 'right-4 bottom-24'}`}
         >
           {/* Header — drag handle */}
           <div
@@ -568,8 +578,8 @@ function VIAImpl({ schools = [], constituencies = [], currentView = 'spatial_vie
                 )}
                 {error && <div className="text-[10px] text-red-300 bg-red-500/10 border border-red-500/20 rounded-lg p-2">{error}</div>}
               </div>
-              <form onSubmit={e => { e.preventDefault(); sendText(input); setInput(''); }} className="flex items-center gap-2 border-t border-white/10 px-3 py-2.5">
-                <input value={input} onChange={e => setInput(e.target.value)} placeholder={listening ? 'Listening…' : 'Ask VIA about KEDIS data or map controls…'} className="flex-1 min-w-0 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-[11px] text-white placeholder-slate-400 outline-none focus:border-blue-400/40" aria-label="Ask VIA" />
+              <form onSubmit={e => { e.preventDefault(); sendText(input); setInput(''); }} className="flex items-center gap-2 border-t border-white/10 px-3 py-2.5" ref={formRef}>
+                <input ref={inputRef} value={input} onChange={e => setInput(e.target.value)} placeholder={listening ? 'Listening…' : 'Ask VIA about KEDIS data or map controls…'} className="flex-1 min-w-0 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-[11px] text-white placeholder-slate-400 outline-none focus:border-blue-400/40" aria-label="Ask VIA" tabIndex={0} />
                 <button type="button" onClick={listening ? stopVoice : startVoice} disabled={!voiceSupported || status === 'thinking'} aria-label={listening ? 'Stop voice input' : 'Start voice input'} title={listening ? 'Stop voice input' : 'Speak to VIA (voice input)'}
                   className={`shrink-0 w-8 h-8 rounded-lg flex items-center justify-center transition-all border ${listening ? 'bg-red-500/25 border-red-400/60 text-red-300 animate-pulse' : 'bg-white/5 border-white/10 text-slate-400 hover:text-white hover:bg-white/10'}`}>
                   <i className={`icon-mic text-[11px] ${listening ? 'text-red-300' : ''}`}></i>
