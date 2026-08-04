@@ -7,7 +7,7 @@
  *                      submittedAt, scheduledAt, status, type, result, score, health, gps }
  * schools[]     -> { id, name, phase, lat, lng, health, score, capacity:{students,teachers,ratio} }
  */
-const { useState, useEffect, useMemo, useCallback } = React;
+const { useState, useEffect, useMemo, useCallback, useRef } = React;
 
 function TimelineBar({ schools = [], open, onClose, constituencies = [] }) {
   const [frames, setFrames] = useState([]);
@@ -15,6 +15,9 @@ function TimelineBar({ schools = [], open, onClose, constituencies = [] }) {
   const [playing, setPlaying] = useState(false);
   const [source, setSource] = useState('tour');
   const [speed, setSpeed] = useState(1);
+  const [pos, setPos] = useState({ x: null, y: null }); // draggable position
+  const dragRef = useRef(null);
+  const suppressClickRef = useRef(false);
 
   /* Keep the global school index in sync (used for schoolId -> school resolution). */
   useEffect(() => { window.__kedisSchools = schools; }, [schools]);
@@ -36,7 +39,6 @@ function TimelineBar({ schools = [], open, onClose, constituencies = [] }) {
           const insp = Array.isArray(d) ? d : d.inspections || d.items || [];
           const planned = insp.filter(x => x && x.schoolId != null && (x.submittedAt || x.scheduledAt || x.date));
           if (planned.length) {
-            const build = s => ({ ...s, name: s.name || s.schoolName || `School #${s.schoolId}` });
             const sorted = [...planned]
               .sort((a, b) => new Date(a.submittedAt || a.date || a.scheduledAt || 0) - new Date(b.submittedAt || b.date || b.scheduledAt || 0))
               .map((x, i) => {
@@ -105,14 +107,63 @@ function TimelineBar({ schools = [], open, onClose, constituencies = [] }) {
     return () => clearTimeout(t);
   }, [playing, idx, frames, open, goTo, speed]);
 
+  /* Drag handlers */
+  const startDrag = (e, el) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const inner = e.target.closest('button, input, select');
+    if (inner) return;
+    const rect = el.getBoundingClientRect();
+    dragRef.current = { el, startX: e.clientX, startY: e.clientY, origLeft: rect.left, origTop: rect.top, moved: false };
+    try { el.setPointerCapture(e.pointerId); } catch (_) {}
+  };
+
+  const moveDrag = (e) => {
+    const d = dragRef.current;
+    if (!d) return;
+    const dx = e.clientX - d.startX, dy = e.clientY - d.startY;
+    if (!d.moved && Math.abs(dx) + Math.abs(dy) > 6) d.moved = true;
+    if (d.moved) {
+      d.el.style.left = (d.origLeft + dx) + 'px';
+      d.el.style.top = (d.origTop + dy) + 'px';
+    }
+  };
+
+  const endDrag = (e) => {
+    const d = dragRef.current;
+    dragRef.current = null;
+    if (!d || !d.moved) return;
+    suppressClickRef.current = true;
+    const rect = d.el.getBoundingClientRect();
+    const x = Math.max(4, Math.min(window.innerWidth - rect.width - 4, rect.left));
+    const y = Math.max(4, Math.min(window.innerHeight - rect.height - 4, rect.top));
+    d.el.style.left = x + 'px'; d.el.style.top = y + 'px';
+    setPos({ x, y });
+  };
+
   if (!open) return null;
-  if (!frames.length) return <div className="fixed bottom-16 left-1/2 -translate-x-1/2 z-[60] clay-panel px-4 py-2.5 rounded-xl text-[9px] text-text-secondary flex items-center gap-2"><i className="icon-clock text-[10px]"></i>Loading time frame…</div>;
+  if (!frames.length) return (
+    <div
+      className="clay-panel px-4 py-2.5 rounded-xl text-[9px] text-text-secondary flex items-center gap-2"
+      style={pos.x ? { left: pos.x, top: pos.y, position: 'fixed', zIndex: 60 } : { position: 'fixed', bottom: '4rem', left: '50%', transform: 'translateX(-50%)', zIndex: 60 }}
+    >
+      <i className="icon-clock text-[10px]"></i>Loading time frame…
+    </div>
+  );
 
   const frame = frames[idx] || frames[0];
   const pct = frames.length > 1 ? (idx / (frames.length - 1)) * 100 : 0;
 
+  const baseStyle = pos.x ? { left: pos.x, top: pos.y } : { position: 'fixed', bottom: '4rem', left: '50%', transform: 'translateX(-50%)' };
+
   return (
-    <div className="fixed bottom-16 left-1/2 -translate-x-1/2 z-[60] w-[min(620px,calc(100vw-24px))] clay-panel rounded-2xl px-4 pt-3 pb-3 pointer-events-auto animate-slide-up">
+    <div
+      ref={dragRef}
+      style={{ ...baseStyle, zIndex: 60, width: 'min(620px, calc(100vw - 24px))', pointerEvents: 'auto' }}
+      className="clay-panel rounded-2xl px-4 pt-3 pb-3 animate-slide-up"
+      onPointerDown={e => startDrag(e, dragRef.current)}
+      onPointerMove={moveDrag}
+      onPointerUp={e => endDrag(e)}
+    >
       <style type="text/css">{`
         .animate-slide-up { animation: kedisSlideUp 0.35s ease-out both; }
         @keyframes kedisSlideUp { from { opacity: 0; transform: translateY(12px) translateX(-50%); } to { opacity: 1; transform: translateY(0) translateX(-50%); } }
