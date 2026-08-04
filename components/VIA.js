@@ -515,7 +515,7 @@ function VIAImpl({ schools = [], constituencies = [], currentView = 'spatial_vie
         <div
           ref={panelRef}
           style={panelStyle}
-          className={`fixed z-[3002] w-[min(380px,calc(100vw-2rem))] rounded-2xl border border-white/10 bg-slate-950/60 backdrop-blur-2xl shadow-2xl ${panelPos ? '' : 'right-4 bottom-24'}`}
+          className={`fixed z-[3002] w-[min(380px,calc(100vw-2rem))] rounded-2xl border border-white/10 bg-slate-950/60 backdrop-blur-2xl shadow-2xl pointer-events-auto ${panelPos ? '' : 'right-4 bottom-24'}`}
         >
           {/* Header — drag handle */}
           <div
