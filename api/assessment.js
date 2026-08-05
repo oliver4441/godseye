@@ -233,4 +233,33 @@ async function ensureSchema(sql) {
     `ALTER TABLE facilities ADD COLUMN IF NOT EXISTS electricity TEXT DEFAULT ''`,
   ];
   for (const a of ALTERS) await sql`${sql.unsafe(a)}`;
+
+  // ── Safety net: drop coordinate-validation triggers attached to tables
+  // that lack lat/lng columns. A manually-run variant of
+  // sql/coordinate_validation.sql can attach trigger_coordinate_validation()
+  // to tables (e.g. inspection_log / facilities in their pre-migration form)
+  // that have no lat/lng, which breaks every INSERT with
+  // `record "new" has no field "lat"`. The legit schools trigger (table HAS
+  // lat/lng) is preserved — only mis-attached triggers are dropped.
+  await sql`${sql.unsafe(`
+    DO $$
+    DECLARE
+      t RECORD;
+    BEGIN
+      FOR t IN
+        SELECT pg_trigger.tgname, pg_trigger.tgrelid
+        FROM pg_trigger
+        JOIN pg_proc ON pg_proc.oid = pg_trigger.tgfoid
+        WHERE pg_proc.proname = 'trigger_coordinate_validation'
+          AND NOT pg_trigger.tgisinternal
+      LOOP
+        IF NOT EXISTS (
+          SELECT 1 FROM pg_attribute
+          WHERE attrelid = t.tgrelid AND attname IN ('lat', 'lng') AND NOT attisdropped
+        ) THEN
+          EXECUTE format('DROP TRIGGER IF EXISTS %I ON %s', t.tgname, t.tgrelid::regclass::text);
+        END IF;
+      END LOOP;
+    END $$;
+  `)}`;
 }
