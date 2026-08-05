@@ -62,14 +62,13 @@ function cameraAltitudeMeters(map) {
   } catch (_) { return null; }
 }
 
-/* Mapbox GL styles — token-gated via mapboxgl.accessToken (set by the
- * SpatialView runtime loader / map-config.js). The aerial view IS Mapbox
- * satellite imagery (with roads + labels); standard/terrain/globe share the
- * dark vector style. Mapbox and OSM both project with Web Mercator
- * (EPSG:3857), so school lat/lng markers align exactly with the new base. */
+/* Free basemap sources — see components/map-tiles.js. Mapbox-hosted styles
+ * were token-gated; the public token now returns 403, so the aerial and
+ * standard views use keyless Esri imagery + CARTO dark tiles instead. Both
+ * project with Web Mercator (EPSG:3857), so school markers align exactly. */
 const MAPBOX_STYLES = {
-  aerial: 'mapbox://styles/mapbox/satellite-streets-v12',
-  standard: 'mapbox://styles/mapbox/dark-v11',
+  aerial: window.KEDIS_TILES.aerial,
+  standard: window.KEDIS_TILES.standard,
 };
 
 /* Token-free fallback basemap (OpenStreetMap raster tiles). Used whenever the
@@ -937,12 +936,12 @@ function SpatialView3D({
           map.setLayoutProperty('kedis-columns', 'visibility', showColumns ? 'visible' : 'none');
         }
 
-        /* Terrain DEM re-applied after every style swap. Uses Mapbox
-         * terrain-rgb elevation tiles, token-gated like the basemap. */
+        /* Terrain DEM re-applied after every style swap. Uses keyless AWS
+         * terrarium elevation tiles (free, CORS-enabled). */
         try {
           if (terrain && hasValidMapboxToken()) {
             if (!map.getSource('terrain-dem')) {
-              map.addSource('terrain-dem', { type: 'raster-dem', url: 'mapbox://mapbox.terrain-rgb', tileSize: 256, maxzoom: 14 });
+              map.addSource('terrain-dem', window.KEDIS_TILES.terrainDem);
             }
             map.setTerrain({ source: 'terrain-dem', exaggeration: 1.2 });
           } else {
@@ -994,12 +993,7 @@ function SpatialView3D({
     try {
       if (terrain) {
         if (!map.getSource('terrain-dem')) {
-          map.addSource('terrain-dem', {
-            type: 'raster-dem',
-            url: 'mapbox://mapbox.terrain-rgb',
-            tileSize: 256,
-            maxzoom: 14
-          });
+          map.addSource('terrain-dem', window.KEDIS_TILES.terrainDem);
         }
         map.setTerrain({ source: 'terrain-dem', exaggeration: 1.2 });
       } else {
@@ -1118,7 +1112,7 @@ function SpatialView3D({
             switchStyle(MAPBOX_STYLES.standard, () => {
               try { map.setProjection({ type: 'mercator' }); } catch (_) {}
               if (!map.getSource('terrain-dem')) {
-                map.addSource('terrain-dem', { type: 'raster-dem', url: 'mapbox://mapbox.terrain-rgb', tileSize: 256, maxzoom: 14 });
+                map.addSource('terrain-dem', window.KEDIS_TILES.terrainDem);
               }
               map.setTerrain({ source: 'terrain-dem', exaggeration: 1.2 });
             });

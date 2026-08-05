@@ -34,6 +34,7 @@ const pages = [
     name: 'dashboard',
     outfile: 'dist/kedis-dashboard.js',
     files: [
+      'components/map-tiles.js',
       'components/sharedHooks.js',
       'components/SpatialHUDShell.js',
       'components/FloatingWidget.js',
@@ -72,6 +73,7 @@ const pages = [
     name: 'management',
     outfile: 'dist/kedis-mgmt.js',
     files: [
+      'components/map-tiles.js',
       'components/VIAHands.js',
       'components/VIA.js',
       'components/ManagementCRM.js',
