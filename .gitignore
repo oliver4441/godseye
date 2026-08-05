@@ -17,3 +17,6 @@ __pycache__/
 db/new_school_candidates.json
 .vercel
 .wrangler/
+
+# brainstorming mockups
+.superpowers/
