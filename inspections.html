@@ -87,11 +87,11 @@
     </div>
     <p class="sub" style="margin-top:12px" id="meta"></p>
 </div>
-
-<script>
-(async function () {
-    if (typeof requireAuthAsync === 'function') {
-        if (!(await requireAuthAsync(['management', 'field-agent']))) return;
+    <script src="assets/kedis-tour-player.js"></script>
+    <script>
+    (async function () {
+        if (typeof requireAuthAsync === 'function') {
+            if (!(await requireAuthAsync(['management', 'field-agent']))) return;
     } else if (!requireAuth(['management', 'field-agent'])) return;
 
     var $ = function (id) { return document.getElementById(id); };

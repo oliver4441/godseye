@@ -6,7 +6,7 @@
  * changing its large inline dashboard bundle.
  */
 
-const CACHE_NAME = 'kedis-v20260803f';
+const CACHE_NAME = 'kedis-v20260805d';
 
 // Map engine CDN assets (Mapbox GL JS) — precached so every map surface loads
 // offline after first install (unpkg primary, jsDelivr fallback).

@@ -28,6 +28,7 @@ import worldpopHandler from './api/worldpop.js';
 import mapillaryHandler from './api/mapillary.js';
 import mapillaryUploadHandler from './api/mapillary-upload.js';
 import coordinatesHandler from './api/coordinates.js';
+import toursHandler from './api/tours.js';
 
 const ROUTES = [
   { path: '/api/schools', handler: schoolsHandler },
@@ -66,6 +67,8 @@ const ROUTES = [
   { path: '/api/coordinates/draft', handler: coordinatesHandler },
   { path: '/api/coordinates/transition', handler: coordinatesHandler },
   { path: '/api/coordinates/publish', handler: coordinatesHandler },
+  { path: '/api/tours', handler: toursHandler },
+  { path: '/api/tours/:id', handler: toursHandler },
 ];
 
 function createReqAdapter(request, urlObj) {
