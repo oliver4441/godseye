@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>God's Eye — KEDIS | Presentation to Kericho County Government</title>
+<style>
+  @page {
+    size: A4;
+    margin: 20mm 18mm 18mm 18mm;
+    @bottom-center {
+      content: "God's Eye — KEDIS  ·  Kericho Education Data & Information System  ·  Page " counter(page) " of " counter(pages);
+      font-size: 8pt;
+      color: #8a93a6;
+      font-family: 'DejaVu Sans', sans-serif;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'DejaVu Sans', sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.55;
+    color: #1d2733;
+    margin: 0;
+  }
+  .cover {
+    text-align: center;
+    padding-top: 60px;
+    page-break-after: always;
+  }
+  .cover .kicker {
+    letter-spacing: 4px;
+    font-size: 10pt;
+    color: #b08d2e;
+    text-transform: uppercase;
+    font-weight: bold;
+  }
+  .cover h1 {
+    font-size: 34pt;
+    margin: 14px 0 4px 0;
+    color: #0b1f3a;
+    letter-spacing: 1px;
+  }
+  .cover h2 {
+    font-size: 15pt;
+    font-weight: normal;
+    color: #42506b;
+    margin: 0 0 30px 0;
+  }
+  .cover .rule {
+    width: 90px;
+    height: 3px;
+    background: #d4af37;
+    margin: 22px auto;
+  }
+  .cover .subtitle {
+    font-size: 12.5pt;
+    color: #42506b;
+    max-width: 420px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+  .cover .meta {
+    margin-top: 46px;
+    font-size: 10.5pt;
+    color: #5a6579;
+  }
+  .cover .meta div { margin: 5px 0; }
+  .cover .badge {
+    display: inline-block;
+    border: 1.5px solid #0b1f3a;
+    color: #0b1f3a;
+    border-radius: 40px;
+    padding: 7px 22px;
+    font-size: 10pt;
+    margin-top: 30px;
+    letter-spacing: 1px;
+  }
+  h1.section {
+    font-size: 16pt;
+    color: #0b1f3a;
+    border-bottom: 2.5px solid #d4af37;
+    padding-bottom: 6px;
+    margin: 26px 0 12px 0;
+    page-break-after: avoid;
+  }
+  h2 { font-size: 12pt; color: #0b1f3a; margin: 16px 0 6px 0; page-break-after: avoid; }
+  p { margin: 7px 0; }
+  .speak {
+    border-left: 3px solid #d4af37;
+    background: #faf7ee;
+    padding: 9px 14px;
+    margin: 10px 0;
+    font-size: 10.5pt;
+  }
+  .speak b { color: #0b1f3a; }
+  ul { margin: 6px 0 6px 0; padding-left: 18px; }
+  li { margin: 4px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 9.5pt; }
+  th { background: #0b1f3a; color: #fff; text-align: left; padding: 7px 9px; }
+  td { border: 1px solid #d5dae3; padding: 7px 9px; vertical-align: top; }
+  tr:nth-child(even) td { background: #f5f7fa; }
+  .statgrid { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0; }
+  .stat {
+    flex: 1 1 30%;
+    min-width: 130px;
+    background: #f5f7fa;
+    border: 1px solid #e0e4ec;
+    border-top: 3px solid #d4af37;
+    border-radius: 6px;
+    padding: 12px 14px;
+    text-align: center;
+  }
+  .stat .n { font-size: 20pt; font-weight: bold; color: #0b1f3a; }
+  .stat .l { font-size: 8.5pt; color: #5a6579; text-transform: uppercase; letter-spacing: 1px; margin-top: 3px; }
+  .footnote { font-size: 8.5pt; color: #7a8496; }
+  .pagebreak { page-break-before: always; }
+  .quote {
+    font-style: italic;
+    color: #42506b;
+    border-left: 3px solid #0b1f3a;
+    padding-left: 14px;
+    margin: 12px 0;
+  }
+  .tag {
+    display: inline-block;
+    background: #0b1f3a;
+    color: #fff;
+    font-size: 8pt;
+    border-radius: 3px;
+    padding: 2px 8px;
+    margin-right: 5px;
+    letter-spacing: 0.5px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<div class="cover">
+  <div class="kicker">Kericho County Government · Ministry of Education</div>
+  <h1>GOD'S EYE</h1>
+  <h2>KEDIS — Kericho Education Data &amp; Information System</h2>
+  <div class="rule"></div>
+  <div class="subtitle">A single, live, interactive picture of every school in Kericho County —<br>
+  built to help this county make faster, fairer, better-informed education decisions.</div>
+  <div class="badge">A PRESENTATION &amp; PROPOSAL</div>
+  <div class="meta" style="margin-top:40px;">
+    <div><b>Presented by:</b> Gideon Kipkirui</div>
+    <div><b>Date:</b> August 2026</div>
+    <div><b>System status:</b> Built, tested and running live</div>
+  </div>
+</div>
+
+<!-- ============ 1. OPENING ============ -->
+<h1 class="section">1. Introduction — what I am here to share</h1>
+
+<div class="speak">
+<b>What I would say:</b> "Honourable CECM, Chief Officers, Directors and education officers present — thank you for this opportunity. Today I want to show you a tool that has been built specifically for Kericho County. It is called God's Eye — KEDIS, the Kericho Education Data and Information System. It puts every school in this county on one live map, with its health, its staffing, its infrastructure and its needs — and it lets any officer ask questions in plain language and get answers in seconds. I have brought a working system, not a promise. Let me show you what it does and how it can serve this county."
+</div>
+
+<p>This document explains everything the system does, what is already built and tested, where the county's investment can be directed, and how we can work together. It is written so it can be read aloud as a presentation, with supporting detail on each page.</p>
+
+<!-- ============ 2. PROBLEM ============ -->
+<h1 class="section">2. The problem we are solving</h1>
+
+<div class="speak">
+<b>What I would say:</b> "Today, if this office wants to know which schools in Kericho are struggling most — where classrooms are in critical condition, where teacher ratios are dangerously high, where children are most at risk — how long does that take? Reports arrive at the end of a term or a year. Data sits in different files, different offices, different formats. By the time a decision is made, the picture has already changed."
+</div>
+
+<p>The challenges this county faces every day:</p>
+<ul>
+  <li><b>Fragmented data</b> — school records, staffing numbers and facility conditions live in separate files and offices.</li>
+  <li><b>Slow reporting</b> — paper and spreadsheet cycles mean decisions run on information that is months old.</li>
+  <li><b>Uneven allocation</b> — without a single comparative view, resources cannot be directed to the schools that need them most.</li>
+  <li><b>No live field link</b> — officers on the ground gather information, but it has no fast, structured path back to the decision-makers.</li>
+</ul>
+
+<div class="quote">The question this system answers is simple: "Which school should we fix first?" — with evidence, in seconds.</div>
+
+<!-- ============ 3. WHAT IT IS ============ -->
+<h1 class="section">3. What KEDIS is — the system at a glance</h1>
+
+<p>KEDIS is a GIS-powered school monitoring and education intelligence platform. It combines three things that have never been in one place for this county:</p>
+
+<ul>
+  <li><b>A complete digital map of the county's schools</b> — every school as a live point on a 3D map, colour-coded by health.</li>
+  <li><b>A central database of school intelligence</b> — enrolment, teachers, ratios, infrastructure condition, inspections, photos, contacts.</li>
+  <li><b>VIA, an AI assistant</b> — officers can type or speak a question in plain English and the system answers, moves the map, and explains its findings.</li>
+</ul>
+
+<h2>The numbers behind the system</h2>
+<div class="statgrid">
+  <div class="stat"><div class="n">1,600+</div><div class="l">Schools tracked</div></div>
+  <div class="stat"><div class="n">6</div><div class="l">Constituencies</div></div>
+  <div class="stat"><div class="n">~304,000</div><div class="l">Students covered</div></div>
+  <div class="stat"><div class="n">~11,000</div><div class="l">Teachers recorded</div></div>
+  <div class="stat"><div class="n">27:1</div><div class="l">Average student–teacher ratio</div></div>
+  <div class="stat"><div class="n">100%</div><div class="l">County coverage (ECDE &amp; Primary)</div></div>
+</div>
+<p class="footnote">Sources: Kenya Ministry of Education school census records, merged with newer Ministry returns and OpenStreetMap data (2026). Constituencies covered: Ainamoi, Belgut, Bureti, Soin/Sigowet, Kipkelion East and Kipkelion West.</p>
+
+<!-- ============ 4. DEMO ============ -->
+<h1 class="section">4. What you will see in the demonstration</h1>
+
+<div class="speak">
+<b>Script for the live demo (about 4 minutes):</b>
+<ol style="margin-top:6px;">
+  <li><b>"This is Kericho County, live, on a 3D globe."</b> — I open the map and rotate to the county. Every dot is a school.</li>
+  <li><b>"Green means good, amber means warning, red means critical."</b> — I zoom into a constituency and the schools colour-coded by health.</li>
+  <li><b>"Watch this — I will ask the system a question."</b> — I ask VIA: <i>"Show me the critical schools in Belgut."</i> The system highlights them, and its hand points them out on the map.</li>
+  <li><b>"Let's look at one school."</b> — I open a school's digital twin: its score, students, teachers, ratio, classroom condition, photos, inspection history.</li>
+  <li><b>"Now let's compare."</b> — I ask: <i>"Compare Belgut and Bureti."</i> The system shows where the gaps are.</li>
+  <li><b>"Field officers can update this from the ground."</b> — I show the field portal where an officer submits an assessment with photos, and the school's health updates immediately.</li>
+</ol>
+</div>
+
+<p>Everything demonstrated is working software, already deployed and tested. A full production test was completed on 1 August 2026: all pages loading, all 16 API endpoints responding, authentication working, and 1,600+ school records verified in the database.</p>
+
+<!-- ============ 5. CAPABILITIES ============ -->
+<h1 class="section">5. What is already built</h1>
+
+<h2>5.1 The live 3D map <span class="tag">BUILT</span></h2>
+<ul>
+  <li>3D globe and flat map with <b>aerial (satellite), standard, terrain and globe</b> views.</li>
+  <li>Every school colour-coded by health score: good / warning / critical.</li>
+  <li>Constituency boundaries, subcounty boundaries, health facilities, rivers, water bodies, roads and settlements as toggleable layers.</li>
+  <li>Search, measure distance, measure area, draw lines, drop markers, plot routes.</li>
+  <li>Population density choropleth per subcounty (WorldPop data).</li>
+</ul>
+
+<h2>5.2 VIA — the AI assistant <span class="tag">BUILT</span></h2>
+<ul>
+  <li>Ask questions in plain English or by <b>voice</b>: "Show me critical schools", "What's the teacher ratio in Soin?", "Focus Kipkelion East."</li>
+  <li>VIA moves the map itself — her hand points, taps, pinches and frames the answer on screen (a feature I added this week).</li>
+  <li>40+ tools: school records, priority analysis, constituency comparison, health filters, routes, points of interest, public web evidence (phone numbers, photos, official pages), street-level imagery (Mapillary), population data.</li>
+  <li>Works in Swahili-style plain talk; no training needed for officers.</li>
+</ul>
+
+<h2>5.3 School digital twin <span class="tag">BUILT</span></h2>
+<p>Every school has a detailed profile page: health badge and score, an AI-written intelligence summary, infrastructure condition cards (classrooms, washrooms, sports facilities), photo walkthrough, and a full inspection timeline.</p>
+
+<h2>5.4 Field inspection system <span class="tag">BUILT</span></h2>
+<ul>
+  <li>A mobile-ready portal for field officers: select a school, rate its facilities, enter enrolment and staffing, attach photos.</li>
+  <li>Photos can be uploaded to the map so officers and headquarters see the same evidence.</li>
+  <li>Every submission is logged with officer name and timestamp, and immediately recalculates the school's health score.</li>
+</ul>
+
+<h2>5.5 Reports, analytics and administration <span class="tag">BUILT</span></h2>
+<ul>
+  <li>Analytics dashboards: health distribution, constituency comparisons, score histograms.</li>
+  <li>CSV export for every list and report — works directly with the county's existing spreadsheet workflows.</li>
+  <li>Role-based login: administrators (management) and field officers (agents), with secure sessions.</li>
+  <li>Works on phones, tablets and computers; installable as an app; works on low-power devices.</li>
+</ul>
+
+<!-- ============ 6. DATA ============ -->
+<h1 class="section">6. Where the data comes from — and who owns it</h1>
+
+<div class="speak">
+<b>What I would say:</b> "I want to be very clear about data. The system is built on official school records — the Ministry of Education census and newer Ministry returns — combined with open data such as OpenStreetMap and public population statistics. Nothing is invented. And every piece of data in this system belongs to the county. I am the builder; the county is the owner."
+</div>
+
+<table>
+  <tr><th>Data layer</th><th>Source</th><th>Use</th></tr>
+  <tr><td>School records &amp; locations</td><td>Kenya MOE census (2010) + newer MOE returns + OpenStreetMap (2026)</td><td>School profiles, map points, health scoring</td></tr>
+  <tr><td>Administrative boundaries</td><td>HDX / Humanitarian Data Exchange</td><td>Constituency &amp; subcounty maps</td></tr>
+  <tr><td>Health facilities, rivers, roads</td><td>HDX (HOTOSM)</td><td>Context layers on the map</td></tr>
+  <tr><td>Population estimates</td><td>WorldPop (University of Southampton)</td><td>Population density per subcounty</td></tr>
+  <tr><td>Street-level photos</td><td>Mapillary + county field officers</td><td>Visual evidence of school condition</td></tr>
+  <tr><td>Field assessments</td><td>County officers (via the field portal)</td><td>Live updates to school health scores</td></tr>
+</table>
+
+<p><b>Data ownership and control:</b> the county retains full ownership and institutional control of its data. Access is role-based and password-protected. The system can be operated entirely by county officers after handover, and the database can be exported at any time — there is no lock-in.</p>
+
+<!-- ============ 7. SECURITY ============ -->
+<h1 class="section">7. Security, privacy and reliability</h1>
+<ul>
+  <li><b>Secure access</b> — encrypted login (JWT sessions, httpOnly cookies), separate roles for management and field officers, 8-hour sessions that expire automatically.</li>
+  <li><b>Privacy</b> — only authorised county officers can view the system; a published privacy policy governs the data.</li>
+  <li><b>Reliable infrastructure</b> — the system runs on enterprise cloud platforms (Vercel edge network + Cloudflare Workers + Neon PostgreSQL), the same class of infrastructure used by large organisations, with automatic backups.</li>
+  <li><b>Audit trail</b> — every field submission and every significant action is logged with a name and timestamp.</li>
+  <li><b>Tested</b> — production test completed 1 August 2026; the system is live today.</li>
+</ul>
+
+<!-- ============ 8. INVESTMENT AREAS ============ -->
+<h1 class="section pagebreak">8. Where the county's investment can be directed</h1>
+
+<div class="speak">
+<b>What I would say:</b> "The system you see today is already working. Investment takes it from a powerful tool to a complete county intelligence platform. I have divided the next stages into clear, affordable phases — so the county can start small and grow with confidence. Every phase is optional; nothing here is hidden or bundled."
+</div>
+
+<h2>8.1 What is already included (no extra cost)</h2>
+<ul>
+  <li>The full system as demonstrated: 3D map, all 6 constituencies, 1,600+ schools, VIA AI assistant, field inspection portal, digital twins, analytics and reports.</li>
+  <li>Deployment on secure cloud infrastructure, database setup, and data loading.</li>
+</ul>
+
+<h2>8.2 Investment phases available</h2>
+<table>
+  <tr><th>#</th><th>Phase / module</th><th>What it delivers</th><th>Investment (KES)</th></tr>
+  <tr><td>1</td><td><b>Population &amp; density intelligence</b></td><td>Population counts and density heatmaps per subcounty; catchment-area population around every school</td><td>350,000</td></tr>
+  <tr><td>2</td><td><b>Building footprints</b></td><td>Satellite-derived building footprints around schools — land area, expansion evidence, informal structure detection</td><td>300,000</td></tr>
+  <tr><td>3</td><td><b>Satellite time-lapse (Sentinel-2)</b></td><td>Compare Kericho from space over time: new construction, flooding, school expansion — a date slider on the map</td><td>450,000</td></tr>
+  <tr><td>4</td><td><b>Live weather overlays</b></td><td>Satellite weather imagery (rain, dust, storms) overlaid on the map — useful for planning and disaster awareness</td><td>250,000</td></tr>
+  <tr><td>5</td><td><b>Satellite tracking (globe)</b></td><td>Live ISS and observation satellite positions and pass times over Kericho on the 3D globe</td><td>200,000</td></tr>
+  <tr><td>6</td><td><b>Smart alerts &amp; geofencing</b></td><td>Automatic alerts when a school crosses thresholds (ratio, condition, overdue inspection); officer notifications</td><td>350,000</td></tr>
+  <tr><td>7</td><td><b>AI-generated reports</b></td><td>One-click written briefings per constituency and per term — ready for county assembly and ministry submissions</td><td>300,000</td></tr>
+  <tr><td>8</td><td><b>Expansion to other counties</b></td><td>Duplicate the proven system for neighbouring counties — shared maintenance, lower cost per county</td><td>From 800,000 / county</td></tr>
+</table>
+<p class="footnote">Phases 1 and 2 use free, verified public data sources (WorldPop, Google Open Buildings) — the investment covers integration, map layers and VIA tooling. All figures are starting points, open to the county's procurement process.</p>
+
+<h2>8.3 Operational investment (recommended alongside any phase)</h2>
+<ul>
+  <li><b>Field device support</b> — data-enabled tablets/phones for field officers to submit assessments and photos from the ground.</li>
+  <li><b>Data refresh programme</b> — scheduled re-sync with Ministry records so the picture stays current term after term.</li>
+  <li><b>Officer training</b> — hands-on training for administrators, education officers and field teams.</li>
+</ul>
+
+<!-- ============ 9. PAYMENTS ============ -->
+<h1 class="section">9. Development &amp; payment structure</h1>
+
+<div class="speak">
+<b>What I would say:</b> "Let me be straightforward about cost. I am offering the county three ways to work together — a pilot, a full deployment, or a partnership. Each has clear, fixed pricing. The county can choose what fits its budget and its procurement rules."
+</div>
+
+<h2>Option A — Pilot (recommended first step)</h2>
+<table>
+  <tr><th>Item</th><th>Detail</th></tr>
+  <tr><td><b>Scope</b></td><td>Full system for one constituency of the county's choice (e.g. Belgut), all features including VIA</td></tr>
+  <tr><td><b>Duration</b></td><td>3 months — enough for a full assessment cycle</td></tr>
+  <tr><td><b>What's included</b></td><td>Deployment, data loading, field portal, training for officers, support, and a written evaluation report at the end</td></tr>
+  <tr><td><b>Investment</b></td><td><b>KES 250,000</b> one-off (optionally spread as 50% on signing, 50% at delivery)</td></tr>
+  <tr><td><b>Outcome</b></td><td>The county sees real results at low risk before committing to county-wide rollout</td></tr>
+</table>
+
+<h2>Option B — County-wide deployment</h2>
+<table>
+  <tr><th>Item</th><th>Detail</th></tr>
+  <tr><td><b>Scope</b></td><td>Full system, all 6 constituencies, 1,600+ schools, all dashboards, VIA, field portal</td></tr>
+  <tr><td><b>One-time deployment</b></td><td><b>KES 1,800,000</b> — includes configuration, data verification, integration with county workflows, officer training, and handover of admin rights</td></tr>
+  <tr><td><b>Annual service</b></td><td><b>KES 720,000 / year</b> — hosting, automatic backups, security updates, data refresh, priority support, and continued feature maintenance</td></tr>
+  <tr><td><b>Payment plan</b></td><td>Phased for procurement: 40% on commencement, 40% on delivery &amp; training, 20% after 90 days of successful operation</td></tr>
+</table>
+
+<h2>Option C — Long-term partnership (recommended for maximum value)</h2>
+<ul>
+  <li>County-wide deployment under Option B, <b>plus up to 3 investment phases</b> from section 8 at a bundled rate of <b>KES 2,400,000</b> (saving ~KES 150,000–200,000 versus buying separately).</li>
+  <li>Includes a <b>12-month service level agreement</b> with defined response times and quarterly review meetings with the education office.</li>
+  <li>Option to extend to neighbouring counties on shared infrastructure, reducing each county's cost.</li>
+</ul>
+
+<h2>Payment &amp; procurement notes</h2>
+<ul>
+  <li>All prices are <b>inclusive of the work described</b> — no hidden charges; optional modules are quoted only if requested.</li>
+  <li>Invoices issued to the county; payment by the county's standard process (cheque, EFT, or county procurement milestones).</li>
+  <li>An <b>MOU / service agreement</b> can be signed covering data ownership (county), confidentiality, uptime commitments, and handover terms.</li>
+  <li>Figures are <b>starting points for negotiation</b> and can be structured to fit county budget lines.</li>
+</ul>
+
+<!-- ============ 10. SUPPORT ============ -->
+<h1 class="section">10. Support, training and handover</h1>
+<ul>
+  <li><b>Training</b> — administrators, education officers and field teams trained hands-on; simple guidebooks in plain language.</li>
+  <li><b>Support</b> — priority support channel during the service term; issues tracked with defined response times.</li>
+  <li><b>Handover</b> — the county receives full administrative control, exportable data, and documentation. The system keeps working for the county regardless of any future arrangement.</li>
+  <li><b>Local</b> — development and support are based in Kenya; no foreign procurement complexity.</li>
+</ul>
+
+<!-- ============ 11. ASK ============ -->
+<h1 class="section">11. What I am asking of the county today</h1>
+
+<div class="speak">
+<b>What I would say:</b> "Today, I am asking for three things. First, your permission to demonstrate the system fully to your technical team. Second, a meeting with the education and ICT departments to agree on a pilot constituency. Third, your guidance on the county's procurement process so we can structure an agreement correctly. Start with one constituency, prove the value, and let the results speak."
+</div>
+
+<h2>Suggested next steps</h2>
+<ol>
+  <li><b>This week:</b> technical demonstration for the ICT and Education teams (system is live, ready now).</li>
+  <li><b>Within 30 days:</b> sign a pilot agreement (Option A) and load the pilot constituency's current data.</li>
+  <li><b>Within the pilot:</b> officers trained, first field assessments submitted, first evaluation report delivered.</li>
+  <li><b>End of pilot:</b> evidence-based decision on county-wide rollout (Option B or C).</li>
+</ol>
+
+<!-- ============ 12. CLOSING ============ -->
+<h1 class="section">12. Closing</h1>
+
+<div class="speak">
+<b>What I would say:</b> "This county is home to more than three hundred thousand students. Every one of them deserves a school that is known, monitored and supported — not discovered by accident. God's Eye puts that within reach: one map, one database, one assistant, working for the people of Kericho County. I thank you for your time, and I am ready for your questions."
+</div>
+
+<div class="quote">"Which school should we fix first?" — God's Eye answers this today. With your support, it will answer it for every child in Kericho, every term.</div>
+
+<p style="margin-top:24px;"><b>Prepared and presented by:</b> Gideon Kipkirui (github.com/oliver4441) · KEDIS — Kericho Education Data &amp; Information System · Live at godseye-pied.vercel.app</p>
+
+</body>
+</html>
