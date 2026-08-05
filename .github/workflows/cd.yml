@@ -1,0 +1,67 @@
+# KEDIS — CD: Cloudflare Worker deploy
+#
+# ⚠️ Triggered MANUALLY (workflow_dispatch) on purpose. Do NOT flip to
+# push-trigger until the Freebuff co-editor's uncommitted routes
+# (inspection/annotations handlers in worker.js + their api/*.js files) are
+# committed to main. A deploy from a clean checkout only sees committed code —
+# pushing main while those routes exist only in a local working tree would
+# silently drop them from the LIVE worker (they are currently deployed because
+# local `wrangler deploy` bundles the working tree, not the repo).
+#
+# To enable push-trigger once the routes are committed, uncomment the `push:`
+# block below and delete the `workflow_dispatch` trigger.
+#
+# Secrets required (repo → Settings → Secrets and variables → Actions):
+#   CLOUDFLARE_API_TOKEN — from dash.cloudflare.com → My Profile → API Tokens →
+#     Create Token → "Edit Cloudflare Workers" template (Account > Workers
+#     Scripts > Edit). Account ID comes from wrangler.toml (account_id).
+#
+# If the secret is unset the deploy job is skipped; the validate job still runs
+# (bundle check needs no token).
+
+name: CD — Worker Deploy
+
+on:
+  workflow_dispatch:
+  # push:
+  #   branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Worker bundle validation (aborts if worker.js imports untracked api files)
+        run: npx wrangler deploy --dry-run
+
+  deploy:
+    needs: validate
+    if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Deploy Worker (kedis-api)
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

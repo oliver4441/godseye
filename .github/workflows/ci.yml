@@ -1,0 +1,48 @@
+# KEDIS — CI gate
+# Runs on every push to main and every PR. Validates exactly what production
+# depends on, with ZERO secrets (safe to run on PRs from forks):
+#   1. npm run build        — the exact build Vercel runs (Tailwind + JS bundle)
+#   2. esbuild JSX parse    — every app.js/components/*.js file (node --check
+#                             cannot parse Babel-JSX; esbuild is the project's
+#                             own devDependency)
+#   3. wrangler --dry-run   — bundles worker.js + api/*.js exactly as a real
+#                             deploy would; FAILS if worker.js imports an api
+#                             file that isn't in the repo (the classic
+#                             "registered in ROUTES but never committed" trap)
+#   4. npm test             — repo test script (check:via-tools)
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Frontend build (Tailwind CSS + JS bundle)
+        run: npm run build
+
+      - name: JSX syntax check (all components)
+        run: npx esbuild app.js components/*.js assets/kedis-sound-runtime.js --loader:.js=jsx --jsx=transform --outdir=/tmp/kedis-syntax-check --log-level=warning
+
+      - name: Worker bundle validation (dry-run deploy)
+        run: npx wrangler deploy --dry-run
+
+      - name: Repo tests
+        run: npm test
