@@ -5,13 +5,11 @@
 // Flow (Mapillary API v4):
 //   1. POST raw image bytes → https://upload.mapillary.com/  (Authorization: Bearer)
 //   2. Register the image + geometry on the graph API so it appears on the map.
-// Auth: KEDIS session required (field-agent or management). The Mapillary token
-// is the shared team token (env MAPILLARY_ACCESS_TOKEN, else the browser config
-// value — the whole field team shares one token for uploads, per product decision).
+// Auth: KEDIS session required (field-agent or management) — JWT or API key.
 // Every upload is logged to the mapillary_uploads table for the audit trail.
 
 import { neon } from '@neondatabase/serverless';
-import { verifySession } from './auth-utils.js';
+import { authenticate } from './auth-utils.js';
 
 const MLY_TOKEN = () =>
   process.env.MAPILLARY_ACCESS_TOKEN ||
@@ -20,16 +18,12 @@ const MLY_TOKEN = () =>
 
 const MAX_BYTES = 12 * 1024 * 1024; // Mapillary is happiest with images < ~10-12 MB
 
-function clean(v, max = 200) {
-  return String(v == null ? '' : v).trim().slice(0, max);
-}
-
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'POST only' });
   }
 
-  const session = verifySession(req);
+  const session = await authenticate(req);
   if (!session) {
     return res.status(401).json({ error: 'Not authenticated' });
   }
@@ -37,14 +31,12 @@ export default async function handler(req, res) {
     return res.status(403).json({ error: 'Insufficient role to upload imagery' });
   }
 
-  // Token precedence: server env (recommended) → client-provided access_token
-  // (the shared team token from assets/map-config.js — the whole field team
-  // uploads with it per product decision). In production prefer the env var so
-  // the browser copy can be rotated without breaking uploads.
-  const token = MLY_TOKEN() || clean(req.body?.access_token, 300);
+  // Token precedence: server env only — the shared team token must not be
+  // accepted from the client body (removed: req.body.access_token).
+  const token = MLY_TOKEN();
   if (!token) {
     return res.status(503).json({
-      error: 'Mapillary token not configured. Set MAPILLARY_ACCESS_TOKEN in Vercel (the client fallback token is missing too).',
+      error: 'Mapillary token not configured. Set MAPILLARY_ACCESS_TOKEN on the server.',
     });
   }
 

@@ -65,6 +65,13 @@ CREATE TABLE IF NOT EXISTS capacity (
   teachers  INTEGER NOT NULL DEFAULT 0
 );
 
+-- FK join-column indexes (dashboard + school_overview queries)
+CREATE INDEX IF NOT EXISTS schools_constituency_idx ON schools (constituency_id);
+CREATE INDEX IF NOT EXISTS facilities_school_idx ON facilities (school_id);
+CREATE INDEX IF NOT EXISTS capacity_school_idx ON capacity (school_id);
+CREATE INDEX IF NOT EXISTS inspection_log_school_idx ON inspection_log (school_id);
+CREATE INDEX IF NOT EXISTS inspection_log_user_idx ON inspection_log (user_id);
+
 -- Unique constraints so re-seeding is idempotent (ON CONFLICT DO NOTHING works)
 CREATE UNIQUE INDEX IF NOT EXISTS facilities_school_type_uniq ON facilities (school_id, type);
 CREATE UNIQUE INDEX IF NOT EXISTS capacity_school_uniq ON capacity (school_id);

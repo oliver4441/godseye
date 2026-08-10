@@ -11,3 +11,9 @@ compatibility_flags = ["nodejs_compat"]
 
 [placement]
 mode = "smart"
+
+# Deployed-env marker (not a secret — plaintext is fine). Makes auth helpers
+# fail closed (e.g. refuse the public dev JWT fallback secret) on the Worker,
+# where NODE_ENV/VERCEL_ENV are not set by Cloudflare.
+[vars]
+KEDIS_ENV = "production"

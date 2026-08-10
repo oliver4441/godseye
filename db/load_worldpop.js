@@ -1,3 +1,15 @@
+/* Database host must be explicit — the production Neon pooler host used to be
+   hardcoded here, which made dev/maintenance scripts write to production by
+   default. Set NEON_HOST (your Neon pooler host) explicitly. */
+function requireNeonHost() {
+  const host = process.env.NEON_HOST;
+  if (!host) {
+    console.error('NEON_HOST is not set. Refusing to guess a database host (no more production-host default). Set NEON_HOST explicitly.');
+    process.exit(1);
+  }
+  return host;
+}
+
 // KEDIS — WorldPop seed loader
 // ---------------------------------------------------------------------------
 // Fills population_stats with WorldPop population + density for every Kericho
@@ -75,7 +87,7 @@ async function main() {
   if (!args.dryRun && !pw) { console.error('PW_B64 environment variable is not set. Aborting.'); process.exit(1); }
 
   const client = new Client({
-    host: process.env.NEON_HOST || 'ep-broad-dawn-ai5gthcw-pooler.c-4.us-east-1.aws.neon.tech',
+    host: requireNeonHost(),
     database: process.env.NEON_DATABASE || 'neondb',
     user: process.env.NEON_USER || 'neondb_owner',
     password: pw,

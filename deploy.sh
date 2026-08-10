@@ -20,12 +20,12 @@ echo ""
 echo ">>> Applying SQL to Neon database..."
 if [ -z "${NEON_DATABASE_URL:-}" ]; then
   echo "⚠ NEON_DATABASE_URL not set. Skipping SQL deployment."
-  echo "  Apply sql/coordinate_validation.sql manually via Neon dashboard or:"
-  echo "    psql \$NEON_DATABASE_URL -f sql/coordinate_validation.sql"
-  echo "    psql \$NEON_DATABASE_URL -f sql/coordinate_quality_audit.sql"
+  echo "  Apply db/enable_postgis.sql and db/coordinate_corrections.sql manually via Neon dashboard or:"
+  echo "    psql \$NEON_DATABASE_URL -f db/enable_postgis.sql"
+  echo "    psql \$NEON_DATABASE_URL -f db/coordinate_corrections.sql"
 else
-  psql "$NEON_DATABASE_URL" -f sql/coordinate_validation.sql
-  psql "$NEON_DATABASE_URL" -f sql/coordinate_quality_audit.sql
+  psql "$NEON_DATABASE_URL" -f db/enable_postgis.sql
+  psql "$NEON_DATABASE_URL" -f db/coordinate_corrections.sql
   echo "✓ SQL applied to Neon"
 fi
 echo ""

@@ -20,7 +20,7 @@ export default async function handler(req, res) {
       payload.db = { ok: false, reason: 'no DATABASE_URL' };
     }
   } catch (err) {
-    payload.db = { ok: false, error: String(err) };
+    payload.db = { ok: false, reason: 'db_error' };
   }
 
   payload.uptimeMs = Date.now() - started;

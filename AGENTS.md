@@ -1,44 +1,103 @@
 # KEDIS — Agent Notes
 
 ## What this is
-Static React 18 (CDN + Babel standalone) + Tailwind + Leaflet dashboard for Kericho County school monitoring, with a Vercel serverless API backed by Neon Postgres. No build step, no bundler, no lint/typecheck/test scripts.
+
+Kericho Education Data & Information System — a GIS-powered school monitoring
+dashboard for Kericho County. React 18 (via prebuilt esbuild bundles) +
+Tailwind CSS + Leaflet/Mapbox GL frontend, serverless API on Cloudflare
+Workers (`worker.js` bundles `api/*.js`), Neon Postgres backend, static
+frontend hosted on Vercel. No runtime Babel — everything is prebuilt to
+`dist/`.
 
 ## Run / serve
-- `npm run dev` or `npm start` → `npx serve .` (serves static files **and** `api/*.js` as serverless functions).
-- Open `index.html` (map dashboard), `school.html` (school twin), or `login.html`.
-- No `npm test`, `npm run lint`, or `npm run build` exist. The CI workflow (`.github/workflows/npm-publish.yml`) calls `npm test` on release, but there is no test script — it will fail. CI is release-gated only.
 
-## Entry points & wiring
-- `index.html` → loads components via `<script type="text/babel" src="components/*.js">` in dependency order, then `app.js` (mounts `<App/>` to `#root`).
-- `school.html` → loads its own component subset, then `school-app.js` (mounts `<SchoolApp/>`).
-- `assets/auth.js` → global auth module loaded before app scripts. Dev credentials are hardcoded in the file (`admin@gov.ke` / `GoDs3y3!`, `agent@gov.ke` / `F13ldW0rk!`). `requireAuth()` gates protected pages; session is 8h, sessionStorage-based.
-- Components are **globals** (no import/export). When adding a component, register it in the relevant HTML `<script>` block **in dependency order** — `app.js`/`school-app.js` must load last.
+- `npm install` then `npm run build` (Tailwind + esbuild bundles → `dist/`).
+- `npm run dev` / `npm start` → `npx serve .` (static files only — `api/*.js`
+  are NOT served locally by `serve`; the API runs on Cloudflare Workers in
+  production. For local API testing use `npx wrangler dev`).
+- `npm test` → `scripts/check-via-tools.mjs` (VIA tool-list sync check).
+- Pages: `index.html` (landing), `login.html`, `dashboard.html`
+  (`dist/kedis-dashboard.js`), `management-cyberpunk.html` (`dist/kedis-mgmt.js`),
+  `school.html` (`dist/kedis-school.js`), `field-dashboard.html`, `mobile.html`.
 
-## API
-- `api/schools.js` — Vercel serverless function (Node ESM, `import`). Requires `DATABASE_URL` env var (set in Vercel). Returns `constituencies` + `school_overview` joined payload. 60s cache header.
-- When adding API routes, keep them ESM (`import`) and return JSON from `db/school_overview` view.
+## Build pipeline
 
-## Database
-- `db/schema.sql` — schema. `db/seed_demo.sql` — demo seed. `db/seed_neon.js`, `db/check.js`, `db/export_data.js` — Node scripts using `pg`.
-- Spatial layer: `db/schema.sql` also defines `admin_units`, `health_facilities`, `settlements`, `roads`, `rivers`, `water_bodies`, `population_stats`, `building_footprints` (PostGIS-free — bbox + GeoJSON fallbacks). `db/load_hdx.js` downloads these from HDX (data.humdata.org) clipped to Kericho + buffer (`PW_B64=<base64> node db/load_hdx.js [--dry-run] [--with-roads --with-settlements]`). `db/enable_postgis.sql` / `db/enable_postgis.js` add GEOMETRY columns + GIST indexes + backfill, after which `api/spatial.js` uses exact ST_* queries.
-- Scripts connect to a **hardcoded** Neon pooler host (`ep-broad-dawn-ai5gthcw-pooler...`) and read password from `PW_B64` (base64-encoded). Set `PW_B64` before running.
-- `seed_neon.js` reads seed SQL from the **absolute** path `/root/godseye/db/seed_demo.sql` — will not run from another location.
+- `npm run build:css` — Tailwind `src/input.css` → `dist/style.css`.
+- `npm run build:js` — `scripts/build-js.mjs` bundles app + components with
+  esbuild into `dist/kedis-{dashboard,school,mgmt}.js`.
+- When adding/editing components, run `npm run build` and commit `dist/`
+  changes; the HTML pages load the bundles, not the raw JSX.
+- `sw.js` precaches the bundles; bump `CACHE_NAME` when they change.
+
+## API & deployment
+
+- API handlers are ESM modules in `api/` (`export default async function
+  handler(req, res)` with Express-style `req.query`/`req.body`/`res.json`).
+- `worker.js` maps routes → handlers and adapts `fetch` requests; it is
+  deployed with `npx wrangler deploy` (see `wrangler.toml`, `deploy.sh`).
+- `vercel.json` serves the static site; `.vercelignore` EXCLUDES `api/` from
+  Vercel (the API lives on Workers). `GET /api/*` on Vercel falls through to
+  the SPA catch-all — don't rely on it.
+- CI (`.github/workflows/ci.yml`) runs build + JSX parse + `wrangler deploy
+  --dry-run` (catches untracked api imports) + tests + secret scan + npm audit.
+- CD (`.github/workflows/cd.yml`) is manual `workflow_dispatch`; keep it that
+  way until the live Worker matches the repo (see the comment in that file).
+
+## Auth model
+
+- Login: `POST /api/auth/login` → httpOnly cookie `kedis_token` (JWT, 8h) +
+  token in body. `GET /api/auth/me` checks the session.
+- Programmatic access: API keys `kedai_…` (only sha256 hashes stored) via
+  `Authorization: Bearer` or `X-API-Key`. Managed in `api/auth/keys.js`.
+- Roles: `management` (full access) and `field-agent` (submissions, spatial).
+- `assets/auth.js` handles client-side session state; `requireAuth()` gates
+  protected pages. No credentials are hardcoded in it.
+- Every API endpoint that reads/writes data must authenticate — see
+  `authenticate()` / `verifySession()` in `api/auth-utils.js` before adding a
+  new route. Destructive/sensitive endpoints are additionally gated
+  (`/api/seed?reset=true` → management or `SEED_ADMIN_TOKEN`; `/api/auth/setup`
+  → `SETUP_TOKEN`, management, or first-run).
+
+## Environment variables
+
+Required in production (set in Vercel + Worker secrets):
+
+- `DATABASE_URL` (Neon), `JWT_SECRET` (fail-closed in production — no dev
+  fallback), `KEDIS_ENV=production` (already in `wrangler.toml` `[vars]`).
+- `DEFAULT_ADMIN_PASS`, `DEFAULT_AGENT_PASS` (first-run seeding via
+  `GET /api/auth/setup`), `SETUP_TOKEN` (gate for setup), `SEED_ADMIN_TOKEN`
+  (gate for `/api/seed?reset=true`).
+- Provider keys: `PINATA_API_KEY`/`PINATA_API_SECRET` (uploads),
+  `MAPILLARY_ACCESS_TOKEN` (imagery), `GEOAPIFY_API_KEY`/`LOCATIONIQ_API_KEY`
+  (geocoding), `OPENROUTER_API_KEY`, `ZEN_API_KEY` (VIA model fallbacks).
+
+## Database scripts (`db/`)
+
+- `db/schema.sql` is the single source of truth for schema; keep the inline
+  `CREATE TABLE IF NOT EXISTS` in `api/seed.js` and handlers in sync with it.
+- Scripts (`check.js`, `seed_neon.js`, `load_hdx.js`, `load_worldpop.js`,
+  `audit_coordinates.js`, `clean_locations.js`, `enable_postgis.js`,
+  `export_data.js`) connect with `pg` using `PW_B64` (base64 password) and
+  require an explicit `NEON_HOST` (no production-host default).
+- `db/refresh_census.sh` regenerates the seed from public census sources
+  (wired to the monthly `refresh-census.yml` workflow).
 
 ## Conventions
-- Main README lives at `omix-designs/notes/README.md` (not repo root). Update it when architecture/features change (per `omix-designs/rules/readme_rule.md`).
-- `.vercel/` is the local Vercel project link and is gitignored (`.gitignore` lists `node_modules/` and `.vercel`).
-- No package manager lockfile scripts beyond `npx serve`.
+
+- No bundler magic in the frontend beyond the esbuild bundles; keep components
+  small and well-scoped.
+- Use parameterized queries (`sql`…`${}`) everywhere; never interpolate user
+  input into SQL strings.
+- Never commit: `.env*` files, secrets, API keys, scratch files (`desired/`,
+  `_e2e.html`, `.tmp-*`), or tool output (`graphify-out/` is gitignored).
+  `scripts/secret-scan.sh` enforces this in CI.
+- When changing the VIA tool list (components/VIA.js + api/via-text.js), keep
+  all three surfaces in sync or `npm test` fails.
 
 ## graphify
 
-This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
-
-When the user types `/graphify`, invoke the `skill` tool with `skill: "graphify"` before doing anything else.
-
-Rules:
-- For codebase questions, first run `graphify query "<question>"` when graphify-out/graph.json exists. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
-- Dirty graphify-out/ files are expected after hooks or incremental updates; dirty graph files are not a reason to skip graphify. Only skip graphify if the task is about stale or incorrect graph output, or the user explicitly says not to use it.
-- If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
-- Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
-- After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
-- The graph also lives in the Obsidian vault at `~/Documents/ObsidianVault/wiki/graphs/KEDIS/` (401 notes: node notes + community hubs + home). After `graphify update .`, re-export it: `python3 ~/.hermes/skills/graphify/scripts/obsidian_export.py --graph graphify-out/graph.json --out ~/Documents/ObsidianVault/wiki/graphs/KEDIS --project KEDIS --labels graphify-out/.graphify_labels.json --html $PWD/graphify-out/graph.html --date $(date +%F)` — then update wiki/index.md and append to wiki/log.md. Open the vault in Obsidian and enable Graph View for the visual map.
+`graphify-out/` is a LOCAL knowledge-graph cache (gitignored) — regenerate
+with `graphify update .` if the graph is missing or stale. For codebase
+questions, `graphify query "<question>"` and `graphify path "<A>" "<B>"` can
+return a scoped subgraph; otherwise grep/read the source directly. Do not
+commit graph output.

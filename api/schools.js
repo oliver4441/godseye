@@ -66,6 +66,27 @@ export default async function handler(req, res) {
         });
       }
 
+      // Field validation: coordinates must be finite and in range; names/ids
+      // length-capped; enrollments sane non-negative integers.
+      const latN = Number(lat), lngN = Number(lng);
+      if (!Number.isFinite(latN) || latN < -90 || latN > 90 ||
+          !Number.isFinite(lngN) || lngN < -180 || lngN > 180) {
+        return res.status(400).json({ error: 'lat must be in [-90, 90] and lng in [-180, 180]' });
+      }
+      if (String(name).length > 200) {
+        return res.status(400).json({ error: 'name too long (max 200 characters)' });
+      }
+      if (String(constituencyId).length > 50) {
+        return res.status(400).json({ error: 'constituencyId too long (max 50 characters)' });
+      }
+      const studentsN = students === undefined ? undefined : parseInt(students, 10);
+      const teachersN = teachers === undefined ? undefined : parseInt(teachers, 10);
+      for (const [label, v] of [['students', studentsN], ['teachers', teachersN]]) {
+        if (v !== undefined && (!Number.isInteger(v) || v < 0 || v > 1000000)) {
+          return res.status(400).json({ error: `${label} must be a non-negative integer (max 1000000)` });
+        }
+      }
+
       // Validate constituency exists
       const constCheck = await sql`SELECT id FROM constituencies WHERE id = ${constituencyId}`;
       if (constCheck.length === 0) {
@@ -75,16 +96,16 @@ export default async function handler(req, res) {
       // Insert school
       const result = await sql`
         INSERT INTO schools (name, phase, constituency_id, lat, lng, health, score, address, contact)
-        VALUES (${name}, ${phase || 'ECDE'}, ${constituencyId}, ${parseFloat(lat)}, ${parseFloat(lng)}, 'warning', 50, ${address || ''}, ${contact || ''})
+        VALUES (${String(name).slice(0, 200)}, ${String(phase || 'ECDE').slice(0, 60)}, ${constituencyId}, ${latN}, ${lngN}, 'warning', 50, ${String(address || '').slice(0, 500)}, ${String(contact || '').slice(0, 200)})
         RETURNING id
       `;
       const schoolId = result[0].id;
 
       // Insert capacity if provided
-      if (students !== undefined || teachers !== undefined) {
+      if (studentsN !== undefined || teachersN !== undefined) {
         await sql`
           INSERT INTO capacity (school_id, students, teachers)
-          VALUES (${schoolId}, ${parseInt(students) || 0}, ${parseInt(teachers) || 0})
+          VALUES (${schoolId}, ${studentsN || 0}, ${teachersN || 0})
         `;
       }
 

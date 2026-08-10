@@ -1,8 +1,21 @@
 // KEDIS — One-time DB seeder for Neon.
 // Hit GET /api/seed     to populate the database
 // Hit GET /api/seed?reset=true to clear and re-populate
+// SECURITY: reset/clear wipes tables, so it requires a management session or
+// the SEED_ADMIN_TOKEN env var. Plain (non-reset) seeding stays open — it only
+// inserts idempotently (ON CONFLICT DO NOTHING) and is needed for first-run
+// provisioning before any credentials exist.
 import { neon } from '@neondatabase/serverless';
+import { authenticate } from './auth-utils.js';
 import { CONSTITUENCIES, SCHOOLS, FACILITIES, CAPACITY } from './seed-real-data.js';
+
+/* Constant-time string compare for the SEED_ADMIN_TOKEN path. */
+function tokenMatches(presented, expected) {
+  const a = Buffer.from(String(presented || ''), 'utf8');
+  const b = Buffer.from(String(expected || ''), 'utf8');
+  return a.length === b.length && a.length !== 0 &&
+    a.reduce((acc, byte, i) => acc | (byte ^ b[i]), 0) === 0;
+}
 
 // ── Helpers ─────────────────────────────────────────────
 const esc = (v) => String(v ?? '').replace(/'/g, "''");
@@ -92,12 +105,28 @@ const SCHEMA_SQL = [
   `CREATE UNIQUE INDEX IF NOT EXISTS facilities_school_type_uniq ON facilities (school_id, type)`,
   `CREATE UNIQUE INDEX IF NOT EXISTS capacity_school_uniq ON capacity (school_id)`,
   `CREATE TABLE IF NOT EXISTS inspection_log (
-    id          SERIAL PRIMARY KEY,
-    school_id   INTEGER NOT NULL REFERENCES schools(id),
-    submitted_by TEXT NOT NULL DEFAULT 'Field Agent',
-    submitted_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
-    data        JSONB NOT NULL DEFAULT '{}'
+    id               SERIAL PRIMARY KEY,
+    school_id        INTEGER NOT NULL REFERENCES schools(id),
+    user_id          INTEGER,
+    submitted_by     TEXT NOT NULL DEFAULT 'Field Agent',
+    submitted_at     TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+    status           TEXT NOT NULL DEFAULT 'completed',
+    inspection_type  TEXT NOT NULL DEFAULT 'routine',
+    result           TEXT,
+    scheduled_at     TIMESTAMP WITH TIME ZONE,
+    captured_at      TIMESTAMP WITH TIME ZONE,
+    lat              DOUBLE PRECISION,
+    lng              DOUBLE PRECISION,
+    score            INTEGER,
+    health           TEXT,
+    data             JSONB NOT NULL DEFAULT '{}'
   )`,
+  // FK join-column indexes (dashboard + school_overview queries)
+  `CREATE INDEX IF NOT EXISTS schools_constituency_idx ON schools (constituency_id)`,
+  `CREATE INDEX IF NOT EXISTS facilities_school_idx ON facilities (school_id)`,
+  `CREATE INDEX IF NOT EXISTS capacity_school_idx ON capacity (school_id)`,
+  `CREATE INDEX IF NOT EXISTS inspection_log_school_idx ON inspection_log (school_id)`,
+  `CREATE INDEX IF NOT EXISTS inspection_log_user_idx ON inspection_log (user_id)`,
   `CREATE OR REPLACE VIEW school_overview AS
   SELECT
     s.id, s.name, s.phase, s.constituency_id, s.lat, s.lng,
@@ -143,8 +172,18 @@ export default async function handler(req, res) {
     const { neon } = await import('@neondatabase/serverless');
     const sql = neon(process.env.DATABASE_URL);
 
-    // Optional reset: wipe all data tables
+    // Optional reset: wipe all data tables. Destructive — requires a management
+    // session or the SEED_ADMIN_TOKEN env var.
     if (reset) {
+      const principal = await authenticate(req, sql);
+      const seedToken = process.env.SEED_ADMIN_TOKEN;
+      const presented = req.query?.token || (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+      const hasSeedToken = !!seedToken && tokenMatches(presented, seedToken);
+      if (principal?.role !== 'management' && !hasSeedToken) {
+        return res.status(403).json({
+          error: 'Reset requires a management session or SEED_ADMIN_TOKEN',
+        });
+      }
       await sql.query(`DELETE FROM inspection_log`);
       await sql.query(`DELETE FROM capacity`);
       await sql.query(`DELETE FROM facilities`);

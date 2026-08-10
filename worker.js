@@ -230,8 +230,18 @@ export default {
       'Vary': 'Origin',
     };
 
+    // Hardening headers on every API response. X-Frame-Options/CSP
+    // frame-ancestors are deliberately NOT set here — the dashboard is meant to
+    // be embeddable (county intranet, previews); revisit if embedding is no
+    // longer a requirement.
+    const securityHeaders = {
+      'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'strict-origin-when-cross-origin',
+      'Permissions-Policy': 'camera=(self), microphone=(self), geolocation=(self)',
+    };
+
     if (request.method === 'OPTIONS') {
-      return new Response(null, { status: 204, headers: corsHeaders });
+      return new Response(null, { status: 204, headers: { ...corsHeaders, ...securityHeaders } });
     }
 
     const route = ROUTES.find(r => r.path === urlObj.pathname);
@@ -239,7 +249,7 @@ export default {
     if (!route) {
       return new Response(JSON.stringify({ error: 'Not Found' }), {
         status: 404,
-        headers: { 'Content-Type': 'application/json', ...corsHeaders },
+        headers: { 'Content-Type': 'application/json', ...corsHeaders, ...securityHeaders },
       });
     }
 
@@ -272,7 +282,7 @@ export default {
       }
       return new Response(JSON.stringify(errorBody), {
         status,
-        headers: { 'Content-Type': 'application/json', ...corsHeaders },
+        headers: { 'Content-Type': 'application/json', ...corsHeaders, ...securityHeaders },
       });
     }
 
@@ -281,6 +291,9 @@ export default {
     if (res._stream) {
       const mergedHeaders = new Headers(res._stream.headers || {});
       for (const [k, v] of Object.entries(corsHeaders)) {
+        mergedHeaders.set(k, v);
+      }
+      for (const [k, v] of Object.entries(securityHeaders)) {
         mergedHeaders.set(k, v);
       }
       return new Response(res._stream.readable, {
@@ -292,6 +305,9 @@ export default {
     const cfResponse = res._response;
     const mergedHeaders = new Headers(cfResponse.headers);
     for (const [k, v] of Object.entries(corsHeaders)) {
+      mergedHeaders.set(k, v);
+    }
+    for (const [k, v] of Object.entries(securityHeaders)) {
       mergedHeaders.set(k, v);
     }
     return new Response(cfResponse.body, {

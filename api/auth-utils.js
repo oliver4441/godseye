@@ -11,8 +11,25 @@ import { neon } from '@neondatabase/serverless';
 
 /* Lazy getter — Cloudflare Workers populate process.env only at request time,
    so a module-level read here would always see the dev fallback in the Worker.
-   Use getJwtSecret() inside handlers/functions instead. */
-const getJwtSecret = () => process.env.JWT_SECRET || 'kedis-dev-secret-change-in-production';
+   Use getJwtSecret() inside handlers/functions instead.
+
+   FAILS CLOSED in production: if JWT_SECRET is missing or still the public dev
+   default, we throw instead of signing/verifying with a secret everyone can
+   read from source. Otherwise anyone could mint role=management tokens. */
+const DEV_JWT_SECRET = 'kedis-dev-secret-change-in-production';
+export function getJwtSecret() {
+  const secret = process.env.JWT_SECRET;
+  if (secret && secret !== DEV_JWT_SECRET) return secret;
+  const isProduction =
+    process.env.NODE_ENV === 'production' ||
+    process.env.VERCEL_ENV === 'production' ||
+    process.env.KEDIS_ENV === 'production';
+  if (isProduction) {
+    throw new Error('JWT_SECRET is not configured (or still the dev default) — refusing to operate in production');
+  }
+  return secret || DEV_JWT_SECRET;
+}
+
 const COOKIE_NAME = 'kedis_token';
 const API_KEY_PREFIX = 'kedai_';
 

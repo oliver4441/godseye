@@ -7,11 +7,11 @@
 //                                       captured_at,is_pano,thumb_1024_url,sequence,creator,quality_score)
 // Returns images with geometry + thumbnail URLs, ready for the 'mapillary' widget.
 //
-// Token resolution: server env MAPILLARY_ACCESS_TOKEN first, then the shared team
-// token from the browser config (whole team shares one token for uploads, per product
-// decision). The client may also pass ?access_token= for local dev.
-
+// Token resolution: server env only. (A client-supplied ?access_token= used to
+// be accepted — that turned this endpoint into an open authenticated relay for
+// anyone's Mapillary credentials and exposed the shared team token; removed.)
 import { neon } from '@neondatabase/serverless';
+import { authenticate } from './auth-utils.js';
 
 const MLY_TOKEN = () =>
   process.env.MAPILLARY_ACCESS_TOKEN ||
@@ -34,10 +34,20 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'GET only' });
   }
 
-  const token = MLY_TOKEN() || clean(req.query.access_token, 300);
+  // Auth: any authenticated session (field-agent / management) — same gate as
+  // api/spatial.js. Prevents anonymous quota burn and relay abuse.
+  const session = await authenticate(req);
+  if (!session) {
+    return res.status(401).json({ error: 'Not authenticated' });
+  }
+  if (session.role !== 'field-agent' && session.role !== 'management') {
+    return res.status(403).json({ error: 'Insufficient role for imagery queries' });
+  }
+
+  const token = MLY_TOKEN();
   if (!token) {
     return res.status(503).json({
-      error: 'Mapillary token not configured. Set MAPILLARY_ACCESS_TOKEN on the server (or pass access_token for local dev).',
+      error: 'Mapillary token not configured. Set MAPILLARY_ACCESS_TOKEN on the server.',
     });
   }
 

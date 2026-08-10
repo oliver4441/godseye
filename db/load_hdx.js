@@ -1,3 +1,15 @@
+/* Database host must be explicit — the production Neon pooler host used to be
+   hardcoded here, which made dev/maintenance scripts write to production by
+   default. Set NEON_HOST (your Neon pooler host) explicitly. */
+function requireNeonHost() {
+  const host = process.env.NEON_HOST;
+  if (!host) {
+    console.error('NEON_HOST is not set. Refusing to guess a database host (no more production-host default). Set NEON_HOST explicitly.');
+    process.exit(1);
+  }
+  return host;
+}
+
 // KEDIS — HDX Kenya spatial data loader
 // ---------------------------------------------------------------------------
 // Downloads the following datasets from the Humanitarian Data Exchange (HDX,
@@ -412,7 +424,7 @@ async function main() {
   let client = null, postgis = false;
   if (!args.dryRun) {
     client = new Client({
-      host: process.env.NEON_HOST || 'ep-broad-dawn-ai5gthcw-pooler.c-4.us-east-1.aws.neon.tech',
+      host: requireNeonHost(),
       database: process.env.NEON_DATABASE || 'neondb',
       user: process.env.NEON_USER || 'neondb_owner',
       password: pw,

@@ -71,18 +71,17 @@ User Browser
               │
      ┌────────┴────────┐
      ▼                 ▼
-  Static Assets    Serverless API
-  (CDN-cached)     (/api/*)
+  Static Assets    API (Cloudflare Worker
+  (CDN-cached)     bundles api/* → /api/*)
                        │
                        ▼
                   Neon Postgres
-                  (ep-broad-dawn-...)
 ```
 
 **Key design decisions:**
-- **No bundler needed** — React loaded via UMD CDN with Babel standalone for JSX compilation at runtime
-- **No build step for JS** — pure static site with serverless backend
-- **Tailwind CSS built once** via `npm run build:css`
+- **Prebundled frontend** — React app compiled by esbuild into `dist/*.js` (no runtime Babel; see `scripts/build-js.mjs`)
+- **Build step for JS** — `npm run build` (Tailwind + esbuild) before deploy; CI enforces it
+- **Static frontend on Vercel, API on Cloudflare Workers** — `api/*.js` is bundled into `worker.js`; `.vercelignore` excludes `api/` from Vercel
 - **PWA-ready** — Service worker with cache-first for static assets, network-first for API
 
 ---

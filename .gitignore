@@ -10,13 +10,20 @@ assets/godseye-logo.jpg
 # Firecrawl QA cache
 .firecrawl/
 
-# graphify knowledge-graph tool output (machine-specific dotfiles stay local)
+# graphify knowledge-graph tool output (regenerate locally with `graphify update .`)
 .graphify_*
-graphify-out/cost.json
+graphify-out/
 __pycache__/
 db/new_school_candidates.json
 .vercel
 .wrangler/
+
+# scratch / dev artifacts (never commit)
+desired/
+_e2e.html
+.tmp-*
+*.docx
+*.pdf
 
 # brainstorming mockups
 .superpowers/

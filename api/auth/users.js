@@ -26,13 +26,25 @@ export default async function handler(req, res) {
 
     // inspection_log is created lazily by api/assessment.js on first submission,
     // but not in db/schema.sql — ensure it exists so the progress join never 500s.
+    // Columns MUST stay in sync with db/schema.sql + api/seed.js (user_id is
+    // required — the progress join below reads l.user_id).
     await sql`
       CREATE TABLE IF NOT EXISTS inspection_log (
-        id SERIAL PRIMARY KEY,
-        school_id INTEGER NOT NULL REFERENCES schools(id),
-        submitted_by TEXT NOT NULL DEFAULT 'Field Agent',
-        submitted_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
-        data JSONB NOT NULL DEFAULT '{}'
+        id               SERIAL PRIMARY KEY,
+        school_id        INTEGER NOT NULL REFERENCES schools(id),
+        user_id          INTEGER,
+        submitted_by     TEXT NOT NULL DEFAULT 'Field Agent',
+        submitted_at     TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+        status           TEXT NOT NULL DEFAULT 'completed',
+        inspection_type  TEXT NOT NULL DEFAULT 'routine',
+        result           TEXT,
+        scheduled_at     TIMESTAMP WITH TIME ZONE,
+        captured_at      TIMESTAMP WITH TIME ZONE,
+        lat              DOUBLE PRECISION,
+        lng              DOUBLE PRECISION,
+        score            INTEGER,
+        health           TEXT,
+        data             JSONB NOT NULL DEFAULT '{}'
       )
     `;
 

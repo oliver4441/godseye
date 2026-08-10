@@ -7,10 +7,8 @@
 import { neon } from '@neondatabase/serverless';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { verifySession } from '../auth-utils.js';
+import { verifySession, getJwtSecret } from '../auth-utils.js';
 
-/* Lazy getter — see auth-utils.js note (Worker env is request-time only). */
-const getJwtSecret = () => process.env.JWT_SECRET || 'kedis-dev-secret-change-in-production';
 const COOKIE_NAME = 'kedis_token';
 const SESSION_HOURS = 8;
 

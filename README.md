@@ -6,13 +6,14 @@ A GIS-powered school monitoring dashboard for Kericho County Government — Mini
 
 ## Overview
 
-Godseye is a lightweight, no-build dashboard built with React (Babel standalone), Tailwind CSS and Leaflet for mapping. Serverless API routes under `api/` provide aggregated school data from a Neon Postgres view (`db/school_overview`). The project runs as static files and is suitable for Vercel deployments.
+Godseye is a lightweight dashboard built with React 18, Tailwind CSS and Leaflet/Mapbox GL for mapping, prebundled with esbuild (no runtime Babel). Serverless API routes under `api/` provide aggregated school data from a Neon Postgres view (`db/school_overview`) and run on Cloudflare Workers (`worker.js`). The static frontend is hosted on Vercel.
 
 ## Quickstart
 
-- Local dev: `npm run dev` (runs `npx serve .`) — opens static site and serves `api/*.js` as serverless functions.
-- Pages: `index.html` (map dashboard), `school.html` (school twin), `login.html`.
-- Components load via `<script type="text/babel" src="components/*.js">` and must be included in dependency order.
+- Build once: `npm install && npm run build` (Tailwind + esbuild bundles into `dist/`).
+- Local dev: `npm run dev` (runs `npx serve .`) — serves the static site. The API is not served locally by `serve`; use `npx wrangler dev` for API work.
+- Pages: `index.html` (landing), `dashboard.html` (management dashboard), `school.html` (school twin), `login.html`, `field-dashboard.html`, `mobile.html`.
+- Frontend bundles: `dist/kedis-dashboard.js`, `dist/kedis-school.js`, `dist/kedis-mgmt.js` (built from `app.js`/`components/*.js` via `scripts/build-js.mjs`).
 
 ## Architecture (illustration)
 
@@ -38,9 +39,10 @@ Simple request/response flow: UI → API → DB → UI
 
 ## Project notes & best practices
 
-- No bundler: maintain script load order in HTML. Prefer small, well-scoped components.
-- CI: `.github/workflows/npm-publish.yml` exists; review before enabling public releases.
-- Security: do NOT commit credentials. Use environment variables for deployment.
+- Bundled frontend: edit `components/*.js` then run `npm run build` and commit `dist/` changes. Prefer small, well-scoped components.
+- CI: `.github/workflows/ci.yml` (build, JSX parse, wrangler dry-run, tests, secret scan, npm audit), `cd.yml` (manual Worker deploy), `refresh-census.yml` (monthly census PR).
+- Security: do NOT commit credentials or `.env*` files (CI fails on them via `scripts/secret-scan.sh`). Use environment variables for deployment — see AGENTS.md for the full env list.
+- The `GET /api/seed?reset=true` endpoint (DB wipe + re-seed) requires a management session or `SEED_ADMIN_TOKEN`.
 
 ## Changes in this PR
 
