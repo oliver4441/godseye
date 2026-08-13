@@ -435,15 +435,34 @@ function SpatialView3D({
     features: filteredSchools.map(s => {
       const ratio = Number.parseFloat(String(s.capacity?.ratio || '0')) || 0;
       const score = Number(s.score || 0);
-      const height = mode === 'risk'
-        ? Math.max(40, (100 - score) * 22)
-        : mode === 'capacity'
-          ? Math.max(30, Math.min(900, Number(s.capacity?.students || 0) / 3))
-          : Math.max(30, Math.min(900, ratio * 28));
+      const students = Number(s.capacity?.students || 0);
+      let height = 30;
+      let colHealth = s.health || 'warning';
+
+      if (mode === 'risk') {
+        height = Math.max(40, (100 - score) * 22);
+      } else if (mode === 'capacity') {
+        height = Math.max(30, Math.min(900, students / 3));
+        colHealth = ratio > 40 ? 'critical' : ratio > 25 ? 'warning' : 'good';
+      } else if (mode === 'infrastructure') {
+        height = Math.max(40, (100 - score) * 20);
+        colHealth = score < 50 ? 'critical' : score < 75 ? 'warning' : 'good';
+      } else if (mode === 'population') {
+        height = Math.max(30, Math.min(900, students / 2.5));
+      } else if (mode === 'data_quality') {
+        height = (!s.lat || !s.lng || score === 0) ? 400 : 80;
+        colHealth = (!s.lat || !s.lng || score === 0) ? 'critical' : 'good';
+      } else if (mode === 'field_operations') {
+        height = s.health === 'critical' ? 350 : 120;
+        colHealth = s.health === 'critical' ? 'critical' : 'good';
+      } else {
+        height = Math.max(30, Math.min(900, ratio * 28));
+      }
+
       return {
         type: 'Feature', id: String(s.id),
         geometry: { type: 'Polygon', coordinates: schoolSquare(Number(s.lng), Number(s.lat)) },
-        properties: { id: String(s.id), health: s.health || 'warning', height }
+        properties: { id: String(s.id), health: colHealth, height }
       };
     })
   }), [filteredSchools, mode]);
@@ -1135,13 +1154,40 @@ function SpatialView3D({
       setPitch: value => { map.easeTo({ pitch: Math.max(0, Math.min(deviceProfile.mobile ? 72 : 80, Number(value))), duration: deviceProfile.duration }); return { ok:true }; },
       rotate: degrees => { map.rotateTo(map.getBearing() + Number(degrees || 0), { duration: deviceProfile.duration }); return { ok:true }; },
       setMode: next => {
-        const m = ['health','risk','capacity','off'].includes(next) ? next : 'health';
-        // Risk/capacity only render as 3D columns, which are hidden on the flat
-        // aerial view — jump to the standard view so the bars the operator just
-        // asked for actually appear instead of silently doing nothing.
-        if (['risk','capacity'].includes(m) && viewRef.current === 'aerial') controller.setView('standard');
+        const allowed = ['health','infrastructure','capacity','risk','accessibility','data_quality','field_operations','population','off'];
+        const m = allowed.includes(next) ? next : 'health';
+        // 3D columns only render on standard/terrain views; jump to standard if columns needed
+        if (['risk','capacity','infrastructure','population','data_quality','field_operations'].includes(m) && viewRef.current === 'aerial') controller.setView('standard');
         setMode(m);
         return { ok:true, mode:m };
+      },
+      getVisibleSchools: () => {
+        if (!map) return [];
+        const bounds = map.getBounds();
+        const sw = bounds.getSouthWest(), ne = bounds.getNorthEast();
+        return (schoolsRef.current || []).filter(s => {
+          const lat = Number(s.lat), lng = Number(s.lng);
+          return lat >= sw.lat && lat <= ne.lat && lng >= sw.lng && lng <= ne.lng;
+        });
+      },
+      setLayerVisibility: (layerId, visible) => {
+        controller.toggleSpatialLayer(layerId, visible);
+        return { ok: true, layer: layerId, visible };
+      },
+      setLayerOpacity: (layerId, opacity) => {
+        const layers = [`kedis-layer-${layerId}-fill`, `kedis-layer-${layerId}-line`, `kedis-layer-${layerId}`];
+        layers.forEach(l => {
+          if (map.getLayer(l)) {
+            const type = map.getLayer(l).type;
+            const prop = type === 'fill' ? 'fill-opacity' : type === 'line' ? 'line-opacity' : type === 'circle' ? 'circle-opacity' : 'text-opacity';
+            try { map.setPaintProperty(l, prop, opacity); } catch (_) {}
+          }
+        });
+        return { ok: true, layer: layerId, opacity };
+      },
+      setToolMode: (tool, callback) => {
+        toolModeRef.current = { tool, callback };
+        return { ok: true, tool };
       },
       setHealthFilter: status => {
         const s = String(status || '').toLowerCase();

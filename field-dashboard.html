@@ -239,6 +239,62 @@
                             </div>
                         </div>
 
+                        <!-- GPS / Location Verification -->
+                        <div class="clay-card p-6 mb-4">
+                            <div class="flex items-center justify-between mb-1">
+                                <h3 class="text-sm font-semibold text-white">GPS & Geo-Verification</h3>
+                                <button type="button" onclick="verifyCurrentLocation()" class="clay-btn text-xs py-1 px-2.5 flex items-center gap-1">
+                                    <div class="icon-crosshair text-xs"></div> Verify Location
+                                </button>
+                            </div>
+                            <p class="text-xs text-gray-500 mb-4">Cross-checks on-device GPS hardware against expected registry coordinates.</p>
+                            <div id="gpsVerificationBox" class="p-3 rounded-xl bg-[#0b1220] border border-white/10 text-xs space-y-1.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-gray-400">Expected Registry Coords:</span>
+                                    <span id="gpsExpectedCoords" class="font-mono text-cyan-300">0.00000, 0.00000</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-gray-400">Device Hardware GPS:</span>
+                                    <span id="gpsDeviceCoords" class="font-mono text-gray-300">Tap "Verify Location"</span>
+                                </div>
+                                <div class="flex items-center justify-between pt-1 border-t border-white/5">
+                                    <span class="text-gray-400">Location Status:</span>
+                                    <span id="gpsDiscrepancyBadge" class="font-semibold text-gray-500">Unverified</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- School Identity & Type -->
+                        <div class="clay-card p-6 mb-4">
+                            <h3 class="text-sm font-semibold text-white mb-1">School Identity & Registration</h3>
+                            <p class="text-xs text-gray-500 mb-4">Institutional classification and governance status.</p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="text-xs text-gray-400 block mb-1.5">School Type</label>
+                                    <select id="formSchoolType" class="clay-select">
+                                        <option value="public">Public</option>
+                                        <option value="private">Private</option>
+                                        <option value="community">Community</option>
+                                        <option value="religious">Religious / Faith-Based</option>
+                                        <option value="special_needs">Special Needs</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="text-xs text-gray-400 block mb-1.5">Ownership / Sponsorship</label>
+                                    <input type="text" id="formOwnership" class="clay-input" placeholder="e.g. County Government, MOE, Church" />
+                                </div>
+                                <div>
+                                    <label class="text-xs text-gray-400 block mb-1.5">School Registration Code</label>
+                                    <input type="text" id="formSchoolCode" class="clay-input" placeholder="e.g. NEMIS / MOE Code" />
+                                </div>
+                                <div>
+                                    <label class="text-xs text-gray-400 block mb-1.5">Year Established</label>
+                                    <input type="number" id="formYearEstablished" class="clay-input" placeholder="e.g. 1984" min="1900" max="2030" />
+                                </div>
+                            </div>
+                        </div>
+
                         <!-- Inspection Details -->
                         <div class="clay-card p-6 mb-4">
                             <h3 class="text-sm font-semibold text-white mb-1">Inspection Details</h3>
@@ -247,9 +303,10 @@
                                 <div>
                                     <label class="text-xs text-gray-400 block mb-1.5">Inspection Type</label>
                                     <select id="inspType" class="clay-select">
-                                        <option value="routine">Routine</option>
-                                        <option value="follow_up">Follow-up</option>
-                                        <option value="conditional">Conditional</option>
+                                        <option value="routine">Routine Survey</option>
+                                        <option value="follow_up">Follow-up Inspection</option>
+                                        <option value="conditional">Conditional Verification</option>
+                                        <option value="emergency">Emergency Infrastructure Audit</option>
                                     </select>
                                 </div>
                                 <div>
@@ -267,7 +324,7 @@
                                         <option value="pass">Pass</option>
                                         <option value="conditional">Conditional</option>
                                         <option value="fail">Fail</option>
-                                        <option value="refer">Refer</option>
+                                        <option value="refer">Refer to County Engineer</option>
                                     </select>
                                 </div>
                                 <div>
@@ -277,20 +334,145 @@
                             </div>
                         </div>
 
-                        <!-- Facility Assessment -->
+                        <!-- Comprehensive Facility Assessment -->
                         <div class="clay-card p-6 mb-4">
-                            <h3 class="text-sm font-semibold text-white mb-1">Facility Assessment</h3>
-                            <p class="text-xs text-gray-500 mb-5">Rate the condition of each facility and record objective counts where known.</p>
+                            <h3 class="text-sm font-semibold text-white mb-1">Comprehensive Infrastructure Audit</h3>
+                            <p class="text-xs text-gray-500 mb-5">Audit condition and counts across all 15 institutional amenities.</p>
                             <div id="facilityForms" class="space-y-5"></div>
                         </div>
 
-                        <!-- Capacity -->
+                        <!-- Water & Sanitation -->
                         <div class="clay-card p-6 mb-4">
-                            <h3 class="text-sm font-semibold text-white mb-1">Enrollment & Staffing</h3>
-                            <p class="text-xs text-gray-500 mb-5">Update student and teacher counts.</p>
+                            <h3 class="text-sm font-semibold text-white mb-1">Water & Sanitation (WASH)</h3>
+                            <p class="text-xs text-gray-500 mb-4">Detailed water sources and sanitary provision.</p>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div><label class="text-xs text-gray-400 block mb-1.5">Total Students</label><input type="number" id="capacityStudents" class="clay-input" min="0" /></div>
-                                <div><label class="text-xs text-gray-400 block mb-1.5">Total Teachers</label><input type="number" id="capacityTeachers" class="clay-input" min="0" /></div>
+                                <div>
+                                    <label class="text-xs text-gray-400 block mb-1.5">Primary Water Source</label>
+                                    <select id="formWaterSource" class="clay-select">
+                                        <option value="piped">Piped County Supply</option>
+                                        <option value="borehole">Borehole / Well</option>
+                                        <option value="rainwater">Rainwater Harvesting Tank</option>
+                                        <option value="river">River / Stream</option>
+                                        <option value="tanker">Water Truck / Vendor</option>
+                                        <option value="none">No Functional Water Source</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="text-xs text-gray-400 block mb-1.5">Water Availability & Reliability</label>
+                                    <select id="formWaterReliability" class="clay-select">
+                                        <option value="24_7">24/7 Continuous</option>
+                                        <option value="daily">Daily Intermittent</option>
+                                        <option value="seasonal">Seasonal Only</option>
+                                        <option value="unreliable">Highly Unreliable / Dry</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="text-xs text-gray-400 block mb-1.5">Functional Girls Latrines/Toilets</label>
+                                    <input type="number" id="formGirlsToilets" class="clay-input" min="0" placeholder="0" oninput="calculateRatios()" />
+                                </div>
+                                <div>
+                                    <label class="text-xs text-gray-400 block mb-1.5">Functional Boys Latrines/Toilets</label>
+                                    <input type="number" id="formBoysToilets" class="clay-input" min="0" placeholder="0" oninput="calculateRatios()" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Power & Connectivity -->
+                        <div class="clay-card p-6 mb-4">
+                            <h3 class="text-sm font-semibold text-white mb-1">Power & Digital Connectivity</h3>
+                            <p class="text-xs text-gray-500 mb-4">Electricity source, internet access, and computer laboratories.</p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="text-xs text-gray-400 block mb-1.5">Primary Power Source</label>
+                                    <select id="formPowerSource" class="clay-select">
+                                        <option value="grid">KPLC National Grid</option>
+                                        <option value="solar">Solar PV System</option>
+                                        <option value="generator">Diesel Generator</option>
+                                        <option value="none">No Electricity</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="text-xs text-gray-400 block mb-1.5">Internet & Cellular Coverage</label>
+                                    <select id="formInternetType" class="clay-select">
+                                        <option value="fiber">County Fiber Optic</option>
+                                        <option value="4g">4G LTE Cellular</option>
+                                        <option value="satellite">Satellite Broadband</option>
+                                        <option value="none">No Connectivity</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="text-xs text-gray-400 block mb-1.5">Working Computers for Learning</label>
+                                    <input type="number" id="formWorkingComputers" class="clay-input" min="0" placeholder="0" />
+                                </div>
+                                <div>
+                                    <label class="text-xs text-gray-400 block mb-1.5">ICT Laboratory Status</label>
+                                    <select id="formIctStatus" class="clay-select">
+                                        <option value="functional">Dedicated Functional Lab</option>
+                                        <option value="needs_repair">Lab Needs Equipment</option>
+                                        <option value="none">No ICT Laboratory</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Accessibility & Safety -->
+                        <div class="clay-card p-6 mb-4">
+                            <h3 class="text-sm font-semibold text-white mb-1">Accessibility & Compound Safety</h3>
+                            <p class="text-xs text-gray-500 mb-4">Road access quality, disability accommodations, and perimeter safety.</p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="text-xs text-gray-400 block mb-1.5">Road Access Type</label>
+                                    <select id="formRoadAccess" class="clay-select">
+                                        <option value="tarmac">All-Weather Tarmac</option>
+                                        <option value="murram">All-Weather Murram</option>
+                                        <option value="earth">Dry-Weather Earth Track</option>
+                                        <option value="footpath">Footpath / Inaccessible</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="text-xs text-gray-400 block mb-1.5">Perimeter Fence & Gate Security</label>
+                                    <select id="formFenceStatus" class="clay-select">
+                                        <option value="complete">Complete Wall / Chainlink & Secure Gate</option>
+                                        <option value="partial">Partial Hedge / Damaged Fence</option>
+                                        <option value="none">No Perimeter Fence (Open Access)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Capacity & Ratios -->
+                        <div class="clay-card p-6 mb-4">
+                            <h3 class="text-sm font-semibold text-white mb-1">Enrollment & Auto-Calculated Ratios</h3>
+                            <p class="text-xs text-gray-500 mb-4">Live calculation of student-to-teacher and student-to-classroom ratios.</p>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                                <div>
+                                    <label class="text-xs text-gray-400 block mb-1.5">Total Enrolled Students</label>
+                                    <input type="number" id="capacityStudents" class="clay-input" min="0" oninput="calculateRatios()" />
+                                </div>
+                                <div>
+                                    <label class="text-xs text-gray-400 block mb-1.5">Total Teaching Staff</label>
+                                    <input type="number" id="capacityTeachers" class="clay-input" min="0" oninput="calculateRatios()" />
+                                </div>
+                                <div>
+                                    <label class="text-xs text-gray-400 block mb-1.5">Classrooms Count</label>
+                                    <input type="number" id="capacityClassrooms" class="clay-input" min="0" placeholder="10" oninput="calculateRatios()" />
+                                </div>
+                            </div>
+
+                            <!-- Derived Benchmark Ratios -->
+                            <div class="grid grid-cols-3 gap-2 text-center p-3 rounded-xl bg-[#0b1220] border border-white/10 text-xs">
+                                <div>
+                                    <div class="text-[8px] text-gray-400 uppercase">Student : Teacher</div>
+                                    <div id="ratioTeacherBadge" class="text-sm font-black font-mono text-emerald-400 mt-0.5">—</div>
+                                </div>
+                                <div>
+                                    <div class="text-[8px] text-gray-400 uppercase">Student : Classroom</div>
+                                    <div id="ratioClassroomBadge" class="text-sm font-black font-mono text-cyan-300 mt-0.5">—</div>
+                                </div>
+                                <div>
+                                    <div class="text-[8px] text-gray-400 uppercase">Student : Toilet</div>
+                                    <div id="ratioToiletBadge" class="text-sm font-black font-mono text-purple-300 mt-0.5">—</div>
+                                </div>
                             </div>
                         </div>
 
@@ -427,11 +609,97 @@
         window.mapboxgl.accessToken = window.KEDIS_MAP_CONFIG.mapboxToken;
     }
 
-    const FACILITY_KEYS = ['classrooms', 'washrooms', 'sportsFields'];
-    const FACILITY_LABELS = { classrooms: 'Classrooms', washrooms: 'Washrooms / Sanitation', sportsFields: 'Sports Fields / Playground' };
+    const FACILITY_KEYS = [
+      'classrooms', 'laboratories', 'libraries', 'adminBlocks', 'staffRooms',
+      'diningFacilities', 'dormitories', 'washrooms', 'kitchen', 'playground',
+      'fence', 'gate', 'waterPoints', 'electricity', 'ictLab'
+    ];
+    const FACILITY_LABELS = {
+      classrooms: 'Classrooms',
+      laboratories: 'Science Laboratories',
+      libraries: 'Library & Resource Center',
+      adminBlocks: 'Administration Block',
+      staffRooms: 'Staff Rooms',
+      diningFacilities: 'Dining Facilities',
+      dormitories: 'Dormitories & Boarding',
+      washrooms: 'Washrooms & Sanitation Blocks',
+      kitchen: 'Kitchen & Meal Prep Area',
+      playground: 'Playground & Sports Fields',
+      fence: 'Perimeter Security Fence',
+      gate: 'Main Access Gate',
+      waterPoints: 'Water Points & Tanks',
+      electricity: 'Power & Grid Connection',
+      ictLab: 'ICT / Computer Laboratory'
+    };
     const RATING_OPTIONS = ['good', 'warning', 'critical'];
     const RATING_LABELS = { good: 'Good', warning: 'Fair / Warning', critical: 'Critical' };
     const RATING_COLORS = { good: 'bg-green-500', warning: 'bg-yellow-500', critical: 'bg-red-500' };
+
+    function calculateRatios() {
+      const students = parseInt(document.getElementById('capacityStudents')?.value) || 0;
+      const teachers = parseInt(document.getElementById('capacityTeachers')?.value) || 0;
+      const classrooms = parseInt(document.getElementById('capacityClassrooms')?.value) || 10;
+      const girlsToilets = parseInt(document.getElementById('formGirlsToilets')?.value) || 0;
+      const boysToilets = parseInt(document.getElementById('formBoysToilets')?.value) || 0;
+      const totalToilets = girlsToilets + boysToilets;
+
+      const stBadge = document.getElementById('ratioTeacherBadge');
+      const scBadge = document.getElementById('ratioClassroomBadge');
+      const toBadge = document.getElementById('ratioToiletBadge');
+
+      if (stBadge) {
+        const stRatio = teachers > 0 ? (students / teachers).toFixed(1) : '—';
+        stBadge.textContent = `${stRatio}:1`;
+        stBadge.className = `text-sm font-black font-mono mt-0.5 ${Number(stRatio) > 40 ? 'text-red-400' : Number(stRatio) > 25 ? 'text-amber-400' : 'text-emerald-400'}`;
+      }
+      if (scBadge) {
+        const scRatio = classrooms > 0 ? (students / classrooms).toFixed(1) : '—';
+        scBadge.textContent = `${scRatio}:1`;
+      }
+      if (toBadge) {
+        const toRatio = totalToilets > 0 ? (students / totalToilets).toFixed(1) : '—';
+        toBadge.textContent = `${toRatio}:1`;
+      }
+    }
+
+    async function verifyCurrentLocation() {
+      const expEl = document.getElementById('gpsExpectedCoords');
+      const devEl = document.getElementById('gpsDeviceCoords');
+      const badgeEl = document.getElementById('gpsDiscrepancyBadge');
+
+      if (!selectedSchool || !selectedSchool.lat || !selectedSchool.lng) {
+        showToast('No expected coordinates for this school.', 'info');
+        return;
+      }
+
+      expEl.textContent = `${Number(selectedSchool.lat).toFixed(5)}, ${Number(selectedSchool.lng).toFixed(5)}`;
+      devEl.textContent = 'Acquiring GPS fix…';
+
+      const pos = await getCurrentPosition();
+      if (!pos || pos.lat == null) {
+        devEl.textContent = 'GPS Unavailable / Permission Denied';
+        badgeEl.textContent = 'Location Unverified';
+        badgeEl.className = 'font-semibold text-red-400';
+        return;
+      }
+
+      devEl.textContent = `${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)} (±${Math.round(pos.accuracy || 10)}m)`;
+
+      // Haversine discrepancy in meters
+      const R = 6371000;
+      const dLat = (pos.lat - Number(selectedSchool.lat)) * Math.PI / 180;
+      const dLng = (pos.lng - Number(selectedSchool.lng)) * Math.PI / 180;
+      const a = Math.sin(dLat/2)**2 + Math.cos(Number(selectedSchool.lat)*Math.PI/180) * Math.cos(pos.lat*Math.PI/180) * Math.sin(dLng/2)**2;
+      const distM = Math.round(2 * R * Math.asin(Math.sqrt(a)));
+
+      if (distM <= 100) {
+        badgeEl.textContent = `Verified On-Site (${distM}m match)`;
+        badgeEl.className = 'font-semibold text-emerald-400';
+      } else {
+        badgeEl.textContent = `Warning: ${distM}m from expected location`;
+        badgeEl.className = 'font-semibold text-amber-400';
+      }
+    }
 
     // ── Offline-first queue ─────────────────────────────────────
     // Pending assessments (with photos as data URLs) are buffered in localStorage
