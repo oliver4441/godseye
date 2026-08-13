@@ -52,7 +52,35 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: 'schoolId required' });
     }
 
-    const { facilities, capacity, contact, address, photos, inspection, gps } = body;
+    const { facilities, capacity, contact, address, photos, evidence, inspection, gps } = body;
+
+    // Optimistic conflict detection for offline/mobile field work. The mobile
+    // client sends the score it read before going offline. If another source
+    // has changed that school meanwhile, preserve both versions and require an
+    // explicit Keep Server / Keep Local decision rather than silently winning
+    // by last write. `force` is only accepted from an already-authorized
+    // management/field principal after that explicit client confirmation.
+    const baseScore = body.baseScore === '' || body.baseScore == null ? null : Number(body.baseScore);
+    const force = body.force === true;
+    const currentSchool = await sql`SELECT id, name, score, health FROM schools WHERE id = ${schoolId} LIMIT 1`;
+    if (!currentSchool.length) {
+      return res.status(404).json({ error: 'School not found' });
+    }
+    if (!force && Number.isFinite(baseScore) && Number(currentSchool[0].score) !== baseScore) {
+      return res.status(409).json({
+        error: 'Sync conflict: the school record changed on the server after this field visit was prepared.',
+        conflict: 'school_changed',
+        server: {
+          score: currentSchool[0].score,
+          health: currentSchool[0].health,
+          status: 'Current server record',
+        },
+        local: {
+          baseScore,
+          inspection: inspection || {},
+        },
+      });
+    }
 
     // ── Inspection lifecycle ───────────────────────────────────
     const status = pick(['planned', 'in_progress', 'completed', 'rescheduled'], inspection?.status, 'completed');
@@ -143,27 +171,82 @@ export default async function handler(req, res) {
     // ── 6. Log the inspection with lifecycle + attribution ─────
     const gpsLat = gps?.lat != null && isFinite(Number(gps.lat)) ? Number(gps.lat) : null;
     const gpsLng = gps?.lng != null && isFinite(Number(gps.lng)) ? Number(gps.lng) : null;
-    const submitted = await sql`
-      INSERT INTO inspection_log (
-        school_id, user_id, submitted_by, submitted_at, status, inspection_type, result,
-        scheduled_at, captured_at, lat, lng, score, health, data
-      )
-      VALUES (
-        ${schoolId}, ${userId}, ${agentName}, ${capturedTs}, ${status},
-        ${type}, ${result}, ${scheduledTs}, ${capturedTs},
-        ${gpsLat}, ${gpsLng}, ${avgScore}, ${health},
-        ${JSON.stringify({
-          facilities: facilities || {},
-          capacity: capacity || {},
-          contact, address,
-          photos: photos || [],
-          inspection: { status, type, result },
-          gps: { lat: gpsLat, lng: gpsLng },
-          user_id: userId,
-        })}
-      )
-      RETURNING *
-    `;
+    const gpsEvidence = {
+      lat: gpsLat,
+      lng: gpsLng,
+      accuracy: gps?.accuracy != null && isFinite(Number(gps.accuracy)) ? Number(gps.accuracy) : null,
+      timestamp: gps?.timestamp || capturedTs,
+      source: String(gps?.source || 'unknown').slice(0, 80),
+    };
+    const assignmentId = parseInt(inspection?.assignmentId, 10);
+    const inspectionData = {
+      facilities: facilities || {},
+      capacity: capacity || {},
+      contact, address,
+      photos: photos || [],
+      // Evidence metadata gives every mobile photo an explicit inspection,
+      // school, agent/GPS/timestamp context without exposing client-only blobs.
+      evidence: Array.isArray(evidence) ? evidence : [],
+      inspection: { status, type, result, assignmentId: Number.isFinite(assignmentId) ? assignmentId : null },
+      gps: gpsEvidence,
+      user_id: userId,
+    };
+
+    let submitted;
+    if (Number.isFinite(assignmentId) && assignmentId > 0) {
+      // Completing an assigned inspection updates the original planned row
+      // instead of creating a second completion and leaving work falsely open.
+      const assigned = await sql`SELECT id, school_id, user_id FROM inspection_log WHERE id = ${assignmentId} LIMIT 1`;
+      if (!assigned.length) {
+        return res.status(404).json({ error: 'Assigned inspection not found' });
+      }
+      if (Number(assigned[0].school_id) !== schoolId) {
+        return res.status(400).json({ error: 'Assigned inspection belongs to a different school' });
+      }
+      if (session.role !== 'management' && assigned[0].user_id != null && Number(assigned[0].user_id) !== userId) {
+        return res.status(403).json({ error: 'This assignment belongs to another field agent' });
+      }
+      submitted = await sql`
+        UPDATE inspection_log
+        SET user_id = COALESCE(user_id, ${userId}), submitted_by = ${agentName},
+            submitted_at = ${capturedTs}, status = ${status}, inspection_type = ${type},
+            result = ${result}, scheduled_at = COALESCE(${scheduledTs}, scheduled_at),
+            captured_at = ${capturedTs}, lat = ${gpsLat}, lng = ${gpsLng},
+            score = ${avgScore}, health = ${health}, data = ${JSON.stringify(inspectionData)}
+        WHERE id = ${assignmentId}
+        RETURNING *
+      `;
+    } else {
+      submitted = await sql`
+        INSERT INTO inspection_log (
+          school_id, user_id, submitted_by, submitted_at, status, inspection_type, result,
+          scheduled_at, captured_at, lat, lng, score, health, data
+        )
+        VALUES (
+          ${schoolId}, ${userId}, ${agentName}, ${capturedTs}, ${status},
+          ${type}, ${result}, ${scheduledTs}, ${capturedTs},
+          ${gpsLat}, ${gpsLng}, ${avgScore}, ${health}, ${JSON.stringify(inspectionData)}
+        )
+        RETURNING *
+      `;
+    }
+
+    // Preserve the audit trail even when the inspection tables were created
+    // lazily on a newly provisioned environment.
+    try {
+      await sql`
+        INSERT INTO audit_logs (user_id, actor, action, details)
+        VALUES (${userId}, ${agentName}, 'mobile_assessment_submitted', ${JSON.stringify({
+          school_id: schoolId,
+          inspection_id: submitted[0]?.id || null,
+          assignment_id: Number.isFinite(assignmentId) ? assignmentId : null,
+          status, health, score: avgScore,
+          gps_accuracy: gpsEvidence.accuracy,
+          evidence_count: Array.isArray(evidence) ? evidence.length : 0,
+          synced_from_mobile: true,
+        })})
+      `;
+    } catch (_) { /* Audit table may not be provisioned in an older deployment. */ }
 
     // Return updated school + the stored inspection
     const updatedSchool = await sql`

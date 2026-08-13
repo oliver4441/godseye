@@ -55,6 +55,17 @@ Simple request/response flow: UI → API → DB → UI
 - Serve fixes: root-level and `/components/*.js` are correctly served; improved Babel fallback.
 - Docs: comprehensive project documentation added; references to `trickle/` renamed to `omix-designs/`.
 
+## Mobile Field Command Center (Android / PWA)
+
+`/mobile.html` is a dedicated Godseye Field interaction model for phones — not a compressed desktop HUD. Phone-sized coarse-pointer devices route here from the map, school, field, and inspection pages (use `?full=1` for an explicit desktop override). Tablets retain the adaptive desktop/field workspaces.
+
+- Persistent thumb-friendly **Map, Tasks, VIA, Alerts, More** navigation with a map-first home view and mobile school bottom sheets.
+- Role-aware management and field-agent access using the existing KEDIS session, APIs, authorization, school data, inspections, VIA, and audit trail.
+- Field Mode orders real planned/in-progress inspections by priority, deadline, and GPS distance; the eight-step inspection wizard uses structured controls, GPS accuracy, camera-first evidence, and an explicit final submit.
+- Offline-first data is stored in IndexedDB: cached school/assignment records, evidence blobs, assignment packs, a durable sync queue, retry state, and explicit server/local conflict handling. `sw.js` caches the mobile shell/map assets and wakes authenticated clients through Background Sync where supported.
+- Map rendering adapts automatically to WebGL, memory, connection, data-saving and reduced-motion signals. Operators can select Auto, High, Balanced, or Battery Saver; a non-WebGL fallback never leaves a blank map.
+- The PWA manifest starts directly in Godseye Field and supports Android install, safe areas, push-notification display when delivery is configured, and system share/export controls.
+
 ## Recent additions (Aug 2026)
 
 - KEDIS interface sound layer: a lightweight runtime for UI sounds (clicks, alerts, map event cues) with integration into the map controller and dashboard lifecycle.

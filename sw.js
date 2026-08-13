@@ -1,12 +1,12 @@
 /**
- * KEDIS — Service Worker v20260803c
+ * KEDIS — Service Worker v20260813-mobile
  *
- * Cache-first for static assets, network-first for API/navigation.
- * The management shell receives the lightweight sound runtime without
- * changing its large inline dashboard bundle.
+ * Cache-first for static assets, network-first for API/navigation. The mobile
+ * command center stores field records in IndexedDB and asks this worker for a
+ * sync wake-up when Background Sync is available.
  */
 
-const CACHE_NAME = 'kedis-v20260805d';
+const CACHE_NAME = 'kedis-v20260813-mobile';
 
 // Map engine CDN assets (Mapbox GL JS) — precached so every map surface loads
 // offline after first install (unpkg primary, jsDelivr fallback).
@@ -44,6 +44,10 @@ const PRECACHE_URLS = [
   '/manifest.json',
   '/favicon.ico',
   '/assets/auth.js',
+  '/assets/mobile-command.css',
+  '/assets/mobile-command.js',
+  '/components/predictive-engine.js',
+  '/assets/map-config.js',
   '/assets/kedis-sounds.js',
   '/assets/kedis-sound-runtime.js',
   '/assets/192.png',
@@ -96,7 +100,11 @@ self.addEventListener('fetch', event => {
   }
 
   if (event.request.mode === 'navigate') {
-    event.respondWith(networkFirstWithCache(event.request, '/index.html'));
+    // The installed PWA starts at /mobile.html?source=pwa. Preserve that
+    // dedicated field experience offline instead of falling back to desktop
+    // landing content when the query string is present.
+    const fallback = url.pathname === '/mobile.html' ? '/mobile.html' : '/index.html';
+    event.respondWith(networkFirstWithCache(event.request, fallback));
     return;
   }
 
@@ -217,12 +225,62 @@ async function networkFirstWithCache(request, fallbackUrl) {
     }
     return response;
   } catch (err) {
-    const cached = await caches.match(request);
+    // PWA start URLs commonly include a source query string. The HTML shell is
+    // safe to reuse regardless of that query, while API requests still retain
+    // their exact cache key.
+    const cached = await caches.match(request, request.mode === 'navigate' ? { ignoreSearch: true } : undefined);
     if (cached) return cached;
     if (fallbackUrl) {
-      const fallback = await caches.match(fallbackUrl);
+      const fallback = await caches.match(fallbackUrl, { ignoreSearch: true });
       if (fallback) return fallback;
     }
     throw err;
   }
 }
+
+// Background Sync cannot read the authenticated IndexedDB queue directly (the
+// queue is deliberately owned by the signed-in page), so it wakes open Godseye
+// clients. The page then performs its normal authenticated retry and preserves
+// failures/conflicts for the officer to review.
+self.addEventListener('sync', event => {
+  if (event.tag !== 'godseye-field-sync') return;
+  event.waitUntil((async () => {
+    const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    clients.forEach(client => client.postMessage({ type: 'GODSEYE_SYNC_REQUESTED' }));
+  })());
+});
+
+// Server push is optional; when a KEDIS push sender is configured, installed
+// Android PWAs receive the same compact action-oriented notification surface.
+self.addEventListener('push', event => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (_) {
+    try { data = { body: event.data && event.data.text() }; } catch (_) {}
+  }
+  const title = data.title || 'Godseye';
+  const options = {
+    body: data.body || 'There is a new KEDIS operational update.',
+    icon: data.icon || '/assets/192.png',
+    badge: data.badge || '/assets/192.png',
+    tag: data.tag || 'godseye-update',
+    renotify: false,
+    data: { url: data.url || '/mobile.html', ...(data.data || {}) },
+    actions: Array.isArray(data.actions) ? data.actions.slice(0, 2) : [],
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || '/mobile.html';
+  event.waitUntil((async () => {
+    const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const existing = clients.find(client => new URL(client.url).origin === self.location.origin);
+    if (existing) {
+      await existing.focus();
+      existing.postMessage({ type: 'GODSEYE_NOTIFICATION_OPEN', url });
+      return;
+    }
+    await self.clients.openWindow(url);
+  })());
+});

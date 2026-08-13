@@ -134,6 +134,15 @@ export default async function handler(req, res) {
     const mapView = view === 'map';
     const where = [];
     const params = [];
+    // Mobile profile sheets fetch one record on demand so field phones do not
+    // have to download the full facilities/photo payload for every school.
+    // The map query joins capacity (which also has an `id`), hence the s.id
+    // qualifier on that branch.
+    const schoolId = parseInt(req.query.id || req.query.schoolId, 10);
+    if (Number.isFinite(schoolId) && schoolId > 0) {
+      params.push(schoolId);
+      where.push((mapView ? 's.id' : 'id') + ' = $' + params.length);
+    }
     if (req.query.constituency) {
       params.push(String(req.query.constituency));
       where.push(`constituency_id = $${params.length}`);

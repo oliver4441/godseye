@@ -2,7 +2,19 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <script>
+    (function () {
+      try {
+        var p = new URLSearchParams(window.location.search);
+        var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+        var phone = window.matchMedia && window.matchMedia('(max-width: 767px)').matches;
+        if (p.get('full') !== '1' && phone && (coarse || /Android|Mobi|iPhone|iPod/i.test(navigator.userAgent)) && localStorage.getItem('kedis-device') !== 'desktop') {
+          window.location.replace('/mobile.html?tab=tasks');
+        }
+      } catch (e) {}
+    })();
+    </script>
     <title>KEDIS — Inspections</title>
     <meta name="description" content="Real field-agent inspection records for Kericho County schools">
     <meta name="theme-color" content="#080C14">
