@@ -72,7 +72,10 @@ const TOOLS = [
 
 function isAuthorized(req) {
   const user = verifySession(req);
-  return user?.role === 'management';
+  // VIA is a field-operation surface on mobile as well as a management
+  // intelligence surface. The authenticated role is still authoritative and
+  // client-side tools may only expose actions allowed by that role.
+  return user?.role === 'management' || user?.role === 'field-agent';
 }
 
 function safeJsonParse(s) {
@@ -168,7 +171,8 @@ function respondFallback(res, fb) {
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
-  if (!isAuthorized(req)) return res.status(401).json({ error: 'Authentication required' });
+  const principal = verifySession(req);
+  if (!principal || !isAuthorized(req)) return res.status(401).json({ error: 'Authentication required' });
 
   const hasOpenRouter = !!process.env.OPENROUTER_API_KEY;
   const hasZen = !!process.env.ZEN_API_KEY;
@@ -183,7 +187,7 @@ export default async function handler(req, res) {
   const context = body.context || {};
   const systemText =
     SYSTEM_BASE +
-    ` Current KEDIS view: ${context.currentView || 'spatial_view'}. Current dashboard snapshot: ${JSON.stringify(context.summary || {})}.` +
+    ` Authenticated operator role: ${principal.role}. For field-agent operators, prioritize read-only location, task, inspection, sync and navigation guidance; never claim that a consequential record was saved without an explicit user confirmation and an authorized client action. Current KEDIS view: ${context.currentView || 'spatial_view'}. Current dashboard snapshot: ${JSON.stringify(context.summary || {})}.` +
     (context.selectedSchool ? ` Currently selected school: ${JSON.stringify(context.selectedSchool)}. When the operator asks "what am I looking at" or anything about the selected school, answer from this record (verify with get_school_record when useful).` : '') +
     (context.userLocation ? ` Operator's current location: ${JSON.stringify(context.userLocation)} (use it for distance estimates and nearby queries).` : '') +
     ` You are chatting in text mode — the operator is typing, so reply in concise readable text.`;

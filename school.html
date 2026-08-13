@@ -2,7 +2,20 @@
 <html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <script>
+    (function () {
+      try {
+        var p = new URLSearchParams(window.location.search);
+        var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+        var phone = window.matchMedia && window.matchMedia('(max-width: 767px)').matches;
+        if (p.get('full') !== '1' && phone && (coarse || /Android|Mobi|iPhone|iPod/i.test(navigator.userAgent)) && localStorage.getItem('kedis-device') !== 'desktop') {
+          var id = p.get('id') || p.get('school');
+          window.location.replace('/mobile.html' + (id ? '?school=' + encodeURIComponent(id) : ''));
+        }
+      } catch (e) {}
+    })();
+    </script>
     <title>KEDIS — School Digital Twin</title>
     <meta name="description" content="School Digital Twin and Review">
     <meta name="theme-color" content="#0a0f1a">

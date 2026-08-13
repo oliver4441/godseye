@@ -351,7 +351,7 @@
     if (isAuthenticated()) {
         const role = getUserRole();
         if (role === 'management') window.location.href = isMobileDevice() ? '/mobile.html' : '/dashboard.html';
-        else if (role === 'field-agent') window.location.href = '/field-dashboard.html';
+        else if (role === 'field-agent') window.location.href = isMobileDevice() ? '/mobile.html?from=login' : '/field-dashboard.html';
         else clearAuth();
     }
 
@@ -398,7 +398,9 @@
                     btnSpinner.classList.add('hidden');
                     return;
                 }
-                const dest = result.role === 'management' ? (isMobileDevice() ? '/mobile.html' : '/dashboard.html') : '/field-dashboard.html';
+                const dest = result.role === 'management'
+                    ? (isMobileDevice() ? '/mobile.html' : '/dashboard.html')
+                    : (isMobileDevice() ? '/mobile.html?from=login' : '/field-dashboard.html');
                 window.location.href = redirect || dest;
             } else {
                 showError(result.error || 'Login failed. Please try again.');
