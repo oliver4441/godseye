@@ -1,6 +1,6 @@
 /* KEDIS Immersive Spatial Dashboard — App entry point.
- * Full-screen 3D map with floating glass HUD widgets.
- * No sidebar, no topbar, no KPI bar — everything floats over the map.
+ * Spatial Operating System for KEDIS — Unifying SPATIAL, MANAGEMENT, and FIELD OPERATIONS.
+ * Full-screen 3D map with floating glass HUD widgets and seamless Command Strip.
  */
 const { useState, useEffect, useCallback, useMemo } = React;
 const { createRoot } = ReactDOM;
@@ -45,10 +45,16 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [selected, setSelected] = useState(null);
+  const [experience, setExperience] = useState('spatial'); // 'spatial' | 'management' | 'field_ops'
   const [mode, setMode] = useState('health');
   const [terrain, setTerrain] = useState(false);
   const [pitch, setPitch] = useState(50);
   const [timelineOpen, setTimelineOpen] = useState(false);
+  const [layersOpen, setLayersOpen] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const [modesOpen, setModesOpen] = useState(false);
+  const [compareOpen, setCompareOpen] = useState(false);
+  const [agentsVisible, setAgentsVisible] = useState(false);
   const [theme, setTheme] = useState(() => { try { return localStorage.getItem('kedis-theme') || 'dark'; } catch { return 'dark'; } });
   const [locationStatus, setLocationStatus] = useState('idle');
   const [context, setContext] = useState({ level: 'county', id: null, name: 'Kericho County' });
@@ -68,7 +74,7 @@ function App() {
       headers: { ...(window.kedisAuthHeaders ? window.kedisAuthHeaders() : {}) }
     })
       .then(r => { if (!r.ok) throw new Error('API returned ' + r.status); return r.json(); })
-      .then(d => { setData(d); setLoading(false); })
+      .then(d => { setData(d); setLoading(false); window.__kedisSchools = d.schools || []; })
       .catch(e => { setError(e.message); setLoading(false); });
   }, []);
 
@@ -97,8 +103,6 @@ function App() {
           Promise.resolve(r).then(res => finish(res?.ok ? 'enabled' : 'unavailable')).catch(() => finish('unavailable'));
         },
         err => {
-          // Distinguish real permission denial from transient failures so the
-          // Live widget can explain what happened instead of a bare 'error'.
           if (err?.code === 1) finish('denied');
           else if (err?.code === 3) finish('timeout');
           else finish('unavailable');
@@ -124,9 +128,15 @@ function App() {
       const key = e.key.toLowerCase();
       if (key === 't') { setTerrain(v => !v); e.preventDefault(); }
       else if (key === '1') { setMode('health'); e.preventDefault(); }
-      else if (key === '2') { setMode('risk'); e.preventDefault(); }
+      else if (key === '2') { setMode('infrastructure'); e.preventDefault(); }
       else if (key === '3') { setMode('capacity'); e.preventDefault(); }
-      else if (key === '4') { setMode('off'); e.preventDefault(); }
+      else if (key === '4') { setMode('risk'); e.preventDefault(); }
+      else if (key === '5') { setMode('accessibility'); e.preventDefault(); }
+      else if (key === '6') { setMode('data_quality'); e.preventDefault(); }
+      else if (key === '7') { setMode('field_operations'); e.preventDefault(); }
+      else if (key === '8') { setMode('off'); e.preventDefault(); }
+      else if (key === 'm') { setExperience(exp => exp === 'spatial' ? 'management' : 'spatial'); e.preventDefault(); }
+      else if (key === 'l') { setLayersOpen(o => !o); e.preventDefault(); }
       else if (key === '+' || key === '=') { window.kedisMapController?.zoom?.(1); e.preventDefault(); }
       else if (key === '-') { window.kedisMapController?.zoom?.(-1); e.preventDefault(); }
     };
@@ -160,26 +170,30 @@ function App() {
     return r;
   }, []);
 
-  const { schools = [], constituencies = [], nationalBenchmarkRatio = 25 } = data || {};
-  const totalStudents = useMemo(() => schools.reduce((a, s) => a + Number(s.capacity?.students || 0), 0), [schools]);
-  const criticalCount = useMemo(() => schools.filter(s => s.health === 'critical').length, [schools]);
+  const handleExperienceChange = useCallback((exp) => {
+    if (exp === 'field_ops') {
+      window.location.href = '/field-dashboard.html';
+      return;
+    }
+    setExperience(exp);
+  }, []);
 
-  /* User object for profile widget */
-  const user = useMemo(() => ({ name: 'Administrator', email: 'admin@gov.ke', role: 'management' }), []);
+  const { schools = [], constituencies = [] } = data || {};
+  const user = useMemo(() => ({ name: 'County Administrator', email: 'admin@kericho.go.ke', role: 'management' }), []);
 
   /* ── Loading State ─────────────────────────────────────────────── */
   if (loading) {
     return (
       <div className="h-screen w-screen flex flex-col items-center justify-center bg-surface-deepest text-text-primary overflow-hidden">
         <div className="relative w-16 h-16 mb-6">
-          <div className="absolute inset-0 rounded-full border-2 border-blue-500/20"></div>
-          <div className="absolute inset-0 rounded-full border-2 border-blue-500 border-t-transparent animate-spin"></div>
-          <div className="absolute inset-3 rounded-full bg-blue-500/5 flex items-center justify-center">
-            <span className="text-[10px] font-bold text-blue-400 tracking-[0.2em]">3D</span>
+          <div className="absolute inset-0 rounded-full border-2 border-cyan-500/20"></div>
+          <div className="absolute inset-0 rounded-full border-2 border-cyan-400 border-t-transparent animate-spin"></div>
+          <div className="absolute inset-3 rounded-full bg-cyan-500/5 flex items-center justify-center">
+            <span className="text-[10px] font-bold text-cyan-400 tracking-[0.2em]">3D</span>
           </div>
         </div>
-        <div className="text-sm text-text-secondary font-medium">Initializing spatial intelligence</div>
-        <div className="text-[10px] text-text-muted mt-2 font-mono">KEDIS · Kericho County</div>
+        <div className="text-sm text-text-secondary font-medium">Initializing Godseye Spatial OS</div>
+        <div className="text-[10px] text-text-muted mt-2 font-mono">KEDIS · Kericho County Geospatial Command</div>
       </div>
     );
   }
@@ -201,7 +215,7 @@ function App() {
     );
   }
 
-  /* ── Immersive Spatial View ────────────────────────────────────── */
+  /* ── Unified Spatial OS Surface ────────────────────────────────── */
   return (
     <SpatialHUDShell mapElement={
       <div className="absolute inset-0 z-0">
@@ -218,6 +232,43 @@ function App() {
         />
       </div>
     }>
+      {/* Adaptive Command Strip (Experience Switcher + Contextual Actions) */}
+      <CommandStrip
+        experience={experience}
+        onExperienceChange={handleExperienceChange}
+        context={context}
+        selectedSchool={selected}
+        schools={schools}
+        constituencies={constituencies}
+        onOpenLayers={() => setLayersOpen(o => !o)}
+        onOpenModes={() => setModesOpen(o => !o)}
+        onOpenTools={() => setToolsOpen(o => !o)}
+        onOpenCompare={() => setCompareOpen(o => !o)}
+        onToggleAgents={() => {
+          const next = !agentsVisible;
+          setAgentsVisible(next);
+          window.kedisMapController?.setLayerVisibility?.('agents', next);
+        }}
+        agentsVisible={agentsVisible}
+        onOpenVIA={() => document.querySelector('[data-via-open]')?.click()}
+        onInspectSchool={() => {
+          setExperience('management');
+        }}
+        onShowNearby={() => {
+          if (selected) {
+            window.kedisMapController?.setToolMode?.('catchment', {
+              radiusCenter: { lat: Number(selected.lat), lng: Number(selected.lng) },
+              radiusKm: 3
+            });
+          }
+        }}
+        onSchoolHistory={() => setTimelineOpen(true)}
+        onGenerateReport={() => {
+          setExperience('management');
+        }}
+        activeMode={mode}
+      />
+
       {/* Global Search HUD — Top Left */}
       <GlobalSearchHUD
         schools={schools}
@@ -228,7 +279,7 @@ function App() {
         onClearContext={handleClearContext}
       />
 
-      {/* Top Right HUD — Notifications, Profile, Settings, Live Status */}
+      {/* Top Right HUD — Notifications, Profile, Live Status */}
       <TopRightHUD
         theme={theme}
         onThemeToggle={toggleTheme}
@@ -257,16 +308,56 @@ function App() {
         onSelectSchool={handleSelectSchool}
       />
 
-      {/* Right Widgets — Weather, Performance, Infrastructure (collapsed on login, expand on demand) */}
+      {/* Right Widgets — Weather, Performance, Infrastructure */}
       <WeatherWidget schools={schools} context={context} minimized />
       <PerformanceWidget schools={schools} constituencies={constituencies} context={context} onSelectSchool={handleSelectSchool} minimized />
       <InfrastructureWidget schools={schools} constituencies={constituencies} context={context} onSelectSchool={handleSelectSchool} minimized />
 
-      {/* Bottom Left — School Info Card */}
-      <SchoolInfoCard school={selected} onClose={() => { setSelected(null); handleClearContext(); }} onFocusMap={() => {}} />
+      {/* Bottom Left — School Info Card with Root Causes & Nearby Intelligence */}
+      <SchoolInfoCard
+        school={selected}
+        onClose={() => { setSelected(null); handleClearContext(); }}
+        onFocusMap={() => {}}
+        onAskVia={prompt => window.dispatchEvent(new CustomEvent('kedis-via-ask', { detail: prompt }))}
+      />
 
-      {/* Bottom Center — Timeline / Time Machine */}
-      <TimelineBar schools={schools} open={timelineOpen} onClose={() => setTimelineOpen(false)} constituencies={constituencies} />
+      {/* Floating Spatial Layers Manager */}
+      <LayersPanel
+        open={layersOpen}
+        onClose={() => setLayersOpen(false)}
+      />
+
+      {/* Floating Map Tools HUD (Distance, Area, Catchment, Drop GPS, Export) */}
+      <MapToolsHUD
+        open={toolsOpen}
+        onClose={() => setToolsOpen(false)}
+        schools={schools}
+      />
+
+      {/* Mode Details & Legends Drawer */}
+      <ModeDetailsDrawer
+        mode={mode}
+        open={modesOpen}
+        onClose={() => setModesOpen(false)}
+        schools={schools}
+        onApplyFilter={f => window.kedisMapController?.setHealthFilter?.(f)}
+      />
+
+      {/* Constituency Comparison Modal */}
+      <ConstituencyCompare
+        schools={schools}
+        constituencies={constituencies}
+        visible={compareOpen}
+        onClose={() => setCompareOpen(false)}
+      />
+
+      {/* Bottom Center — Timeline / Historical Time Machine */}
+      <TimelineBar
+        schools={schools}
+        open={timelineOpen}
+        onClose={() => setTimelineOpen(false)}
+        constituencies={constituencies}
+      />
 
       {/* Bottom Right — Camera Cluster */}
       <CameraCluster />
@@ -279,17 +370,46 @@ function App() {
         onTerrainToggle={() => setTerrain(v => !v)}
         pitch={pitch}
         onPitchChange={setPitch}
+        onOpenLayers={() => setLayersOpen(o => !o)}
+        layersOpen={layersOpen}
+        onOpenTools={() => setToolsOpen(o => !o)}
+        toolsOpen={toolsOpen}
+        onOpenModes={() => setModesOpen(o => !o)}
+        modesOpen={modesOpen}
+        onCompare={() => setCompareOpen(o => !o)}
+        compareOpen={compareOpen}
         onTimeline={() => setTimelineOpen(o => !o)}
         timelineOpen={timelineOpen}
       />
 
-      {/* VIA (bottom right) */}
+      {/* Management Command Center (when experience === 'management') */}
+      {experience === 'management' && (
+        <ManagementCommandCenter
+          schools={schools}
+          constituencies={constituencies}
+          onLocateSchool={s => {
+            handleSelectSchool(s);
+            setExperience('spatial');
+            window.kedisMapController?.flyTo?.({ lat: Number(s.lat), lng: Number(s.lng), zoom: 17 });
+          }}
+          onAskVia={prompt => {
+            setExperience('spatial');
+            window.dispatchEvent(new CustomEvent('kedis-via-ask', { detail: prompt }));
+          }}
+          onSwitchToSpatial={() => setExperience('spatial')}
+        />
+      )}
+
+      {/* VIA Copilot (bottom right) */}
       <VIA
         schools={schools}
         constituencies={constituencies}
-        currentView="spatial_view"
+        currentView={experience === 'management' ? 'management' : 'spatial_view'}
         selectedSchool={selected}
-        onNavigate={() => {}}
+        onNavigate={view => {
+          if (view === 'management' || view === 'crm') setExperience('management');
+          else if (view === 'spatial_view') setExperience('spatial');
+        }}
       />
 
       {/* Command Center (Ctrl+K palette) */}

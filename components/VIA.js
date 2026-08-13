@@ -201,10 +201,14 @@ function viaCornerPos(name) {
 }
 
 const VIA_SUGGESTED_PROMPTS = [
+  'Show schools with poor water access',
+  'Find the five highest-risk schools',
+  'Compare Kericho East and Kericho West',
+  'Show overdue inspections',
+  'Find schools within 5km of a health centre',
+  'Show schools with incomplete GPS',
+  'Explain this map',
   'Which schools need attention right now?',
-  'Compare Ainamoi and Belgut constituencies',
-  'Show me critical schools on the map',
-  'What am I looking at?',
 ];
 const VIA_TRANSCRIPT_KEY = 'kedis_via_transcript_v1';
 

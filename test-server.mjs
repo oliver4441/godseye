@@ -41,6 +41,26 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type': 'application/json' });
     return res.end(JSON.stringify(seed.CONSTITUENCIES));
   }
+  if (p === '/api/inspections') {
+    const mockInspections = mapSchools.slice(0, 40).map((s, i) => ({
+      id: 1800 + i,
+      schoolId: s.id,
+      schoolName: s.name,
+      constituency: s.constituency,
+      inspector: 'Agent Hillary Kipkirui',
+      date: '2026-08-10',
+      submittedAt: '2026-08-10T09:30:00Z',
+      scheduledAt: '2026-08-20T10:00:00Z',
+      status: i % 3 === 0 ? 'completed' : i % 3 === 1 ? 'planned' : 'in_progress',
+      type: i % 2 === 0 ? 'routine' : 'follow_up',
+      result: s.health === 'critical' ? 'fail' : s.health === 'warning' ? 'conditional' : 'pass',
+      score: s.score,
+      health: s.health,
+      gps: { lat: s.lat, lng: s.lng }
+    }));
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ inspections: mockInspections, stats: { total: mockInspections.length, completed: 14, pending: 20, scheduled: 6, overdue: 4, passRate: 78 } }));
+  }
   if (p.startsWith('/api/')) {
     res.writeHead(200, { 'Content-Type': 'application/json' });
     return res.end(JSON.stringify({ ok: true }));
