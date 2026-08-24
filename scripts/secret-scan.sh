@@ -16,7 +16,7 @@ echo "\n-- Git history scan for long hex-like strings (diff grep) --\n"
 git log -p --all | rg -n --no-line-number --no-ignore-case "[A-Fa-f0-9]{30,}" || true
 
 echo "\n-- Git history search for common keywords --\n"
-for k in PINATA GoDs3y3 F13ldW0rk PW_B64 JWT_SECRET api_key secret; do
+for k in PINATA <rotated> <rotated> PW_B64 JWT_SECRET api_key secret; do
   echo "\nSearching history for: $k"
   git log -S"$k" --pretty=format:"%h %ad %an %s" --date=short -n 50 || true
 done

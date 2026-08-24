@@ -20,3 +20,4 @@ db/new_school_candidates.json
 
 # brainstorming mockups
 .superpowers/
+.env.production
