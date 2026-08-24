@@ -89,7 +89,7 @@ Each module below is tagged with P0/P1/P2 so you can decide your ambition level.
 | A.2 | Rotate JWT secret | `api/auth/login.js`, `api/auth/me.js` | `kedis-dev-secret-change-in-production` is the default — change and set via `JWT_SECRET` env var |
 | A.3 | Rotate Vercel OIDC token | `.env` | The committed OIDC token in `.env:21` grants broad access to the Vercel project. Revoke in Vercel dashboard immediately |
 | A.4 | Remove `.env` from git history | Git | Use `git filter-branch` or `bfg` to purge `.env` from all commits. Add `.env` to `.gitignore` |
-| A.5 | Move all hardcoded secrets to env vars | `api/auth/setup.js` | Dev credentials (`GoDs3y3!`, `F13ldW0rk!`) should only exist as env-var overrides, not in source |
+| A.5 | Move all hardcoded secrets to env vars | `api/auth/setup.js` | Dev credentials (`<rotated>!`, `<rotated>!`) should only exist as env-var overrides, not in source |
 | A.6 | Add authentication check to `api/assessment.js` | `api/assessment.js` | Currently accepts submissions from anyone with the URL. Verify JWT token before processing |
 | A.7 | Add authentication check to `api/schools.js` POST | `api/schools.js` | School creation must require a valid session |
 
@@ -134,7 +134,7 @@ Each module below is tagged with P0/P1/P2 so you can decide your ambition level.
 | B.5 | Add password strength validation | `api/auth/setup.js` | Enforce minimum length, complexity on seed/admin accounts |
 | B.6 | Add account lockout after 5 failed attempts | `api/auth/login.js` | Store failed attempts in DB (new `login_attempts` table or `failed_attempts` counter on `users`) |
 | B.7 | Add password reset flow | New: `api/auth/reset.js`, `reset.html` | Essential for real government users who can't call a dev to reset |
-| B.8 | Replace hardcoded dev credentials with env-var overrides | `api/auth/setup.js` | Default credentials should be set via env, not source code. Remove `GoDs3y3!` and `F13ldW0rk!` from source |
+| B.8 | Replace hardcoded dev credentials with env-var overrides | `api/auth/setup.js` | Default credentials should be set via env, not source code. Remove `<rotated>!` and `<rotated>!` from source |
 | B.9 | Add user management UI | New: `components/UserManagement.js` | Allow `management` role to create/edit/disable users |
 
 ### B-P2: Nice-to-have
