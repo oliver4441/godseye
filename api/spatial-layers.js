@@ -244,8 +244,20 @@ export default async function handler(req, res) {
     }
 
     // ── Full layer GeoJSON ─────────────────────────────────────────────────
+    // Guard the dispatch: a bare GET /api/spatial-layers (no ?layer=) leaves
+    // `layer` as '' and the whitelist check above only rejects NON-empty
+    // unknowns, so LOADERS[''] is undefined — calling it threw the live 500
+    // "LOADERS[layer] is not a function". Answer with the documented 400.
+    const loader = LOADERS[layer];
+    if (typeof loader !== 'function') {
+      return res.status(400).json({
+        ok: false,
+        error: layer ? `Unknown layer '${layer}'` : 'Missing layer parameter — pass ?layer=<name>',
+        layers: LAYERS,
+      });
+    }
     const limit = CAP[layer] || null;
-    const { features, note } = await LOADERS[layer](sql);
+    const { features, note } = await loader(sql);
     const payload = {
       ok: true, layer,
       label: LAYER_LABELS[layer],
