@@ -11,7 +11,7 @@ Static React 18 (CDN + Babel standalone) + Tailwind + Leaflet dashboard for Keri
 ## Entry points & wiring
 - `index.html` → loads components via `<script type="text/babel" src="components/*.js">` in dependency order, then `app.js` (mounts `<App/>` to `#root`).
 - `school.html` → loads its own component subset, then `school-app.js` (mounts `<SchoolApp/>`).
-- `assets/auth.js` → global auth module loaded before app scripts. Dev credentials are hardcoded in the file (`admin@gov.ke` / `GoDs3y3!`, `agent@gov.ke` / `F13ldW0rk!`). `requireAuth()` gates protected pages; session is 8h, sessionStorage-based.
+- `assets/auth.js` → global auth module loaded before app scripts. Dev credentials are **no longer hardcoded** in the file; login is API-backed (`/api/auth/login`). Default account passwords are `<rotated — see password manager>` and are provisioned via `DEFAULT_ADMIN_PASS` / `DEFAULT_AGENT_PASS` env vars. `requireAuth()` gates protected pages; session is 8h, sessionStorage-based.
 - Components are **globals** (no import/export). When adding a component, register it in the relevant HTML `<script>` block **in dependency order** — `app.js`/`school-app.js` must load last.
 
 ## API
