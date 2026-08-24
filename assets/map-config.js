@@ -23,6 +23,8 @@
  */
 window.KEDIS_MAP_CONFIG = {
   mapboxToken: 'pk.eyJ1IjoiMjU0bWFydmVsIiwiYSI6ImNtc2N5OGw2NjA5ZW8yeXBvbWJzNDNka2gifQ.7TZDfqg6ZLlmsku5BQq1sQ',
-  mapillaryToken: 'MLY|27786939507622438|54d605ec610bbcc06852d46bb1c3f909',
+  // SECURITY: Mapillary USER token removed from source (leaked in git history — rotate it).
+  // Server-side code reads process.env.MAPILLARY_ACCESS_TOKEN; set it in Vercel/Cloudflare env.
+  mapillaryToken: '',
   mapillaryClientId: 27786939507622438,
 };
